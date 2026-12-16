@@ -25,17 +25,17 @@ export function PublicReceiptVerifyPage({ receiptCode, locale }: Props) {
     <section className="space-y-3">
       <h2 className="text-lg font-bold">{txt.verifyHeading}</h2>
       {!checked ? (
-        <p className="text-sm text-slate-500">Vérification...</p>
+        <p className="text-aide text-encre-douce">Vérification...</p>
       ) : receipt ? (
-        <div className="rounded-lg border border-emerald-400 bg-emerald-50 p-4 text-sm space-y-1">
-          <p className="font-bold text-emerald-900">{txt.validReceipt}</p>
+        <div className="space-y-2 rounded-carte border border-succes-texte bg-succes-doux p-5 text-corps">
+          <p className="font-bold text-succes-texte">{txt.validReceipt}</p>
           <p>N° : {receipt.receiptNumber}</p>
           <p>Occupant : {receipt.occupantName}</p>
           <p>Montant : {formatFcfa(receipt.amountPaidFcfa, locale)}</p>
-          <p className="text-xs text-slate-600">Empreinte : {receipt.verificationHash}</p>
+          <p className="text-mention text-encre-douce">Empreinte : {receipt.verificationHash}</p>
         </div>
       ) : (
-        <div className="rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
+        <div className="rounded-carte border border-alerte bg-alerte-doux p-5 text-corps text-alerte">
           {txt.invalidReceipt} ({receiptCode})
         </div>
       )}

@@ -65,6 +65,7 @@
   .sp-champ:has(:focus-visible) { outline: none; }
   .sp-champ input, .sp-champ select { @apply w-full flex-1 bg-transparent text-corps text-encre outline-none placeholder:text-ardoise-500; }
   .sp-champ input:focus-visible { outline: none; }
+  .sp-champ select:focus-visible, .sp-zone-texte textarea:focus-visible { outline: none; }
   .sp-champ-erreur { @apply border-alerte; }
   .sp-champ-ok { @apply border-succes-texte; }
   .sp-champ-montant input { @apply text-titre-1 font-extrabold tabular-nums; }
@@ -167,4 +168,77 @@
   .sp-icone-plein-menthe { @apply fill-succes; }
   .sp-icone-plein-ciel { @apply fill-ciel-200; }
   .sp-icone-plein-corail { @apply fill-corail-100; }
+
+  /* Champs de formulaire complémentaires */
+  .sp-zone-texte { @apply items-start py-3 min-h-32; }
+  .sp-zone-texte textarea { @apply min-h-24 w-full resize-y bg-transparent text-corps text-encre outline-none placeholder:text-ardoise-500; }
+  .sp-fichier-input { @apply w-full rounded-champ border-2 border-bordure-champ bg-carte p-2 text-corps text-encre; }
+  .sp-fichier-input::file-selector-button { @apply mr-3 min-h-cible rounded-bouton border-0 bg-accent-doux px-4 text-bouton-compact text-primaire; }
+  .sp-champ select { @apply min-h-cible cursor-pointer appearance-none; }
+  .sp-selection { @apply grid gap-1.5; }
+  .sp-selection-ligne { @apply inline-flex min-h-cible cursor-pointer items-center gap-3 rounded-champ text-corps text-encre; }
+  .sp-selection-ligne input { @apply size-5 shrink-0 accent-primaire; }
+  .sp-selection-texte { @apply text-corps-fort text-encre; }
+  .sp-choix-groupe { @apply grid gap-3; }
+  .sp-choix-options { @apply grid gap-2; }
+  .sp-choix-horizontal { @apply flex flex-wrap gap-x-6 gap-y-2; }
+  .sp-choix-description { @apply text-aide text-encre-douce; }
+
+  /* Interrupteur */
+  .sp-interrupteur { @apply relative flex min-h-cible cursor-pointer items-center justify-between gap-4; }
+  .sp-interrupteur input { @apply sr-only; }
+  .sp-interrupteur-piste { @apply relative h-7 w-12 shrink-0 rounded-pastille bg-ardoise-300 transition-colors duration-150; }
+  .sp-interrupteur-piste > span { @apply absolute top-1 left-1 size-5 rounded-pastille bg-carte shadow-carte transition-transform duration-150; }
+  .sp-interrupteur input:checked + .sp-interrupteur-piste { @apply bg-primaire; }
+  .sp-interrupteur input:checked + .sp-interrupteur-piste > span { @apply translate-x-5; }
+  .sp-interrupteur input:focus-visible + .sp-interrupteur-piste { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .sp-interrupteur input:disabled + .sp-interrupteur-piste { @apply cursor-not-allowed bg-desactive; }
+
+  /* Chargement et contenu fantôme */
+  .sp-chargement { @apply inline-flex items-center justify-center gap-3 text-corps text-encre-douce; }
+  .sp-roue-petit { @apply size-4 border-2; }
+  .sp-roue-normal { @apply size-5.5; }
+  .sp-roue-grand { @apply size-8 border-4; }
+  .sp-squelette { @apply block animate-pulse bg-ardoise-100; }
+  .sp-squelette-ligne { @apply h-4 w-full rounded-petit; }
+  .sp-squelette-titre { @apply h-6 w-3/5 rounded-petit; }
+  .sp-squelette-cercle { @apply size-12 rounded-pastille; }
+  .sp-squelette-carte { @apply min-h-32 w-full rounded-carte; }
+
+  /* Navigation par onglets et pagination */
+  .sp-onglets { @apply flex gap-2 overflow-x-auto border-b border-bordure; }
+  .sp-onglet { @apply inline-flex min-h-cible shrink-0 items-center justify-center gap-2 border-b-2 border-transparent px-4 text-corps-fort text-encre-douce transition-colors; }
+  .sp-onglet[aria-selected="true"] { @apply border-primaire text-primaire; }
+  .sp-onglet:disabled { @apply cursor-not-allowed text-desactive-texte; }
+  .sp-onglet svg { @apply size-5; }
+  .sp-pagination { @apply flex flex-wrap items-center justify-center gap-3 text-aide text-encre-douce; }
+  .sp-pagination-bouton { @apply min-h-cible rounded-bouton border border-bordure-champ bg-carte px-4 text-bouton-compact text-primaire transition hover:bg-accent-doux; }
+  .sp-pagination-bouton:disabled { @apply cursor-not-allowed bg-desactive text-desactive-texte; }
+
+  /* Séparateur */
+  .sp-separateur { @apply border-0 border-t border-bordure; }
+  .sp-separateur-texte { @apply grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-aide text-encre-douce; }
+  .sp-separateur-texte > span:first-child, .sp-separateur-texte > span:last-child { @apply border-t border-bordure; }
+
+  /* Contenu hiérarchique et fil d'Ariane */
+  .sp-accordeon { @apply rounded-carte border border-bordure bg-carte; }
+  .sp-accordeon summary { @apply flex min-h-cible cursor-pointer list-none items-center justify-between gap-3 px-4 text-corps-fort text-encre; }
+  .sp-accordeon summary::-webkit-details-marker { display: none; }
+  .sp-accordeon summary::after { content: "+"; @apply text-titre-3 text-primaire; }
+  .sp-accordeon[open] summary::after { content: "−"; }
+  .sp-accordeon-contenu { @apply border-t border-bordure px-4 py-3 text-corps text-encre-douce; }
+  .sp-fil-ariane { @apply text-aide text-encre-douce; }
+  .sp-fil-ariane ol { @apply flex flex-wrap items-center gap-2; }
+  .sp-fil-ariane li { @apply inline-flex items-center gap-2; }
+  .sp-fil-ariane a { @apply text-lien; }
+  .sp-fil-ariane [aria-current="page"] { @apply font-semibold text-encre; }
+  .sp-fil-ariane-separateur { @apply text-encre-douce; }
+
+  /* Dialogue natif : focus et fermeture clavier gérés par le navigateur */
+  .sp-dialog { @apply m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-carte border-0 bg-carte p-0 text-encre shadow-flottant; }
+  .sp-dialog::backdrop { @apply bg-primaire/40 backdrop-blur-sm; }
+  .sp-dialog-contenu { @apply grid gap-5 p-6; }
+  .sp-dialog h2 { @apply pr-2; }
+  .sp-effacer { @apply grid size-cible shrink-0 place-items-center rounded-pastille text-lien hover:bg-accent-doux; }
+  .sp-effacer svg { @apply size-5; }
 }

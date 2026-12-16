@@ -18,18 +18,18 @@ function PublicLiteApp() {
 
   return (
     <main className="mx-auto max-w-md p-4 font-sans">
-      <div className="mb-3 rounded bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-950">
+      <div className="mb-3 rounded-petit bg-attente-doux px-3 py-2 text-aide font-medium text-attente">
         {txt.sandbox}
       </div>
-      <header className="mb-4 flex items-center justify-between border-b pb-2">
+      <header className="mb-4 flex items-center justify-between border-b border-bordure pb-3">
         <div className="flex items-center gap-2">
           <img src="/apple-touch-icon.png" alt="" width="32" height="32" />
-          <h1 className="text-base font-bold text-emerald-800">{txt.title}</h1>
+          <h1 className="text-corps-fort text-primaire">{txt.title}</h1>
         </div>
         <button
           type="button"
           onClick={() => setLocale(locale === 'fr' ? 'wo' : 'fr')}
-          className="rounded border px-2 py-1 text-xs"
+          className="min-h-cible rounded-bouton border border-bordure-champ bg-carte px-3 text-aide"
         >
           {txt.switchLang}
         </button>

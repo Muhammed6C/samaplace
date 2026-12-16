@@ -2,6 +2,8 @@
 
 Ce document fixe le point de départ de l'équipe. Les spécifications graphiques des archives ont été intégrées sous `design-system/`; l'implémentation React consommée par l'application est sous `src/shared/design-system/`.
 
+La spécification visuelle et les règles d'usage complètes sont dans [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Toute nouvelle interface suit cette référence et le catalogue `/design-system`.
+
 ## Sources de référence
 
 - `design-system/samaplace-design-system/tokens.json` est la source des valeurs visuelles.
@@ -59,7 +61,7 @@ import { Button, Card, Field, Message, formatMontant } from '@shared/design-syst
 formatMontant(60000); // « 60 000 F »
 ```
 
-Les composants disponibles sont `Button`, `Field`, `FieldHelp`, `AmountField`, `PhoneField`, `Card`, `BalanceCard`, `ProgressBar`, `Badge`, `Message`, `Avatar`, `List`, `ListItem`, `Steps`, `BottomNav`, `TopBar`, `Sheet`, `EmptyState` et `Icon`. Les props suivent la fiche TypeScript voisine de leur entrée.
+Les composants partagés couvrent les actions, champs texte/date/fichier, sélections, interrupteurs, recherche, cartes et listes, badges et messages, chargement, squelettes, onglets, pagination, fil d'Ariane, parcours guidé, navigation basse, accordéon, feuilles et dialogues. La liste et les règles complètes sont dans [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) ; les props sont typées et le catalogue `/design-system` présente chaque famille.
 
 ### Règles d'interface
 

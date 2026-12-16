@@ -1,24 +1,41 @@
 import { useState, type ReactNode } from 'react';
 import {
   AmountField,
+  AccordionItem,
   Avatar,
   BalanceCard,
   Badge,
   BottomNav,
   Button,
+  Breadcrumbs,
   Card,
+  Checkbox,
+  ConfirmDialog,
+  DateField,
+  Divider,
   EmptyState,
   Field,
   FieldHelp,
+  FileField,
   Icon,
   List,
   ListItem,
   Message,
+  Modal,
   NOMS_ICONES,
+  Pagination,
   PhoneField,
   ProgressBar,
+  RadioGroup,
+  SearchField,
+  SelectField,
+  Skeleton,
   Sheet,
+  Spinner,
   Steps,
+  Switch,
+  Tabs,
+  TextareaField,
   TopBar,
   formatMontant,
 } from '@shared/design-system';
@@ -47,6 +64,12 @@ export function DesignSystemPage() {
   const [navigation, setNavigation] = useState('accueil');
   const [chargement, setChargement] = useState(false);
   const [reussi, setReussi] = useState(false);
+  const [recherche, setRecherche] = useState('');
+  const [moyenPaiement, setMoyenPaiement] = useState('wave');
+  const [onglet, setOnglet] = useState('resume');
+  const [page, setPage] = useState(2);
+  const [modalOuvert, setModalOuvert] = useState(false);
+  const [confirmationOuverte, setConfirmationOuverte] = useState(false);
 
   function simulerAction() {
     if (chargement) return;
@@ -110,6 +133,60 @@ export function DesignSystemPage() {
         </div>
       </Showcase>
 
+      <Showcase titre="Sélection et recherche" description="Contrôles complémentaires avec libellés, aides et états accessibles.">
+        <div className="grid gap-5 md:grid-cols-2">
+          <SelectField
+            libelle="Type de bien"
+            placeholder="Choisissez un type"
+            defaultValue="boutique"
+            options={[
+              { valeur: 'boutique', libelle: 'Boutique' },
+              { valeur: 'etale', libelle: 'Étal' },
+              { valeur: 'entrepot', libelle: 'Entrepôt' },
+            ]}
+          />
+          <DateField libelle="Date d’échéance" defaultValue="2026-12-05" aide="La date à laquelle le loyer est attendu." />
+          <SearchField
+            libelle="Rechercher un locataire"
+            value={recherche}
+            onChange={setRecherche}
+            onClear={() => setRecherche('')}
+            placeholder="Nom ou numéro de téléphone"
+          />
+          <FileField libelle="Photo du bien" accept="image/*" aide="Formats image, 5 Mo maximum." />
+          <TextareaField libelle="Note" rows={3} placeholder="Ajoutez une précision utile…" aide="La note est visible par les personnes autorisées." />
+        </div>
+        <Checkbox defaultChecked libelle="J’ai vérifié les informations du locataire." aide="Vous pourrez modifier ces informations plus tard." />
+        <RadioGroup
+          libelle="Moyen de paiement préféré"
+          name="moyen-paiement-demo"
+          valeur={moyenPaiement}
+          onChange={setMoyenPaiement}
+          orientation="horizontal"
+          options={[
+            { valeur: 'wave', libelle: 'Wave' },
+            { valeur: 'orange', libelle: 'Orange Money' },
+            { valeur: 'especes', libelle: 'Espèces' },
+          ]}
+        />
+        <Switch defaultChecked libelle="Recevoir un rappel" description="Un rappel est envoyé avant la prochaine échéance." />
+      </Showcase>
+
+      <Showcase titre="Chargement et séparateurs" description="États temporaires sobres et transitions de contenu.">
+        <div className="flex flex-wrap items-center gap-6">
+          <Spinner label="Chargement des paiements…" taille="normal" />
+          <Spinner label="Enregistrement…" taille="petit" />
+          <Spinner label="Mise à jour en cours…" taille="grand" />
+        </div>
+        <div className="grid max-w-xl gap-3">
+          <Skeleton forme="titre" />
+          <Skeleton forme="ligne" />
+          <div className="flex items-center gap-3"><Skeleton forme="cercle" /><Skeleton forme="carte" /></div>
+        </div>
+        <Divider />
+        <Divider>ou</Divider>
+      </Showcase>
+
       <Showcase titre="Cartes et montants" description="Surfaces de contenu, solde, progression et format FCFA.">
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
@@ -155,6 +232,7 @@ export function DesignSystemPage() {
       </Showcase>
 
       <Showcase titre="Navigation et parcours" description="En-tête, étapes guidées et navigation basse.">
+        <Breadcrumbs items={[{ libelle: 'Accueil', href: '/' }, { libelle: 'Biens', href: '/app/marche-sandaga/setup' }, { libelle: 'Boutique 12' }]} />
         <div className="overflow-hidden rounded-carte border border-bordure bg-fond">
           <TopBar titre="Payer mon loyer" onRetour={() => undefined} />
         </div>
@@ -171,6 +249,17 @@ export function DesignSystemPage() {
             ]}
           />
         </div>
+        <Tabs
+          label="Exemple de sections"
+          actif={onglet}
+          onChange={setOnglet}
+          items={[
+            { id: 'resume', libelle: 'Résumé', icone: 'accueil', contenu: <Card>Résumé du compte et des paiements.</Card> },
+            { id: 'historique', libelle: 'Historique', icone: 'historique', contenu: <Card>Liste des opérations récentes.</Card> },
+            { id: 'aide', libelle: 'Aide', icone: 'aide', contenu: <Card>Informations utiles pour votre espace.</Card> },
+          ]}
+        />
+        <Pagination page={page} totalPages={5} onChange={setPage} />
       </Showcase>
 
       <Showcase titre="Feuille de récapitulatif et état vide" description="Composants pour confirmer une action et guider un premier usage.">
@@ -205,6 +294,35 @@ export function DesignSystemPage() {
             </div>
           ))}
         </div>
+      </Showcase>
+
+      <Showcase titre="Fenêtres de dialogue" description="Dialogues natifs accessibles pour afficher un détail ou confirmer une action importante.">
+        <div className="flex flex-wrap gap-3">
+          <Button taille="compact" variante="secondaire" onClick={() => setModalOuvert(true)}>Ouvrir une fenêtre</Button>
+          <Button taille="compact" variante="danger" onClick={() => setConfirmationOuverte(true)}>Tester une confirmation</Button>
+        </div>
+        <Modal open={modalOuvert} titre="Détail du paiement" onClose={() => setModalOuvert(false)}>
+          <p>Le paiement de {formatMontant(60000)} est en attente de confirmation.</p>
+          <Button taille="compact" variante="secondaire" onClick={() => setModalOuvert(false)}>Fermer le détail</Button>
+        </Modal>
+        <ConfirmDialog
+          open={confirmationOuverte}
+          titre="Annuler ce paiement ?"
+          message="Le paiement en attente sera annulé. Cette action ne peut pas être annulée."
+          confirmation="Annuler le paiement"
+          danger
+          onClose={() => setConfirmationOuverte(false)}
+          onConfirm={() => setConfirmationOuverte(false)}
+        />
+      </Showcase>
+
+      <Showcase titre="Contenu repliable" description="Détails secondaires qui restent utilisables au clavier et sur écran tactile.">
+        <AccordionItem titre="Comment retrouver un reçu ?">
+          Ouvrez l’historique des paiements, puis choisissez « Voir mon reçu ».
+        </AccordionItem>
+        <AccordionItem titre="À quoi sert cette page ?" ouvertParDefaut>
+          Elle rassemble les exemples des composants partagés SamaPlace pour faciliter la revue de cohérence.
+        </AccordionItem>
       </Showcase>
 
       <footer className="text-aide text-encre-douce">
