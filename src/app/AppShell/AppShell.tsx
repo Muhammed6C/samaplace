@@ -39,6 +39,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <nav className="flex flex-wrap items-center gap-3 text-sm">
+            <Link to="/design-system" className="text-encre-douce hover:text-primaire no-underline">
+              Design system
+            </Link>
             {session?.user.role === 'SAMAPLACE_ADMIN' && (
               <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">
                 Console SaaS

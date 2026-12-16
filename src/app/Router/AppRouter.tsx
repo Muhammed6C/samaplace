@@ -9,6 +9,10 @@ import { RouteGuard } from '@app/Router/RouteGuard';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { AuthLoginPage } from '@modules/auth/ui/AuthLoginPage';
 
+const DesignSystemPage = lazy(() =>
+  import('@app/DesignSystem/DesignSystemPage').then((m) => ({ default: m.DesignSystemPage }))
+);
+
 const SaasConsolePage = lazy(() =>
   import('@modules/saas-console/ui/SaasConsolePage').then((m) => ({ default: m.SaasConsolePage }))
 );
@@ -86,6 +90,7 @@ export function AppRouter() {
         <Suspense fallback={<p className="text-sm text-encre-douce">Chargement du module...</p>}>
           <Routes>
             <Route path="/" element={<RoleHomeRedirect />} />
+            <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
 
             <Route
