@@ -22,7 +22,10 @@ function PublicLiteApp() {
         {txt.sandbox}
       </div>
       <header className="mb-4 flex items-center justify-between border-b pb-2">
-        <h1 className="text-base font-bold text-emerald-800">{txt.title}</h1>
+        <div className="flex items-center gap-2">
+          <img src="/apple-touch-icon.png" alt="" width="32" height="32" />
+          <h1 className="text-base font-bold text-emerald-800">{txt.title}</h1>
+        </div>
         <button
           type="button"
           onClick={() => setLocale(locale === 'fr' ? 'wo' : 'fr')}

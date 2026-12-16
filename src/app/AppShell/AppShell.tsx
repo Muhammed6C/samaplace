@@ -28,7 +28,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link to="/" className="text-lg font-bold text-primaire no-underline">
-              SamaPlace
+              <img src="/apple-touch-icon.png" alt="" width="32" height="32" className="mr-2 inline-block align-middle" />
+              <span className="align-middle">SamaPlace</span>
             </Link>
             <NetworkStatusPill />
             {session && readOnly && (
