@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SamaPlace – charte graphique et UI</title>
+<meta name="claude:search" content="Charte graphique et guide de style UI de l'application SamaPlace, gestion des loyers et paiements mobiles au Sénégal. On y clique un nuancier qui copie les couleurs et vérifie leurs contrastes, on teste la typographie, les boutons, un champ de montant, une carte de solde et une barre de navigation. Fond bleu glace, bleu roi, bleu ciel et vert menthe, trois pistes de logo. Brand book, design system, style guide fintech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pri:#0B3D91;--pri7:#0A3379;--ciel:#3BA7F2;--cielf:#D8EEFD;--lien:#1268B3;--menthe:#7FE7D6;--menthef:#DDF8F3;--succ:#0B6E5F;--fond:#E8F6FF;--carte:#FFFFFF;--ink:#1E2A3B;--ink2:#4A5B70;--champ:#6F86A0;--bord:#D6E6F3;--alerte:#B03A27;--alertef:#FFEDEA;--att:#8A5300;--attf:#FFF3D6;--ombre:0 8px 24px rgba(11,61,145,.08);--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fond);color:var(--ink);font:17px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.12;margin:0;color:var(--pri);letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.band{padding:56px 0}
+.lede{font-size:18px;color:var(--ink2);max-width:62ch;margin-top:12px}
+.card{background:var(--carte);border-radius:20px;box-shadow:var(--ombre);padding:24px}
+.ic{width:28px;height:28px;color:var(--pri);flex:none}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:15px;font-weight:700}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ciel);outline-offset:3px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-accueil" viewBox="0 0 24 24"><path transform="translate(1.2 1.2)" fill="#A9D7FA" d="M5.5 10.5 12 5.2l6.5 5.3V19a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M5.5 10v9a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9"/><path d="M10 20v-5h4v5"/></g></symbol>
+    <symbol id="i-biens" viewBox="0 0 24 24"><rect transform="translate(1.2 1.2)" fill="#A9D7FA" x="4" y="7" width="10" height="13" rx="1.5"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8.5A1.5 1.5 0 0 1 5.5 7h7A1.5 1.5 0 0 1 14 8.5V20"/><path d="M14 11h4.5a1.5 1.5 0 0 1 1.5 1.5V20"/><path d="M3 20h18M7.5 10.5h1M10 10.5h1M7.5 13.5h1M10 13.5h1M7.5 16.5h1M10 16.5h1M16.5 14.5h1M16.5 17h1"/></g></symbol>
+    <symbol id="i-locataires" viewBox="0 0 24 24"><circle transform="translate(1.2 1.2)" fill="#A9D7FA" cx="9" cy="8.5" r="3.5"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.3a3.2 3.2 0 0 1 0 6.2M17.5 14.8c1.8.6 3 2.2 3.5 4.7"/></g></symbol>
+    <symbol id="i-payer" viewBox="0 0 24 24"><rect transform="translate(1.2 1.2)" fill="#7FE7D6" x="6" y="3" width="12" height="18" rx="2.5"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 18h3"/><path d="m9.5 10.5 2 2 3.5-4"/></g></symbol>
+    <symbol id="i-recu" viewBox="0 0 24 24"><path transform="translate(1.2 1.2)" fill="#7FE7D6" d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></g></symbol>
+    <symbol id="i-rappel" viewBox="0 0 24 24"><path transform="translate(1.2 1.2)" fill="#A9D7FA" d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></g></symbol>
+    <symbol id="i-signaler" viewBox="0 0 24 24"><path transform="translate(1.2 1.2)" fill="#FFDCD5" d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M12 8.5V12M12 14.5v.01"/></g></symbol>
+    <symbol id="i-marche" viewBox="0 0 24 24"><path transform="translate(1.2 1.2)" fill="#A9D7FA" d="M5 11h14v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 5 4.5h14l1.5 5"/><path d="M3.5 9.5a2.75 2.75 0 0 0 5.5 0 3 3 0 0 0 6 0 2.75 2.75 0 0 0 5.5 0"/><path d="M5 12v8h14v-8M10 20v-4.5h4V20"/></g></symbol>
+    <symbol id="i-historique" viewBox="0 0 24 24"><circle transform="translate(1.2 1.2)" fill="#A9D7FA" cx="12" cy="12" r="7.5"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12A7.5 7.5 0 1 0 7 6.4"/><path d="M4 4.5V8h3.5"/><path d="M12 8v4.5l3 2"/></g></symbol>
+    <symbol id="i-aide" viewBox="0 0 24 24"><circle transform="translate(1.2 1.2)" fill="#A9D7FA" cx="12" cy="12" r="8.5"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17v.01"/></g></symbol>
+    <symbol id="i-securite" viewBox="0 0 24 24"><path transform="translate(1.2 1.2)" fill="#7FE7D6" d="M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="m9 12 2.2 2.2 4.3-4.2"/></g></symbol>
+    <symbol id="i-encaisser" viewBox="0 0 24 24"><rect transform="translate(1.2 1.2)" fill="#7FE7D6" x="3" y="6.5" width="18" height="11" rx="2"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></g></symbol>
+    <symbol id="i-oeil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-coche" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/></g></symbol>
+  </defs>
+</svg>
+
+<style>
+.hero{background:var(--pri);color:#fff;padding:28px 0 64px}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:15px;color:#CFE0F7;margin-bottom:40px}
+.top b{color:#fff;font-weight:800;font-size:18px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+.hero h1{color:#fff;font-size:clamp(36px,5.4vw,56px);font-weight:800;line-height:1.05}
+.hero .lede{color:#D6E4F7;font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600}
+.chips span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--menthe);margin-right:8px}
+.navrow{display:flex;gap:8px;margin-top:32px;overflow-x:auto;padding-bottom:4px}
+.navrow a{flex:none;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.12)}
+.navrow a:hover{background:rgba(255,255,255,.22)}
+.phone{width:min(330px,100%);margin:0 auto;background:#0A2C68;border-radius:44px;padding:12px;box-shadow:0 30px 60px rgba(3,20,52,.45)}
+.screen{background:var(--fond);border-radius:34px;overflow:hidden;color:var(--ink);font-size:15px}
+.sbar{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:13px;font-weight:700;color:var(--ink)}
+.hello{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 12px}
+.hello p{font-size:14px;color:var(--ink2)}.hello h4{margin:0;font-size:19px;color:var(--pri)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--menthe);color:var(--pri);display:grid;place-items:center;font-weight:800}
+.bal{margin:0 14px;background:var(--pri);color:#fff;border-radius:22px;padding:18px}
+.bal small{display:block;color:#CFE0F7;font-size:13px;font-weight:600}
+.balrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.bal strong{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.eye{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+.eye svg{width:22px;height:22px}
+.prog{height:8px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;width:75%;background:var(--menthe);border-radius:99px}
+.bal .meta{margin-top:8px;font-size:13px;color:#E4EEFB}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px}
+.act{background:#fff;border-radius:18px;padding:12px 6px;display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--pri);box-shadow:var(--ombre)}
+.act .ico{width:46px;height:46px;border-radius:14px;background:var(--fond);display:grid;place-items:center}
+.list{margin:0 14px;background:#fff;border-radius:18px;padding:6px 14px;box-shadow:var(--ombre)}
+.list h5{margin:8px 0 2px;font-size:14px;color:var(--ink2);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #EEF4FA}
+.row:first-of-type{border-top:0}
+.ini{width:34px;height:34px;border-radius:50%;background:var(--cielf);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.row div{flex:1}.row b{display:block;font-size:14px}.row span{font-size:12px;color:var(--ink2)}
+.amt{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.mini{display:block;margin-top:3px;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px}
+.ok{background:var(--menthe);color:var(--pri)}.wait{background:var(--attf);color:var(--att)}.late{background:var(--alertef);color:var(--alerte)}
+.bnav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;margin-top:14px;padding:8px 6px 14px;border-top:1px solid #E3EDF6}
+.bnav span{display:grid;justify-items:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.bnav .on{color:var(--pri)}.bnav .on .ic{background:var(--cielf);border-radius:99px;padding:3px 12px;width:52px}
+.sample{text-align:center;font-size:14px;color:#CFE0F7;margin-top:12px}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.top{margin-bottom:24px}}
+</style>
+<header class="hero" id="haut">
+  <div class="wrap">
+    <div class="top"><b>SamaPlace</b><span>Charte graphique &amp; UI · version 1 · décembre 2026</span></div>
+    <div class="hgrid">
+      <div>
+        <h1>Doux, sûr, évident : l'argent du loyer en confiance</h1>
+        <p class="lede">SamaPlace parle à des propriétaires, des gérants et des locataires qui n'aiment pas les applications compliquées. Chaque couleur, chaque mot et chaque bouton de cette charte sert un seul but : payer, vérifier et comprendre sans demander d'aide. Inspirée de la simplicité de Wave : un chiffre au centre, trois gestes, rien de superflu.</p>
+        <div class="chips"><span>Un écran, une action</span><span>Le montant d'abord</span><span>Jamais d'icône sans mot</span><span>Boutons de 56 px</span></div>
+        <nav class="navrow" aria-label="Sections de la charte">
+          <a href="#principes">Principes</a><a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#icones">Icônes</a><a href="#composants">Composants</a><a href="#logos">Logos</a><a href="#code">Code</a>
+        </nav>
+      </div>
+      <div>
+        <div class="phone" role="img" aria-label="Aperçu de l'écran d'accueil propriétaire de SamaPlace">
+          <div class="screen">
+            <div class="sbar"><span>9:41</span><span>4G ▮▮▮</span></div>
+            <div class="hello"><div><p>Bonjour,</p><h4>Fatou Sarr</h4></div><div class="avatar">FS</div></div>
+            <div class="bal">
+              <small>Loyers reçus en décembre</small>
+              <div class="balrow"><strong>450 000 F</strong><span class="eye"><svg><use href="#i-oeil"/></svg></span></div>
+              <div class="prog"><i></i></div>
+              <div class="meta">3 loyers reçus sur 4</div>
+            </div>
+            <div class="acts">
+              <span class="act"><span class="ico"><svg class="ic"><use href="#i-biens"/></svg></span>Mes biens</span>
+              <span class="act"><span class="ico"><svg class="ic"><use href="#i-rappel"/></svg></span>Relancer</span>
+              <span class="act"><span class="ico"><svg class="ic"><use href="#i-recu"/></svg></span>Reçus</span>
+            </div>
+            <div class="list">
+              <h5>Derniers paiements</h5>
+              <div class="row"><span class="ini">MD</span><div><b>Moussa Diop</b><span>Studio A2 · 3 déc.</span></div><span class="amt">60 000 F<span class="mini ok">Payé</span></span></div>
+              <div class="row"><span class="ini">AN</span><div><b>Awa Ndiaye</b><span>Boutique 14 · 2 déc.</span></div><span class="amt">25 000 F<span class="mini wait">En attente</span></span></div>
+            </div>
+            <div class="bnav">
+              <span class="on"><svg class="ic"><use href="#i-accueil"/></svg>Accueil</span>
+              <span><svg class="ic"><use href="#i-biens"/></svg>Biens</span>
+              <span><svg class="ic"><use href="#i-historique"/></svg>Paiements</span>
+              <span><svg class="ic"><use href="#i-aide"/></svg>Aide</span>
+            </div>
+          </div>
+        </div>
+        <p class="sample">Exemple fictif : noms et montants inventés pour l'illustration.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:28px}
+.pr{background:#fff;border-radius:20px;padding:22px;box-shadow:var(--ombre);display:grid;gap:10px;align-content:start}
+.pr .ico{width:56px;height:56px;border-radius:16px;background:var(--fond);display:grid;place-items:center}
+.pr .ic{width:32px;height:32px}
+.pr h3{font-size:19px}.pr p{color:var(--ink2);font-size:16px}
+</style>
+<section class="band" id="principes">
+  <div class="wrap">
+    <h2>Cinq règles avant de dessiner un écran</h2>
+    <p class="lede">Nos utilisateurs lisent parfois difficilement, ont un petit téléphone et une connexion instable. Une interface qui les rassure est d'abord une interface qui en montre peu.</p>
+    <div class="pgrid">
+      <div class="pr"><span class="ico"><svg class="ic"><use href="#i-payer"/></svg></span><h3>Un écran, une action</h3><p>Un seul bouton principal par écran, en bas, à portée du pouce. Le reste attend l'écran suivant.</p></div>
+      <div class="pr"><span class="ico"><svg class="ic"><use href="#i-encaisser"/></svg></span><h3>Le montant d'abord</h3><p>Le chiffre qui compte est le plus gros de l'écran : « 60 000 F à payer avant le 5 ». Jamais de calcul à faire de tête.</p></div>
+      <div class="pr"><span class="ico"><svg class="ic"><use href="#i-aide"/></svg></span><h3>Jamais d'icône sans mot</h3><p>Chaque icône porte son libellé en toutes lettres. Une icône seule perd ceux qui ne la connaissent pas.</p></div>
+      <div class="pr"><span class="ico"><svg class="ic"><use href="#i-locataires"/></svg></span><h3>Des boutons pour les pouces</h3><p>56 px de haut, 48 px au minimum, 12 px entre deux zones de clic. Un geste raté coûte de la confiance.</p></div>
+      <div class="pr"><span class="ico"><svg class="ic"><use href="#i-securite"/></svg></span><h3>Rassurer à chaque étape</h3><p>Récapitulatif avant de payer, reçu tout de suite après, phrases calmes : « Votre loyer est payé. »</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-top:28px;align-items:start}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.swb{border:0;background:#fff;border-radius:18px;padding:0;text-align:left;box-shadow:var(--ombre);overflow:hidden;color:var(--ink);transition:transform .15s}
+.swb:hover{transform:translateY(-2px)}
+.swb[aria-pressed=true]{outline:3px solid var(--pri);outline-offset:2px}
+.swb i{display:block;height:84px;border-bottom:1px solid #EEF4FA}
+.swb span{display:block;padding:10px 12px 12px;font-size:14px;line-height:1.35}
+.swb b{display:block;font-size:15px}
+.det{position:sticky;top:16px;display:grid;gap:14px}
+.det .big{height:110px;border-radius:16px;display:flex;align-items:flex-end;padding:14px;font-weight:800;font-size:22px}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.dhead h3{font-size:22px}
+.copy{border:2px solid var(--pri);background:#fff;color:var(--pri);border-radius:14px;min-height:48px;padding:0 18px;font-weight:700}
+.copy:hover{background:var(--fond)}
+.scale{display:flex;border-radius:12px;overflow:hidden}
+.scale button{flex:1;height:44px;border:0;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;padding:0 2px}
+.ctab{width:100%;border-collapse:collapse;font-size:15px}
+.ctab td{padding:8px 0;border-top:1px solid #EEF4FA;vertical-align:middle}
+.ctab td:last-child{text-align:right}
+.pill{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.v4{background:var(--menthef);color:var(--succ)}.v3{background:var(--attf);color:var(--att)}.v0{background:var(--alertef);color:var(--alerte)}
+.ratio{display:flex;height:64px;border-radius:16px;overflow:hidden;margin-top:28px;font-weight:800;font-size:15px}
+.ratio div{display:flex;align-items:center;padding:0 16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:20px}
+.rule{background:#fff;border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start;font-size:16px;box-shadow:var(--ombre)}
+.rule .ic{width:24px;height:24px;margin-top:2px}
+.cw{margin-top:28px}
+.cw table{width:100%;min-width:660px;border-collapse:collapse;background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--ombre);font-size:16px}
+.cw th,.cw td{padding:12px 16px;text-align:left;border-top:1px solid #EEF4FA}
+.cw th{background:#F4FAFF;color:var(--ink2);font-size:14px;border-top:0}
+.cw .demo{display:inline-block;white-space:nowrap;padding:6px 12px;border-radius:10px;font-weight:700}
+.cw td.n{font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:860px){.split{grid-template-columns:1fr}.det{position:static}}
+</style>
+<section class="band" id="couleurs" style="background:#fff">
+  <div class="wrap">
+    <h2>Couleurs : du calme, et du bleu qui rassure</h2>
+    <p class="lede">Quatre couleurs imposées, hiérarchisées, complétées par des neutres et des couleurs d'état. Cliquez une couleur pour voir ses nuances et ses contrastes, puis copiez son code.</p>
+    <div class="ratio" role="img" aria-label="Répartition : 60 % fond et blanc, 30 % bleu roi, 10 % accents">
+      <div style="flex:60;background:var(--fond);color:var(--pri);border:1px solid var(--bord);border-radius:16px 0 0 16px">60 % fond glace + blanc</div>
+      <div style="flex:30;background:var(--pri);color:#fff">30 % bleu roi</div>
+      <div style="flex:5;background:var(--ciel)"></div><div style="flex:5;background:var(--menthe);color:var(--pri)">10 %</div>
+    </div>
+    <div class="split">
+      <div class="sw" id="nuancier" aria-label="Nuancier"></div>
+      <aside class="card det" id="detail" aria-live="polite">
+        <div class="big" id="d-big">—</div>
+        <div class="dhead"><h3 id="d-nom">—</h3><button class="copy" type="button" id="d-copy">Copier le code</button></div>
+        <p id="d-role" style="font-weight:700;color:var(--pri)"></p>
+        <p id="d-use" style="color:var(--ink2);font-size:16px"></p>
+        <div class="scale" id="d-scale" aria-label="Nuances : cliquer pour copier"></div>
+        <table class="ctab"><tbody id="d-ctr"></tbody></table>
+        <p id="d-msg" style="font-size:14px;color:var(--succ);min-height:20px"></p>
+      </aside>
+    </div>
+    <div class="rules">
+      <div class="rule"><svg class="ic" style="color:var(--alerte)"><use href="#i-croix"/></svg><p><b>Jamais de texte en bleu ciel ou en menthe</b> sur fond clair (2,6 : 1 et 1,5 : 1). Le ciel colore les icônes et les états actifs ; pour un lien, prenez le bleu lien #1268B3.</p></div>
+      <div class="rule"><svg class="ic" style="color:var(--succ)"><use href="#i-coche"/></svg><p><b>Sur la menthe, on écrit en bleu roi</b> (6,8 : 1). C'est la combinaison du badge « Payé ».</p></div>
+      <div class="rule"><svg class="ic" style="color:var(--succ)"><use href="#i-coche"/></svg><p><b>Texte courant à 7 : 1 minimum</b> pour rester lisible en plein soleil : l'encre douce #1E2A3B fait 14,5 : 1 sur blanc.</p></div>
+      <div class="rule"><svg class="ic" style="color:var(--succ)"><use href="#i-coche"/></svg><p><b>Une couleur d'état ne parle jamais seule</b> : toujours une icône et un mot (« Payé », « En retard »), pour les daltoniens et les écrans abîmés.</p></div>
+    </div>
+    <div class="cw scroll">
+      <table id="contrastes">
+        <thead><tr><th>Texte</th><th>Sur</th><th>Aperçu</th><th>Contraste</th><th>Verdict</th></tr></thead>
+        <tbody id="ctr-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.tspec{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;margin-top:28px;align-items:start}
+.aa{background:var(--pri);color:#fff;border-radius:24px;padding:28px;display:grid;gap:14px}
+.aa .g{font-size:120px;font-weight:800;line-height:.9;letter-spacing:-.03em}
+.aa p{color:#D6E4F7}
+.weights{display:flex;flex-wrap:wrap;gap:8px}.weights span{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;font-size:15px}
+.tscale{display:grid;gap:0;background:#fff;border-radius:20px;box-shadow:var(--ombre);overflow:hidden}
+.ts{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;padding:16px 20px;border-top:1px solid #EEF4FA;align-items:baseline}
+.ts:first-child{border-top:0}
+.ts small{color:var(--ink2);font-size:14px;line-height:1.35}.ts small b{display:block;color:var(--pri);font-size:15px}
+.ts div{overflow-wrap:anywhere}
+.try{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.try label{font-weight:700}
+.try input{flex:1 1 260px;min-height:52px;border:2px solid var(--champ);border-radius:14px;padding:0 16px;font:inherit;font-size:17px;color:var(--ink);background:#fff}
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:20px}
+.money div{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);font-size:16px}
+.money strong{display:block;font-size:26px;color:var(--pri);font-variant-numeric:tabular-nums;font-weight:800}
+.space{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-top:20px;background:#fff;border-radius:20px;padding:20px;box-shadow:var(--ombre)}
+.space div{display:grid;justify-items:center;gap:6px;font-size:14px;color:var(--ink2);font-weight:600}
+.space i{display:block;background:var(--ciel);border-radius:4px}
+@media(max-width:860px){.tspec{grid-template-columns:1fr}.ts{grid-template-columns:1fr;gap:4px}}
+</style>
+<section class="band" id="typo">
+  <div class="wrap">
+    <h2>Typographie : Plus Jakarta Sans, grande et nette</h2>
+    <p class="lede">Une seule famille, humaniste et légèrement arrondie, avec des chiffres bien dessinés pour les montants. Rien sous 16 px pour le texte courant sur mobile, 14 px seulement pour une date ou une mention.</p>
+    <div class="tspec">
+      <div class="aa">
+        <div class="g">Aa 0123</div>
+        <p>Plus Jakarta Sans · Google Fonts, licence libre (OFL). Repli : la police système du téléphone.</p>
+        <div class="weights"><span style="font-weight:400">Regular 400</span><span style="font-weight:500">Medium 500</span><span style="font-weight:700">Bold 700</span><span style="font-weight:800">ExtraBold 800</span></div>
+        <p>Chiffres tabulaires (<code style="color:#fff">font-variant-numeric: tabular-nums</code>) pour que les montants s'alignent dans les listes.</p>
+      </div>
+      <div>
+        <div class="tscale" id="tscale"></div>
+        <div class="try"><label for="essai">Essayez votre texte</label><input id="essai" type="text" placeholder="Votre loyer de janvier est payé" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="money">
+      <div><strong>60 000 F</strong>Montant à l'écran : espace insécable tous les 3 chiffres, « F » après, jamais de décimales.</div>
+      <div><strong>60 000 FCFA</strong>Sur les reçus et documents officiels : « FCFA » en toutes lettres.</div>
+      <div><strong>Avant le 5 janv.</strong>Dates courtes, en mots : « 5 janv. », « hier », « aujourd'hui ». Pas de 05/01/27.</div>
+    </div>
+    <div class="space" role="img" aria-label="Échelle d'espacement : 4, 8, 12, 16, 24, 32 et 48 pixels">
+      <div><i style="width:4px;height:4px"></i>4</div><div><i style="width:8px;height:8px"></i>8</div><div><i style="width:12px;height:12px"></i>12</div><div><i style="width:16px;height:16px"></i>16</div><div><i style="width:24px;height:24px"></i>24</div><div><i style="width:32px;height:32px"></i>32</div><div><i style="width:48px;height:48px"></i>48</div>
+      <p style="flex:1 1 260px;font-size:16px;color:var(--ink2)"><b style="color:var(--pri)">Espacement en base 4.</b> 16 px dans les cartes, 24 px entre deux blocs, 12 px minimum entre deux zones de clic. Interligne 1,5 pour le texte, paragraphes de 3 lignes au plus.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:12px;margin-top:28px}
+.ib{background:#fff;border-radius:20px;padding:18px 10px 14px;display:grid;justify-items:center;gap:10px;box-shadow:var(--ombre);font-weight:700;font-size:15px;color:var(--pri);text-align:center}
+.ib .ico{width:64px;height:64px;border-radius:20px;background:var(--fond);display:grid;place-items:center}
+.ib .ic{width:36px;height:36px}
+.doso{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:20px}
+.dd{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--ombre);display:grid;gap:12px}
+.dd .ex{display:flex;gap:10px;justify-content:center;padding:14px;background:var(--fond);border-radius:14px}
+.dd .ex span{display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--pri)}
+.dd .ex .ic{width:30px;height:30px}
+.verdict{display:flex;gap:8px;align-items:center;font-weight:800}
+.verdict .ic{width:22px;height:22px}
+</style>
+<section class="band" id="icones" style="background:#fff">
+  <div class="wrap">
+    <h2>Icônes : bicolores, arrondies, toujours nommées</h2>
+    <p class="lede">Trait de 2 px aux bouts arrondis, grille de 24 px, une forme pleine légèrement décalée en menthe ou bleu glace qui donne un air illustré et chaleureux. La menthe signale le positif (payer, reçu, sécurité), le bleu glace l'information.</p>
+    <div class="igrid" id="igrid"></div>
+    <div class="doso">
+      <div class="dd"><div class="verdict" style="color:var(--succ)"><svg class="ic"><use href="#i-coche"/></svg>À faire</div><div class="ex"><span><svg class="ic"><use href="#i-payer"/></svg>Payer</span><span><svg class="ic"><use href="#i-recu"/></svg>Reçus</span><span><svg class="ic"><use href="#i-signaler"/></svg>Signaler</span></div><p style="font-size:16px;color:var(--ink2)">Icône + mot simple, au moins 24 px de dessin dans une zone de 48 px.</p></div>
+      <div class="dd"><div class="verdict" style="color:var(--alerte)"><svg class="ic"><use href="#i-croix"/></svg>À éviter</div><div class="ex"><span><svg class="ic"><use href="#i-payer"/></svg></span><span><svg class="ic"><use href="#i-recu"/></svg></span><span><svg class="ic"><use href="#i-signaler"/></svg></span></div><p style="font-size:16px;color:var(--ink2)">Des icônes seules : l'utilisateur novice doit deviner, et il n'ose pas toucher.</p></div>
+      <div class="dd"><div class="verdict" style="color:var(--alerte)"><svg class="ic"><use href="#i-croix"/></svg>À éviter</div><div class="ex"><span style="color:var(--ink2);font-weight:600">Transaction · Débit · Solde créditeur</span></div><p style="font-size:16px;color:var(--ink2)">Le jargon bancaire. On dit « Payer », « Argent reçu », « Il reste à payer ».</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-top:28px;align-items:start}
+.blk{background:#fff;border-radius:24px;padding:24px;box-shadow:var(--ombre);display:grid;gap:16px;align-content:start}
+.blk h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.blk h3 small{font-size:14px;color:var(--ink2);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:16px;border:0;font-size:18px;font-weight:700;width:100%;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn .ic{width:24px;height:24px;color:currentColor}
+.b1{background:var(--pri);color:#fff}.b1:hover{background:var(--pri7)}
+.b2{background:var(--cielf);color:var(--pri)}.b2:hover{background:#C6E5FB}
+.b3{background:transparent;color:var(--lien);min-height:48px;text-decoration:underline;text-underline-offset:4px}
+.b4{background:var(--alertef);color:var(--alerte)}
+.b5{background:#E6EDF4;color:#5E6E80;cursor:not-allowed}
+.bdone{background:var(--menthe);color:var(--pri)}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fld{display:grid;gap:8px}
+.fld label{font-weight:700;font-size:17px}
+.inbox{display:flex;align-items:center;border:2px solid var(--champ);border-radius:16px;background:#fff;min-height:64px;padding:0 16px;transition:border-color .15s,box-shadow .15s}
+.inbox:focus-within{border-color:var(--pri);box-shadow:0 0 0 4px var(--cielf)}
+.inbox input{flex:1;border:0;outline:0;font:inherit;font-size:26px;font-weight:800;color:var(--ink);background:transparent;min-height:60px;font-variant-numeric:tabular-nums;width:100%}
+.inbox span{font-size:20px;font-weight:700;color:var(--ink2)}
+.inbox.err{border-color:var(--alerte)}.inbox.good{border-color:var(--succ)}
+.help{display:flex;gap:8px;align-items:flex-start;font-size:16px;border-radius:12px;padding:10px 12px;background:#F4FAFF;color:var(--ink2)}
+.help .ic{width:22px;height:22px;color:currentColor;margin-top:1px}
+.help.err{background:var(--alertef);color:var(--alerte)}.help.good{background:var(--menthef);color:var(--succ)}.help.warn{background:var(--attf);color:var(--att)}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--bord);background:#fff;color:var(--pri);font-weight:700;font-size:16px}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.inbox.tel input{font-size:22px;letter-spacing:.02em}
+.balc{background:var(--pri);color:#fff;border-radius:24px;padding:22px;display:grid;gap:10px}
+.balc small{color:#CFE0F7;font-weight:600;font-size:15px}
+.balc strong{font-size:40px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.balc .prog{height:10px}
+.balc .b2{background:#fff}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px 6px 10px;font-size:15px;font-weight:700}
+.badge .ic{width:18px;height:18px;color:currentColor}
+.bnew{background:var(--cielf);color:var(--pri)}
+.toast{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:14px 16px;font-size:16px}
+.toast .ic{width:26px;height:26px;color:currentColor;flex:none}
+.toast b{display:block}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{border:0;background:#F4FAFF;border-radius:14px;padding:10px;display:grid;gap:4px;text-align:left;color:var(--ink2);min-height:64px;font-size:15px}
+.st b{font-size:13px;letter-spacing:.02em}
+.st.on{background:var(--pri);color:#fff}.st.done{background:var(--menthef);color:var(--succ)}
+.bar{height:8px;border-radius:99px;background:#E6EEF6;overflow:hidden}.bar i{display:block;height:100%;background:var(--ciel);border-radius:99px;transition:width .25s}
+.navd{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:20px;border:1px solid var(--bord);padding:8px}
+.nb{border:0;background:transparent;display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 2px;min-height:64px;font-size:14px;line-height:1.2;font-weight:700;color:var(--ink2);border-radius:14px}
+.nb .pillic{display:grid;place-items:center;width:60px;height:34px;border-radius:999px}
+.nb[aria-current=page]{color:var(--pri)}.nb[aria-current=page] .pillic{background:var(--cielf)}
+.spec{font-size:15px;color:var(--ink2)}
+.spec b{color:var(--pri)}
+</style>
+<section class="band" id="composants">
+  <div class="wrap">
+    <h2>Composants : gros, doux et évidents</h2>
+    <p class="lede">Cartes blanches aux coins de 20 px, ombre bleutée très diffuse, boutons de 56 px avec un verbe d'action. Tous les exemples ci-dessous réagissent : touchez-les.</p>
+    <div class="cgrid">
+
+      <div class="blk" id="boutons">
+        <h3>Boutons <small>56 px · rayon 16 px · verbe d'action</small></h3>
+        <button class="btn b1" type="button" id="paydemo"><svg class="ic"><use href="#i-payer"/></svg><span>Payer mon loyer</span></button>
+        <button class="btn b2" type="button"><svg class="ic"><use href="#i-recu"/></svg>Voir mon reçu</button>
+        <button class="btn b4" type="button">Annuler le paiement</button>
+        <button class="btn b5" type="button" disabled aria-disabled="true">Payer (montant manquant)</button>
+        <button class="btn b3" type="button">Plus tard</button>
+        <p class="spec"><b>Principal</b> bleu roi, un seul par écran. <b>Secondaire</b> bleu glace. <b>Annuler</b> corail doux. <b>Désactivé</b> dit pourquoi. Le bouton « Payer » montre le chargement puis la réussite.</p>
+      </div>
+
+      <div class="blk" id="montant">
+        <h3>Saisie d'un montant <small>champ de 64 px</small></h3>
+        <div class="fld">
+          <label for="mt">Combien voulez-vous payer ?</label>
+          <div class="inbox" id="mt-box"><input id="mt" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="mt-help"><span>F</span></div>
+          <div class="quick"><button class="chip" type="button" data-v="60000">Loyer complet · 60 000 F</button><button class="chip" type="button" data-v="30000">La moitié · 30 000 F</button></div>
+          <div class="help" id="mt-help"><svg class="ic"><use href="#i-info"/></svg><span id="mt-msg">Votre loyer de janvier : 60 000 F.</span></div>
+        </div>
+        <div class="fld">
+          <label for="tel">Numéro de paiement mobile</label>
+          <div class="quick" role="group" aria-label="Moyen de paiement"><button class="chip op" type="button" aria-pressed="true">Wave</button><button class="chip op" type="button" aria-pressed="false">Orange Money</button><button class="chip op" type="button" aria-pressed="false">Mixx by Yas</button></div>
+          <div class="inbox tel" id="tel-box"><input id="tel" inputmode="tel" autocomplete="off" placeholder="77 123 45 67" aria-describedby="tel-help"></div>
+          <div class="help" id="tel-help"><svg class="ic"><use href="#i-info"/></svg><span id="tel-msg">Les frais de l'opérateur s'affichent avant de valider.</span></div>
+        </div>
+      </div>
+
+      <div class="blk" id="solde">
+        <h3>Carte de solde <small>le chiffre d'abord</small></h3>
+        <div class="balc">
+          <small>Loyers reçus en décembre</small>
+          <div class="balrow"><strong id="bal-v">450 000 F</strong><button class="eye" type="button" id="bal-eye" aria-pressed="false" aria-label="Masquer le montant"><svg><use href="#i-oeil"/></svg></button></div>
+          <div class="prog"><i></i></div>
+          <p style="color:#E4EEFB;font-size:15px">3 loyers reçus sur 4 · il reste 25 000 F à recevoir</p>
+          <button class="btn b2" type="button">Voir le détail</button>
+        </div>
+        <p class="spec"><b>Montant en 40 px ExtraBold</b>, libellé au-dessus en mots simples, bouton œil pour cacher le chiffre quand on montre son téléphone. Fond bleu roi : c'est la seule grande surface sombre de l'écran.</p>
+      </div>
+
+      <div class="blk" id="etats">
+        <h3>Badges et messages <small>couleur + icône + mot</small></h3>
+        <div class="badges">
+          <span class="badge ok"><svg class="ic"><use href="#i-coche"/></svg>Payé</span>
+          <span class="badge wait"><svg class="ic"><use href="#i-historique"/></svg>En attente</span>
+          <span class="badge late"><svg class="ic"><use href="#i-info"/></svg>En retard</span>
+          <span class="badge bnew"><svg class="ic"><use href="#i-rappel"/></svg>Nouveau</span>
+        </div>
+        <div class="toast" style="background:var(--menthef);color:var(--succ)"><svg class="ic"><use href="#i-securite"/></svg><p><b>Votre loyer est payé.</b>Le reçu a été envoyé par SMS au 77 123 45 67.</p></div>
+        <div class="toast" style="background:var(--attf);color:var(--att)"><svg class="ic"><use href="#i-info"/></svg><p><b>Pas de réseau pour le moment.</b>Votre paiement partira dès que la connexion revient. Vous n'avez rien à refaire.</p></div>
+        <div class="toast" style="background:var(--alertef);color:var(--alerte)"><svg class="ic"><use href="#i-signaler"/></svg><p><b>Le paiement n'est pas passé.</b>Votre argent n'a pas été retiré. Vérifiez votre solde Wave puis réessayez.</p></div>
+        <p class="spec">Un message dit <b>ce qui s'est passé</b>, puis <b>quoi faire</b>. On ne dit jamais « Erreur 402 ».</p>
+      </div>
+
+      <div class="blk" id="parcours">
+        <h3>Parcours guidé <small>3 étapes, pas plus</small></h3>
+        <div class="steps" id="steps">
+          <button class="st" type="button" data-i="0"><b>ÉTAPE 1</b>Montant</button>
+          <button class="st" type="button" data-i="1"><b>ÉTAPE 2</b>Moyen de paiement</button>
+          <button class="st" type="button" data-i="2"><b>ÉTAPE 3</b>Vérifier et payer</button>
+        </div>
+        <div class="bar"><i id="step-bar" style="width:33%"></i></div>
+        <p id="step-txt" style="font-size:17px"><b>Étape 1 sur 3.</b> Indiquez le montant à payer.</p>
+        <button class="btn b1" type="button" id="step-next">Continuer</button>
+        <p class="spec">Toujours <b>« Étape X sur 3 »</b> en mots, un retour possible, et un récapitulatif avant de payer.</p>
+      </div>
+
+      <div class="blk" id="navigation">
+        <h3>Barre de navigation basse <small>4 entrées max.</small></h3>
+        <div class="navd" role="tablist" aria-label="Navigation principale (démo)">
+          <button class="nb" type="button" aria-current="page"><span class="pillic"><svg class="ic"><use href="#i-accueil"/></svg></span>Accueil</button>
+          <button class="nb" type="button"><span class="pillic"><svg class="ic"><use href="#i-biens"/></svg></span>Mes biens</button>
+          <button class="nb" type="button"><span class="pillic"><svg class="ic"><use href="#i-historique"/></svg></span>Paiements</button>
+          <button class="nb" type="button"><span class="pillic"><svg class="ic"><use href="#i-aide"/></svg></span>Aide</button>
+        </div>
+        <p class="spec">Icône + libellé toujours visibles, onglet actif repéré par une <b>pastille bleu glace</b> et le texte en bleu roi. Hauteur 64 px, zones de 48 px minimum. Pas de menu caché « ☰ ».</p>
+        <div class="card" style="box-shadow:none;border:1px solid var(--bord);padding:18px">
+          <p class="spec"><b>Cartes</b> : fond blanc, rayon 20 px (24 px pour les feuilles du bas), ombre <code>0 8px 24px rgba(11,61,145,.08)</code>, 16 à 24 px de marge intérieure, un seul sujet par carte.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:28px}
+.logo{background:#fff;border-radius:24px;box-shadow:var(--ombre);overflow:hidden;display:grid}
+.lstage{display:grid;place-items:center;gap:14px;padding:34px 20px;transition:background .2s}
+.lstage .mark{width:112px;height:112px}.lstage .mark[hidden]{display:none}
+.wm{font-size:38px;font-weight:800;letter-spacing:-.02em;color:var(--pri)}
+.wm span{font-weight:500}
+.lstage.dark .wm{color:#fff}
+.lbody{padding:20px 22px 22px;display:grid;gap:12px;border-top:1px solid #EEF4FA}
+.lbody h3{font-size:21px}
+.lbody p{font-size:16px;color:var(--ink2)}
+.apps{display:flex;gap:14px;align-items:center}
+.app{width:76px;height:76px;border-radius:20px;display:grid;place-items:center;box-shadow:0 6px 16px rgba(11,61,145,.18)}
+.app svg{width:50px;height:50px}
+.app.s{width:48px;height:48px;border-radius:13px}.app.s svg{width:32px;height:32px}
+.bgs{display:flex;gap:8px;flex-wrap:wrap}
+.bgs button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--bord);background:#fff;color:var(--pri);font-weight:700;font-size:14px}
+.bgs button[aria-pressed=true]{border-color:var(--pri);background:var(--fond)}
+</style>
+<section class="band" id="logos" style="background:#fff">
+  <div class="wrap">
+    <h2>Trois pistes de logo, en attendant les logos officiels</h2>
+    <p class="lede">Trois idées simples à reconnaître sur un petit écran, toutes construites avec la palette et la police de la charte. Changez le fond pour juger la lisibilité ; les icônes d'application sont montrées en grand et en petit.</p>
+    <div class="lgrid">
+
+      <article class="logo" id="logo-maison">
+        <div class="lstage" style="background:#FFFFFF">
+          <svg class="mark l" viewBox="0 0 64 64" aria-hidden="true"><path d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z" fill="#0B3D91" stroke="#0B3D91" stroke-width="4" stroke-linejoin="round"/><path d="m22.5 36.5 6.5 6.5 13.5-14" fill="none" stroke="#7FE7D6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="mark d" hidden viewBox="0 0 64 64" aria-hidden="true"><path d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/><path d="m22.5 36.5 6.5 6.5 13.5-14" fill="none" stroke="#0B3D91" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="wm">Sama<span>Place</span></div>
+        </div>
+        <div class="lbody">
+          <h3>Piste 1 · La maison validée</h3>
+          <p>Une maison pleine, arrondie, dont la porte est une coche menthe : « chez moi, c'est payé ». Le symbole le plus direct pour un propriétaire comme pour un locataire.</p>
+          <div class="apps">
+            <span class="app" style="background:#0B3D91"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/><path d="m22.5 36.5 6.5 6.5 13.5-14" fill="none" stroke="#0B3D91" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="app s" style="background:#0B3D91"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/><path d="m22.5 36.5 6.5 6.5 13.5-14" fill="none" stroke="#0B3D91" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p style="font-size:14px">Icône d'app : maison blanche sur bleu roi.</p>
+          </div>
+          <div class="bgs"><button type="button" data-bg="#FFFFFF" aria-pressed="true">Blanc</button><button type="button" data-bg="#E8F6FF" aria-pressed="false">Bleu glace</button><button type="button" data-bg="#0B3D91" data-dark="1" aria-pressed="false">Bleu roi</button></div>
+        </div>
+      </article>
+
+      <article class="logo" id="logo-epingle">
+        <div class="lstage" style="background:#FFFFFF">
+          <svg class="mark l" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5.5c-11.3 0-20.5 8.8-20.5 20 0 14.7 20.5 33 20.5 33s20.5-18.3 20.5-33c0-11.2-9.2-20-20.5-20z" fill="#0B3D91"/><path d="M22.5 27 32 19l9.5 8v9.5a2.5 2.5 0 0 1-2.5 2.5H25a2.5 2.5 0 0 1-2.5-2.5z" fill="#FFFFFF"/><rect x="29" y="30" width="6" height="9" rx="2" fill="#3BA7F2"/></svg><svg class="mark d" hidden viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5.5c-11.3 0-20.5 8.8-20.5 20 0 14.7 20.5 33 20.5 33s20.5-18.3 20.5-33c0-11.2-9.2-20-20.5-20z" fill="#FFFFFF"/><path d="M22.5 27 32 19l9.5 8v9.5a2.5 2.5 0 0 1-2.5 2.5H25a2.5 2.5 0 0 1-2.5-2.5z" fill="#0B3D91"/><rect x="29" y="30" width="6" height="9" rx="2" fill="#7FE7D6"/></svg>
+          <div class="wm">Sama<span>Place</span></div>
+        </div>
+        <div class="lbody">
+          <h3>Piste 2 · L'épingle « ma place »</h3>
+          <p>Une épingle de carte qui abrite une maison : « sama » veut dire « ma » en wolof, l'épingle dit « ma place ». Elle marche aussi bien pour un logement que pour un emplacement de marché.</p>
+          <div class="apps">
+            <span class="app" style="background:#E8F6FF"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5.5c-11.3 0-20.5 8.8-20.5 20 0 14.7 20.5 33 20.5 33s20.5-18.3 20.5-33c0-11.2-9.2-20-20.5-20z" fill="#0B3D91"/><path d="M22.5 27 32 19l9.5 8v9.5a2.5 2.5 0 0 1-2.5 2.5H25a2.5 2.5 0 0 1-2.5-2.5z" fill="#FFFFFF"/><rect x="29" y="30" width="6" height="9" rx="2" fill="#3BA7F2"/></svg></span>
+            <span class="app s" style="background:#E8F6FF"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5.5c-11.3 0-20.5 8.8-20.5 20 0 14.7 20.5 33 20.5 33s20.5-18.3 20.5-33c0-11.2-9.2-20-20.5-20z" fill="#0B3D91"/><path d="M22.5 27 32 19l9.5 8v9.5a2.5 2.5 0 0 1-2.5 2.5H25a2.5 2.5 0 0 1-2.5-2.5z" fill="#FFFFFF"/><rect x="29" y="30" width="6" height="9" rx="2" fill="#3BA7F2"/></svg></span>
+            <p style="font-size:14px">Icône d'app : épingle bleu roi sur bleu glace.</p>
+          </div>
+          <div class="bgs"><button type="button" data-bg="#FFFFFF" aria-pressed="true">Blanc</button><button type="button" data-bg="#E8F6FF" aria-pressed="false">Bleu glace</button><button type="button" data-bg="#0B3D91" data-dark="1" aria-pressed="false">Bleu roi</button></div>
+        </div>
+      </article>
+
+      <article class="logo" id="logo-places">
+        <div class="lstage" style="background:#FFFFFF">
+          <svg class="mark l" viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="7" width="22" height="22" rx="7" fill="#0B3D91"/><rect x="35" y="7" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="7" y="35" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="35" y="35" width="22" height="22" rx="7" fill="#7FE7D6"/><path d="m40.5 46 3.8 3.8 7.2-7.6" fill="none" stroke="#0B3D91" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="mark d" hidden viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="7" width="22" height="22" rx="7" fill="#FFFFFF"/><rect x="35" y="7" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="7" y="35" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="35" y="35" width="22" height="22" rx="7" fill="#7FE7D6"/><path d="m40.5 46 3.8 3.8 7.2-7.6" fill="none" stroke="#0B3D91" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="wm">Sama<span>Place</span></div>
+        </div>
+        <div class="lbody">
+          <h3>Piste 3 · Les quatre places</h3>
+          <p>Quatre emplacements vus du dessus, comme les cases d'un marché ou les portes d'un immeuble. La case menthe cochée, c'est « votre place, payée ». Très lisible en petit, facile à animer (les cases se remplissent).</p>
+          <div class="apps">
+            <span class="app" style="background:#FFFFFF"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="7" width="22" height="22" rx="7" fill="#0B3D91"/><rect x="35" y="7" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="7" y="35" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="35" y="35" width="22" height="22" rx="7" fill="#7FE7D6"/><path d="m40.5 46 3.8 3.8 7.2-7.6" fill="none" stroke="#0B3D91" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="app s" style="background:#FFFFFF"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="7" width="22" height="22" rx="7" fill="#0B3D91"/><rect x="35" y="7" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="7" y="35" width="22" height="22" rx="7" fill="#3BA7F2"/><rect x="35" y="35" width="22" height="22" rx="7" fill="#7FE7D6"/><path d="m40.5 46 3.8 3.8 7.2-7.6" fill="none" stroke="#0B3D91" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p style="font-size:14px">Icône d'app : quatre cases sur blanc.</p>
+          </div>
+          <div class="bgs"><button type="button" data-bg="#FFFFFF" aria-pressed="true">Blanc</button><button type="button" data-bg="#E8F6FF" aria-pressed="false">Bleu glace</button><button type="button" data-bg="#0B3D91" data-dark="1" aria-pressed="false">Bleu roi</button></div>
+        </div>
+      </article>
+
+    </div>
+    <p class="lede" style="font-size:16px">Mot-symbole : « Sama » en ExtraBold 800, « Place » en Medium 500, tout en bleu roi (ou blanc sur bleu roi). Zone de protection autour du logo : la hauteur du « S ». Taille minimale : 24 px pour le symbole, 96 px de large pour le logo complet. Le nom reste à vérifier auprès de l'OAPI avant tout dépôt.</p>
+  </div>
+</section>
+
+<style>
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;margin-top:28px}
+.code{background:#0A2350;border-radius:20px;overflow:hidden;display:grid}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#081B3F;color:#CFE0F7;font-weight:700;font-size:15px}
+.code header button{min-height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--menthe);color:var(--pri);font-weight:800}
+.code pre{margin:0;padding:18px;color:#E4EEFB;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:520px}
+footer{background:var(--pri);color:#CFE0F7;padding:32px 0;font-size:15px}
+footer b{color:#fff}
+</style>
+<section class="band" id="code">
+  <div class="wrap">
+    <h2>Pour les développeurs : les jetons prêts à copier</h2>
+    <p class="lede">Les mêmes valeurs pour le tableau de bord React (variables CSS) et l'application Flutter (couleurs et boutons). Une seule source : si une couleur change, elle change ici.</p>
+    <div class="codes">
+      <div class="code"><header>tokens.css<button type="button" data-copy="css-code">Copier</button></header><pre id="css-code">:root {
+  /* Couleurs de marque */
+  --sp-primaire: #0B3D91;        /* CTA, titres, carte de solde */
+  --sp-primaire-appuye: #0A3379; /* bouton principal appuyé */
+  --sp-ciel: #3BA7F2;            /* icônes, états actifs (jamais de texte) */
+  --sp-ciel-fond: #D8EEFD;       /* bouton secondaire, onglet actif */
+  --sp-lien: #1268B3;            /* liens et texte bleu clair */
+  --sp-menthe: #7FE7D6;          /* succès, badge « Payé » */
+  --sp-menthe-fond: #DDF8F3;     /* message de réussite */
+  --sp-succes: #0B6E5F;          /* texte de réussite */
+
+  /* Neutres */
+  --sp-fond: #E8F6FF;            /* fond de tous les écrans */
+  --sp-carte: #FFFFFF;
+  --sp-texte: #1E2A3B;           /* remplace le noir pur */
+  --sp-texte-doux: #4A5B70;      /* aides, dates (16 px min.) */
+  --sp-bordure-champ: #6F86A0;   /* contour des champs (3,7 : 1) */
+  --sp-bordure-carte: #D6E6F3;   /* séparations décoratives */
+
+  /* États */
+  --sp-alerte: #B03A27;     --sp-alerte-fond: #FFEDEA;
+  --sp-attente: #8A5300;    --sp-attente-fond: #FFF3D6;
+
+  /* Typographie */
+  --sp-police: "Plus Jakarta Sans", system-ui, sans-serif;
+  --sp-texte-corps: 17px;   --sp-texte-aide: 16px;
+  --sp-titre-1: 28px;       --sp-titre-2: 22px;
+  --sp-montant-heros: 40px;
+
+  /* Formes */
+  --sp-rayon-champ: 16px;   --sp-rayon-bouton: 16px;
+  --sp-rayon-carte: 20px;   --sp-rayon-feuille: 24px;
+  --sp-ombre-carte: 0 8px 24px rgba(11, 61, 145, 0.08);
+
+  /* Espacements (base 4) et tailles tactiles */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-6: 24px; --sp-8: 32px; --sp-12: 48px;
+  --sp-bouton-h: 56px;      --sp-cible-min: 48px;
+}</pre></div>
+      <div class="code"><header>sp_theme.dart (Flutter)<button type="button" data-copy="dart-code">Copier</button></header><pre id="dart-code">import 'package:flutter/material.dart';
+
+class SpColors {
+  static const primaire = Color(0xFF0B3D91);
+  static const primaireAppuye = Color(0xFF0A3379);
+  static const ciel = Color(0xFF3BA7F2);
+  static const cielFond = Color(0xFFD8EEFD);
+  static const lien = Color(0xFF1268B3);
+  static const menthe = Color(0xFF7FE7D6);
+  static const mentheFond = Color(0xFFDDF8F3);
+  static const succes = Color(0xFF0B6E5F);
+  static const fond = Color(0xFFE8F6FF);
+  static const carte = Color(0xFFFFFFFF);
+  static const texte = Color(0xFF1E2A3B);
+  static const texteDoux = Color(0xFF4A5B70);
+  static const bordureChamp = Color(0xFF6F86A0);
+  static const alerte = Color(0xFFB03A27);
+  static const alerteFond = Color(0xFFFFEDEA);
+  static const attente = Color(0xFF8A5300);
+  static const attenteFond = Color(0xFFFFF3D6);
+}
+
+// Police déclarée dans pubspec.yaml sous le nom 'PlusJakartaSans'.
+final spTheme = ThemeData(
+  useMaterial3: true,
+  fontFamily: 'PlusJakartaSans',
+  scaffoldBackgroundColor: SpColors.fond,
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: SpColors.primaire,
+    primary: SpColors.primaire,
+    secondary: SpColors.ciel,
+    tertiary: SpColors.menthe,
+    surface: SpColors.carte,
+    error: SpColors.alerte,
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: SpColors.primaire,
+      foregroundColor: Colors.white,
+      minimumSize: const Size.fromHeight(56),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: SpColors.carte,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: SpColors.bordureChamp, width: 2),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: SpColors.primaire, width: 2),
+    ),
+  ),
+  textTheme: const TextTheme(
+    headlineMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: SpColors.primaire),
+    titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: SpColors.primaire),
+    bodyLarge: TextStyle(fontSize: 17, height: 1.5, color: SpColors.texte),
+    bodyMedium: TextStyle(fontSize: 16, height: 1.5, color: SpColors.texteDoux),
+  ),
+);</pre></div>
+    </div>
+    <p id="code-msg" class="lede" style="font-size:15px;min-height:22px;color:var(--succ)" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><b>SamaPlace</b> · Charte graphique &amp; UI, version 1 (décembre 2026). Palette imposée par l'équipe, neutres et couleurs d'état ajoutés pour l'accessibilité. Les trois logos sont des pistes de travail, à remplacer par les logos officiels.</div>
+</footer>
+
+<script>
+{
+  // ---------- Contraste (WCAG) ----------
+  const lum = (h) => {
+    const n = h.replace('#', '');
+    return [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const fr = (r) => r.toFixed(1).replace('.', ',') + ' : 1';
+  const verdict = (r) => r >= 7 ? ['v4', 'Parfait, même au soleil'] : r >= 4.5 ? ['v4', 'Bon pour tout texte'] : r >= 3 ? ['v3', 'Gros texte et icônes'] : ['v0', 'Pas pour du texte'];
+
+  const COLORS = [
+    { id: 'primaire', nom: 'Bleu roi profond', hex: '#0B3D91', role: 'Primaire · 30 % de l\'écran', use: 'Bouton d\'action principal, titres, carte de solde, en-têtes. Texte blanc dessus.', scale: ['#EEF3FB', '#D6E2F5', '#AFC5EA', '#7F9FD8', '#4C74C0', '#1F52A8', '#0B3D91', '#0A3379', '#082862', '#061D47'] },
+    { id: 'ciel', nom: 'Bleu ciel dynamique', hex: '#3BA7F2', role: 'Secondaire · accent', use: 'Icônes, états actifs, barres de progression, illustrations. Jamais de texte dedans ou dessus : pour un lien, le bleu lien #1268B3.', scale: ['#EFF8FE', '#D8EEFD', '#B3DEFB', '#84C8F7', '#3BA7F2', '#1F8ED9', '#1268B3', '#0F5590'] },
+    { id: 'menthe', nom: 'Vert menthe', hex: '#7FE7D6', role: 'Tertiaire · accent', use: 'Succès d\'un paiement, badge « Payé », coches. On écrit dessus en bleu roi.', scale: ['#F0FCFA', '#DDF8F3', '#B9F1E8', '#7FE7D6', '#4FD3BE', '#22B39C', '#148F7C', '#0B6E5F'] },
+    { id: 'fond', nom: 'Bleu glace', hex: '#E8F6FF', role: 'Fond · 60 % avec le blanc', use: 'Fond de tous les écrans. L\'information vit sur des cartes blanches posées dessus.', scale: ['#F4FAFF', '#E8F6FF', '#D6E6F3'] },
+    { id: 'carte', nom: 'Blanc pur', hex: '#FFFFFF', role: 'Cartes et champs', use: 'Cartes, champs de saisie, feuilles qui montent du bas.', scale: ['#FFFFFF'] },
+    { id: 'texte', nom: 'Encre douce', hex: '#1E2A3B', role: 'Texte courant', use: 'Tous les textes. Remplace le noir pur, plus doux à l\'œil, toujours très contrasté.', scale: ['#4A5B70', '#2F3D50', '#1E2A3B'] },
+    { id: 'texte2', nom: 'Gris ardoise', hex: '#4A5B70', role: 'Texte secondaire', use: 'Aides, dates, libellés discrets. 16 px minimum.', scale: ['#6F86A0', '#4A5B70'] },
+    { id: 'lien', nom: 'Bleu lien', hex: '#1268B3', role: 'Ciel lisible', use: 'Liens et textes bleu clair : version foncée du bleu ciel, lisible sur blanc et sur bleu glace.', scale: ['#3BA7F2', '#1F8ED9', '#1268B3'] },
+    { id: 'succes', nom: 'Vert reçu', hex: '#0B6E5F', role: 'Texte de réussite', use: 'Texte des messages de réussite, sur le fond menthe clair #DDF8F3.', scale: ['#DDF8F3', '#7FE7D6', '#0B6E5F'] },
+    { id: 'alerte', nom: 'Corail doux', hex: '#B03A27', role: 'Alerte douce', use: 'Erreurs et retards, sur fond #FFEDEA, toujours avec une icône et une phrase qui dit quoi faire.', scale: ['#FFEDEA', '#F6B3A7', '#B03A27'] },
+    { id: 'attente', nom: 'Ambre', hex: '#8A5300', role: 'En attente', use: 'Paiement en attente, pas de réseau, sur fond #FFF3D6.', scale: ['#FFF3D6', '#F2C46B', '#8A5300'] },
+  ];
+
+  const sw = document.getElementById('nuancier');
+  sw.innerHTML = COLORS.map((c) => `<button class="swb" type="button" data-id="${c.id}" aria-pressed="false"><i style="background:${c.hex}"></i><span><b>${c.nom}</b>${c.hex} · ${c.role.split(' · ')[0]}</span></button>`).join('');
+
+  const $ = (id) => document.getElementById(id);
+  let current = COLORS[0];
+  const msg = (t) => { $('d-msg').textContent = t; };
+  async function copy(text, done) {
+    try { await navigator.clipboard.writeText(text); done('Copié : ' + text); }
+    catch (e) { done('Copie refusée par le navigateur. Code : ' + text); }
+  }
+  function show(c) {
+    current = c;
+    document.querySelectorAll('.swb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === c.id)));
+    const onWhite = ratio(c.hex, '#FFFFFF'), whiteOn = onWhite;
+    const big = $('d-big');
+    big.style.background = c.hex;
+    big.style.color = ratio('#FFFFFF', c.hex) >= 4.5 ? '#FFFFFF' : '#0B3D91';
+    big.style.border = c.hex === '#FFFFFF' ? '1px solid #D6E6F3' : '0';
+    big.textContent = c.hex;
+    $('d-nom').textContent = c.nom;
+    $('d-role').textContent = c.role;
+    $('d-use').textContent = c.use;
+    $('d-scale').innerHTML = c.scale.map((h) => `<button type="button" data-h="${h}" title="Copier ${h}" style="background:${h};color:${ratio('#FFFFFF', h) >= 4.5 ? '#FFFFFF' : '#1E2A3B'}">${h.slice(1)}</button>`).join('');
+    const rows = [
+      ['Texte de cette couleur sur blanc', ratio(c.hex, '#FFFFFF')],
+      ['Sur le fond bleu glace', ratio(c.hex, '#E8F6FF')],
+      ['Texte blanc sur cette couleur', ratio('#FFFFFF', c.hex)],
+      ['Texte bleu roi sur cette couleur', ratio('#0B3D91', c.hex)],
+    ];
+    $('d-ctr').innerHTML = rows.map(([l, r]) => { const [k, v] = verdict(r); return `<tr><td>${l}</td><td><span class="pill ${k}">${fr(r)} · ${v}</span></td></tr>`; }).join('');
+    msg('');
+  }
+  sw.addEventListener('click', (e) => { const b = e.target.closest('.swb'); if (b) show(COLORS.find((c) => c.id === b.dataset.id)); });
+  $('d-copy').addEventListener('click', () => copy(current.hex, msg));
+  $('d-scale').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) copy(b.dataset.h, msg); });
+  show(COLORS[0]);
+
+  // ---------- Tableau des contrastes ----------
+  const PAIRS = [
+    ['Encre douce', '#1E2A3B', 'Blanc', '#FFFFFF'], ['Encre douce', '#1E2A3B', 'Bleu glace', '#E8F6FF'],
+    ['Gris ardoise', '#4A5B70', 'Blanc', '#FFFFFF'], ['Blanc', '#FFFFFF', 'Bleu roi', '#0B3D91'],
+    ['Bleu roi', '#0B3D91', 'Bleu glace', '#E8F6FF'], ['Bleu roi', '#0B3D91', 'Menthe', '#7FE7D6'],
+    ['Bleu roi', '#0B3D91', 'Bleu ciel fond', '#D8EEFD'], ['Bleu lien', '#1268B3', 'Blanc', '#FFFFFF'],
+    ['Vert reçu', '#0B6E5F', 'Menthe fond', '#DDF8F3'], ['Corail doux', '#B03A27', 'Fond alerte', '#FFEDEA'],
+    ['Ambre', '#8A5300', 'Fond attente', '#FFF3D6'], ['Bleu ciel', '#3BA7F2', 'Blanc', '#FFFFFF'],
+    ['Blanc', '#FFFFFF', 'Bleu ciel', '#3BA7F2'], ['Menthe', '#7FE7D6', 'Blanc', '#FFFFFF'],
+  ];
+  $('ctr-body').innerHTML = PAIRS.map(([a, ah, b, bh]) => {
+    const r = ratio(ah, bh), [k, v] = verdict(r);
+    return `<tr><td>${a}</td><td>${b}</td><td><span class="demo" style="color:${ah};background:${bh};${bh === '#FFFFFF' ? 'border:1px solid #D6E6F3' : ''}">60 000 F</span></td><td class="n">${fr(r)}</td><td><span class="pill ${k}">${v}</span></td></tr>`;
+  }).join('');
+
+  // ---------- Échelle typographique ----------
+  const TYPE = [
+    ['Montant héros', '40 / 44 px · 800 · tabulaires', '450 000 F', 40, 44, 800, 1, '#0B3D91'],
+    ['Titre 1', '28 / 34 px · 700', 'Mes biens', 28, 34, 700, 0, '#0B3D91'],
+    ['Titre 2', '22 / 28 px · 700', 'Loyer de janvier', 22, 28, 700, 0, '#0B3D91'],
+    ['Titre 3', '19 / 26 px · 700', 'Studio A2 · Moussa Diop', 19, 26, 700, 0, '#1E2A3B'],
+    ['Corps', '17 / 26 px · 400 · min. 16 px', 'Votre loyer est payé. Le reçu a été envoyé par SMS.', 17, 26, 400, 0, '#1E2A3B'],
+    ['Bouton', '18 / 24 px · 700', 'Payer mon loyer', 18, 24, 700, 0, '#0B3D91'],
+    ['Montant en liste', '18 / 24 px · 800 · tabulaires', '60 000 F', 18, 24, 800, 1, '#1E2A3B'],
+    ['Aide', '16 / 24 px · 500 · gris ardoise', 'Payé le 3 décembre à 10 h 12', 16, 24, 500, 0, '#4A5B70'],
+  ];
+  const drawType = (t) => {
+    $('tscale').innerHTML = TYPE.map(([n, s, ex, fs, lh, fw, num, col]) => {
+      const txt = (t && !num ? t : ex).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return `<div class="ts"><small><b>${n}</b>${s}</small><div style="font-size:${fs}px;line-height:${lh}px;font-weight:${fw};color:${col};${num ? 'font-variant-numeric:tabular-nums;' : ''}">${txt}</div></div>`;
+    }).join('');
+  };
+  drawType('');
+  $('essai').addEventListener('input', (e) => drawType(e.target.value.trim()));
+
+  // ---------- Icônes ----------
+  const ICONS = [['accueil', 'Accueil'], ['biens', 'Mes biens'], ['locataires', 'Locataires'], ['payer', 'Payer'], ['encaisser', 'Argent reçu'], ['recu', 'Reçus'],
+    ['rappel', 'Rappels'], ['signaler', 'Signaler'], ['marche', 'Marché'], ['historique', 'Historique'], ['securite', 'Sécurisé'], ['aide', 'Aide']];
+  $('igrid').innerHTML = ICONS.map(([id, l]) => `<div class="ib"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg></span>${l}</div>`).join('');
+
+  // ---------- Bouton Payer (chargement puis réussite) ----------
+  const pay = $('paydemo');
+  pay.addEventListener('click', () => {
+    if (pay.disabled) return;
+    pay.disabled = true;
+    pay.innerHTML = '<span class="spin" aria-hidden="true"></span><span>Paiement en cours…</span>';
+    setTimeout(() => {
+      pay.classList.add('bdone');
+      pay.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-coche"/></svg><span>Loyer payé</span>';
+      setTimeout(() => { pay.classList.remove('bdone'); pay.disabled = false; pay.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-payer"/></svg><span>Payer mon loyer</span>'; }, 2200);
+    }, 1400);
+  });
+
+  // ---------- Champ montant ----------
+  const LOYER = 60000, NB = ' ';
+  const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+  const mt = $('mt');
+  const setHelp = (box, help, txt, kind, el) => {
+    $(box).className = 'inbox' + (box === 'tel-box' ? ' tel' : '') + (kind === 'err' ? ' err' : kind === 'good' ? ' good' : '');
+    $(help).className = 'help' + (kind ? ' ' + kind : '');
+    $(help).querySelector('use').setAttribute('href', kind === 'good' ? '#i-coche' : kind === 'err' ? '#i-signaler' : '#i-info');
+    $(el).textContent = txt;
+  };
+  function checkAmount() {
+    const digits = mt.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 9);
+    mt.value = digits ? fmt(digits) : '';
+    const v = +digits;
+    document.querySelectorAll('.quick .chip[data-v]').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.v === v)));
+    if (!digits) return setHelp('mt-box', 'mt-help', 'Votre loyer de janvier : ' + fmt(LOYER) + ' F.', '', 'mt-msg');
+    if (v === 0) return setHelp('mt-box', 'mt-help', 'Le montant doit être plus grand que 0 F.', 'err', 'mt-msg');
+    if (v > LOYER) return setHelp('mt-box', 'mt-help', 'C\'est plus que votre loyer (' + fmt(LOYER) + ' F). Vérifiez le chiffre : il y a peut-être un zéro en trop.', 'err', 'mt-msg');
+    if (v < LOYER) return setHelp('mt-box', 'mt-help', 'Paiement en partie : il vous restera ' + fmt(LOYER - v) + ' F à payer.', 'warn', 'mt-msg');
+    return setHelp('mt-box', 'mt-help', 'Montant exact. Vous pouvez continuer.', 'good', 'mt-msg');
+  }
+  mt.addEventListener('input', checkAmount);
+  document.querySelectorAll('.quick .chip[data-v]').forEach((c) => c.addEventListener('click', () => { mt.value = c.dataset.v; checkAmount(); }));
+
+  const tel = $('tel');
+  tel.addEventListener('input', () => {
+    const d = tel.value.replace(/\D/g, '').slice(0, 9);
+    tel.value = d.replace(/^(\d{2})(\d{0,3})(\d{0,2})(\d{0,2}).*/, (m, a, b, c, e) => [a, b, c, e].filter(Boolean).join(' ')) || d;
+    if (!d) return setHelp('tel-box', 'tel-help', 'Les frais de l\'opérateur s\'affichent avant de valider.', '', 'tel-msg');
+    if (d.length < 9) return setHelp('tel-box', 'tel-help', 'Encore ' + (9 - d.length) + ' chiffre' + (9 - d.length > 1 ? 's' : '') + '. Un numéro a 9 chiffres, par exemple 77 123 45 67.', '', 'tel-msg');
+    if (d[0] !== '7') return setHelp('tel-box', 'tel-help', 'Un numéro mobile commence par 7, par exemple 77 123 45 67. Vérifiez le premier chiffre.', 'err', 'tel-msg');
+    return setHelp('tel-box', 'tel-help', 'Numéro complet. Vous recevrez la demande de paiement sur ce téléphone.', 'good', 'tel-msg');
+  });
+  document.querySelectorAll('.op').forEach((b) => b.addEventListener('click', () => document.querySelectorAll('.op').forEach((o) => o.setAttribute('aria-pressed', String(o === b)))));
+
+  // ---------- Carte de solde ----------
+  const eye = $('bal-eye');
+  eye.addEventListener('click', () => {
+    const hide = eye.getAttribute('aria-pressed') !== 'true';
+    eye.setAttribute('aria-pressed', String(hide));
+    eye.setAttribute('aria-label', hide ? 'Afficher le montant' : 'Masquer le montant');
+    $('bal-v').textContent = hide ? '••• ••• F' : '450' + NB + '000' + NB + 'F';
+  });
+
+  // ---------- Parcours guidé ----------
+  const STEPS = ['Indiquez le montant à payer.', 'Choisissez Wave, Orange Money ou Mixx by Yas.', 'Vérifiez le récapitulatif, puis payez.'];
+  let step = 0;
+  const drawStep = () => {
+    document.querySelectorAll('.st').forEach((b, i) => { b.className = 'st' + (i === step ? ' on' : i < step ? ' done' : ''); b.setAttribute('aria-current', i === step ? 'step' : 'false'); });
+    $('step-bar').style.width = ((step + 1) / 3 * 100) + '%';
+    $('step-txt').innerHTML = `<b>Étape ${step + 1} sur 3.</b> ${STEPS[step]}`;
+    $('step-next').textContent = step < 2 ? 'Continuer' : 'Payer 60' + NB + '000 F';
+  };
+  document.querySelectorAll('.st').forEach((b) => b.addEventListener('click', () => { step = +b.dataset.i; drawStep(); }));
+  $('step-next').addEventListener('click', () => { step = (step + 1) % 3; drawStep(); });
+  drawStep();
+
+  // ---------- Barre de navigation ----------
+  document.querySelectorAll('.nb').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.nb').forEach((o) => o.removeAttribute('aria-current'));
+    b.setAttribute('aria-current', 'page');
+  }));
+
+  // ---------- Fonds des logos ----------
+  document.querySelectorAll('.logo').forEach((card) => {
+    const stage = card.querySelector('.lstage');
+    card.querySelectorAll('.bgs button').forEach((b) => b.addEventListener('click', () => {
+      card.querySelectorAll('.bgs button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      stage.style.background = b.dataset.bg;
+      stage.classList.toggle('dark', !!b.dataset.dark);
+      stage.querySelector('.mark.l').toggleAttribute('hidden', !!b.dataset.dark);
+      stage.querySelector('.mark.d').toggleAttribute('hidden', !b.dataset.dark);
+    }));
+  });
+
+  // ---------- Copier le code ----------
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, (t) => { $('code-msg').textContent = t.startsWith('Copié') ? 'Code copié dans le presse-papiers.' : 'Copie refusée par le navigateur : sélectionnez le texte à la main.'; })));
+}
+</script>
+</body>
+</html>
