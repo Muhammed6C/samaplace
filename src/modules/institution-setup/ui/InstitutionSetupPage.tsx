@@ -15,7 +15,7 @@ export function InstitutionSetupPage({ ctx }: { ctx: ExecutionContext }) {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">Paramétrage Sites, Zones &amp; Emplacements</h1>
-      <div className="rounded-lg border bg-white divide-y">
+      <div className="rounded-lg border bg-carte divide-y">
         {spaces.map((s) => (
           <div key={s.id} className="flex items-center justify-between p-3 text-sm">
             <div>

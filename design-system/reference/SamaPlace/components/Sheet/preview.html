@@ -1,0 +1,17 @@
+<!-- @dsCard group="Navigation" height=560 subtitle="Le récapitulatif à vérifier avant de payer" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond px-5 pt-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(S.Sheet, { titre: 'Vérifiez avant de payer', lignes: [
+        { libelle: 'Bien', valeur: 'Studio A2' }, { libelle: 'Mois', valeur: 'Janvier 2027' },
+        { libelle: 'Moyen de paiement', valeur: 'Wave · 77 123 45 67' }, { libelle: 'Total à payer', valeur: '60 000 F', total: true }] },
+      h(S.Message, { ton: 'info' }, 'Les frais de l’opérateur s’affichent sur votre téléphone avant de valider.'),
+      h(S.Button, { icone: 'payer' }, 'Payer 60 000 F'),
+      h(S.Button, { variante: 'discret' }, 'Modifier'));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

@@ -1,0 +1,170 @@
+/* =====================================================================
+   SamaPlace — feuille d'entrée Tailwind CSS v4
+   Le seul fichier à importer dans le tableau de bord (React) ou les vues Laravel.
+   1. Tailwind   2. Les jetons (générés depuis tokens.json)   3. La police
+   4. La base    5. Les composants (classes sp-*)
+   Règle : aucune couleur, taille ou rayon écrit en dur. Tout passe par les jetons.
+   ===================================================================== */
+
+@import "tailwindcss";
+@import "./samaplace.theme.css";
+
+/* ---------- 3. Police (fichiers auto-hébergés, licence OFL) ---------- */
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
+
+/* ---------- 4. Base ---------- */
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-fond font-sans text-corps text-encre antialiased; }
+  :where(h1) { @apply text-titre-1 text-primaire; }
+  :where(h2) { @apply text-titre-2 text-primaire; }
+  :where(h3) { @apply text-titre-3 text-encre; }
+  :where(a) { @apply text-lien underline underline-offset-4; }
+  /* Anneau de focus : 3 px plein, visible au clavier sur toutes les surfaces claires */
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  /* Sur une surface bleu roi, l'anneau passe en blanc */
+  :is(.sp-sur-primaire, .sp-solde) :focus-visible { outline-color: var(--color-sur-primaire); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* ---------- 5. Composants ----------
+   Les composants React (components/src) n'utilisent que ces classes.
+   Dans une vue Blade ou du HTML, écrivez les mêmes classes : le rendu est identique. */
+@layer components {
+  /* Boutons — 56 px, un verbe d'action, un seul principal par écran */
+  .sp-bouton {
+    @apply inline-flex w-full select-none items-center justify-center gap-2.5 rounded-bouton px-6 text-bouton transition duration-150 h-bouton active:scale-98;
+  }
+  .sp-bouton svg { @apply size-6 shrink-0; }
+  .sp-bouton-primaire { @apply bg-primaire text-sur-primaire hover:bg-primaire-appuye; }
+  .sp-bouton-secondaire { @apply bg-accent-doux text-primaire hover:bg-ciel-200; }
+  .sp-bouton-danger { @apply bg-alerte-doux text-alerte hover:bg-corail-100; }
+  .sp-bouton-discret { @apply bg-transparent text-lien underline underline-offset-4 h-cible; }
+  .sp-bouton-reussi { @apply bg-succes text-primaire; }
+  .sp-bouton-compact { @apply w-auto px-4 text-bouton-compact h-bouton-compact; }
+  .sp-bouton:disabled, .sp-bouton[aria-disabled="true"] { @apply cursor-not-allowed bg-desactive text-desactive-texte no-underline active:scale-100; }
+  .sp-bouton[aria-busy="true"] { @apply cursor-progress; }
+  .sp-roue { @apply size-5.5 animate-spin rounded-pastille border-3 border-current border-t-transparent; }
+
+  /* Cartes */
+  .sp-carte { @apply rounded-carte bg-carte p-5 shadow-carte; }
+
+  /* Champs de saisie — 64 px, contour 2 px, retour immédiat */
+  .sp-champ-bloc { @apply grid gap-2; }
+  .sp-libelle { @apply text-corps-fort text-encre; }
+  .sp-champ {
+    @apply flex items-center gap-3 rounded-champ border-2 border-bordure-champ bg-carte px-4 transition min-h-champ;
+    @apply focus-within:border-primaire focus-within:ring-4 focus-within:ring-accent-doux;
+  }
+  .sp-champ:has(:focus-visible) { outline: none; }
+  .sp-champ input, .sp-champ select { @apply w-full flex-1 bg-transparent text-corps text-encre outline-none placeholder:text-ardoise-500; }
+  .sp-champ input:focus-visible { outline: none; }
+  .sp-champ-erreur { @apply border-alerte; }
+  .sp-champ-ok { @apply border-succes-texte; }
+  .sp-champ-montant input { @apply text-titre-1 font-extrabold tabular-nums; }
+  .sp-champ-suffixe { @apply text-titre-3 text-encre-douce; }
+  .sp-aide { @apply flex items-start gap-2 rounded-petit bg-glace-50 px-3 py-2.5 text-aide text-encre-douce; }
+  .sp-aide svg { @apply mt-0.5 size-5.5 shrink-0; }
+  .sp-aide-erreur { @apply bg-alerte-doux text-alerte; }
+  .sp-aide-ok { @apply bg-succes-doux text-succes-texte; }
+  .sp-aide-attente { @apply bg-attente-doux text-attente; }
+
+  /* Puces de choix (montant rapide, opérateur) */
+  .sp-puces { @apply flex flex-wrap gap-2; }
+  .sp-puce {
+    @apply inline-flex items-center rounded-pastille border-2 border-bordure bg-carte px-4 text-bouton-compact text-primaire transition min-h-cible;
+    @apply aria-pressed:border-primaire aria-pressed:bg-primaire aria-pressed:text-sur-primaire;
+  }
+
+  /* Badges d'état — toujours couleur + icône + mot */
+  .sp-badge { @apply inline-flex items-center gap-1.5 rounded-pastille py-1.5 pr-3.5 pl-2.5 text-mention whitespace-nowrap; }
+  .sp-badge svg { @apply size-4.5 shrink-0; }
+  .sp-badge-paye { @apply bg-succes text-primaire; }
+  .sp-badge-attente { @apply bg-attente-doux text-attente; }
+  .sp-badge-retard { @apply bg-alerte-doux text-alerte; }
+  .sp-badge-nouveau { @apply bg-accent-doux text-primaire; }
+
+  /* Messages — ce qui s'est passé, puis quoi faire */
+  .sp-message { @apply flex items-start gap-3 rounded-carte p-4 text-aide; }
+  .sp-message svg { @apply size-6.5 shrink-0; }
+  .sp-message-titre { @apply block text-corps-fort; }
+  .sp-message-succes { @apply bg-succes-doux text-succes-texte; }
+  .sp-message-attente { @apply bg-attente-doux text-attente; }
+  .sp-message-erreur { @apply bg-alerte-doux text-alerte; }
+  .sp-message-info { @apply bg-accent-doux text-primaire; }
+
+  /* Listes */
+  .sp-liste { @apply rounded-carte bg-carte px-4 py-1 shadow-carte; }
+  .sp-ligne { @apply flex items-center gap-3 border-t border-bordure py-3 first:border-t-0; }
+  .sp-ligne-texte { @apply min-w-0 flex-1; }
+  .sp-ligne-titre { @apply block truncate text-corps-fort text-encre; }
+  .sp-ligne-sous-titre { @apply block truncate text-aide text-encre-douce; }
+  .sp-ligne-fin { @apply grid justify-items-end gap-1; }
+  .sp-montant { @apply text-montant-liste whitespace-nowrap tabular-nums text-encre; }
+  .sp-avatar { @apply grid size-10 shrink-0 place-items-center rounded-pastille bg-accent-doux text-mention text-primaire; }
+
+  /* Progression */
+  .sp-progression { @apply h-2.5 overflow-hidden rounded-pastille bg-ardoise-100; }
+  .sp-progression > span { @apply block h-full rounded-pastille bg-accent transition-[width] duration-300; }
+  :is(.sp-sur-primaire, .sp-solde) .sp-progression { @apply bg-blanc/20; }
+  :is(.sp-sur-primaire, .sp-solde) .sp-progression > span { @apply bg-succes; }
+
+  /* Carte de solde — le chiffre d'abord */
+  .sp-solde { @apply grid gap-2.5 rounded-feuille bg-primaire p-6 text-sur-primaire; }
+  .sp-solde-libelle { @apply text-aide text-ciel-100; }
+  .sp-solde-ligne { @apply flex items-center justify-between gap-3; }
+  .sp-solde-montant { @apply text-montant whitespace-nowrap tabular-nums; }
+  .sp-solde-detail { @apply text-aide text-ciel-50; }
+  .sp-oeil { @apply grid size-cible shrink-0 place-items-center rounded-pastille bg-blanc/15 text-sur-primaire; }
+  .sp-oeil svg { @apply size-6; }
+
+  /* Parcours guidé — 3 étapes au plus */
+  .sp-etapes { @apply grid grid-cols-3 gap-2; }
+  .sp-etape { @apply grid content-start gap-0.5 rounded-champ bg-glace-50 p-2.5 text-left text-aide text-encre-douce min-h-16; }
+  .sp-etape-numero { @apply text-mention; }
+  .sp-etape[aria-current="step"] { @apply bg-primaire text-sur-primaire; }
+  .sp-etape-faite { @apply bg-succes-doux text-succes-texte; }
+
+  /* Navigation basse — 4 entrées au plus, icône + mot */
+  .sp-nav { @apply grid grid-cols-4 border-t border-bordure bg-carte px-1.5 pt-2 pb-3 h-nav; }
+  .sp-nav-item { @apply grid content-start justify-items-center gap-1 rounded-champ px-0.5 text-onglet text-encre-douce min-h-cible; }
+  .sp-nav-pastille { @apply grid h-8.5 w-15 place-items-center rounded-pastille transition; }
+  .sp-nav-pastille svg { @apply size-6.5; }
+  .sp-nav-item[aria-current="page"] { @apply text-primaire; }
+  .sp-nav-item[aria-current="page"] .sp-nav-pastille { @apply bg-accent-doux; }
+
+  /* En-tête d'écran */
+  .sp-entete { @apply flex items-center gap-1 bg-fond px-2 h-entete; }
+  .sp-entete-titre { @apply min-w-0 flex-1 truncate text-titre-2 text-primaire; }
+  .sp-entete-bouton { @apply grid size-cible place-items-center rounded-pastille text-primaire hover:bg-accent-doux; }
+  .sp-entete-bouton svg { @apply size-6.5; }
+
+  /* Feuille du bas — récapitulatif avant de payer */
+  .sp-feuille { @apply grid gap-4 rounded-t-feuille bg-carte px-6 pt-3 pb-8 shadow-feuille; }
+  .sp-feuille-poignee { @apply mx-auto h-1.5 w-12 rounded-pastille bg-ardoise-200; }
+  .sp-recap { @apply grid gap-0; }
+  .sp-recap > div { @apply flex items-baseline justify-between gap-4 border-t border-bordure py-3 first:border-t-0; }
+  .sp-recap dt { @apply text-aide text-encre-douce; }
+  .sp-recap dd { @apply text-right text-corps-fort text-encre; }
+  .sp-recap-total dd { @apply text-montant-liste tabular-nums text-primaire; }
+
+  /* État vide */
+  .sp-vide { @apply grid justify-items-center gap-3 px-6 py-12 text-center; }
+  .sp-vide-icone { @apply grid size-20 place-items-center rounded-feuille bg-accent-doux text-primaire; }
+  .sp-vide-icone svg { @apply size-10; }
+  .sp-vide-titre { @apply text-titre-2 text-primaire; }
+  .sp-vide-texte { @apply max-w-80 text-corps text-encre-douce; }
+
+  /* Icônes bicolores : trait = couleur du texte, forme pleine = teinte douce */
+  .sp-icone { @apply size-7 shrink-0; }
+  .sp-icone-trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-icone-plein-menthe { @apply fill-succes; }
+  .sp-icone-plein-ciel { @apply fill-ciel-200; }
+  .sp-icone-plein-corail { @apply fill-corail-100; }
+}

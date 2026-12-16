@@ -16,14 +16,14 @@ export function PaymentsReceiptsPage({ ctx }: { ctx: ExecutionContext }) {
     <div className="space-y-4">
       <h1 className="text-xl font-bold">Paiements Mobile Money &amp; Reçus QR</h1>
       {intents.length === 0 ? (
-        <p className="text-sm text-slate-600">Aucune transaction enregistrée pour ce tenant.</p>
+        <p className="text-sm text-encre-douce">Aucune transaction enregistrée pour ce tenant.</p>
       ) : (
         <div className="space-y-2">
           {intents.map((p) => (
-            <div key={p.id} className="flex items-center justify-between rounded-lg border bg-white p-3 text-sm">
+            <div key={p.id} className="flex items-center justify-between rounded-lg border bg-carte p-3 text-sm">
               <div>
                 <p className="font-semibold">{p.provider} — {p.status}</p>
-                <p className="text-xs text-slate-500">Idempotence : {p.idempotencyKey}</p>
+                <p className="text-xs text-encre-douce">Idempotence : {p.idempotencyKey}</p>
               </div>
               <FcfaBadge amount={p.totalChargedFcfa} />
             </div>

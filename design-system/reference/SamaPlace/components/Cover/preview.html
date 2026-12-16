@@ -1,0 +1,53 @@
+<!-- @dsCard height=288 -->
+<style>
+  html, body { margin: 0; }
+  .couv { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--color-fond, #e8f6ff); }
+  .couv svg { position: absolute; inset: 0; }
+  .roi { fill: var(--color-primaire, #0b3d91); }
+  .ciel { fill: var(--color-accent, #3ba7f2); }
+  .menthe { fill: var(--color-succes, #7fe7d6); }
+  .glace { fill: var(--color-glace-200, #d6e6f3); }
+  .case { fill: var(--color-primaire-appuye, #0a3379); }
+  .case-payee { fill: var(--color-succes, #7fe7d6); }
+  .case-info { fill: var(--color-accent, #3ba7f2); }
+  .bloc { rx: var(--radius-carte, 20px); ry: var(--radius-carte, 20px); }
+  .petit { rx: var(--radius-petit, 8px); ry: var(--radius-petit, 8px); }
+  .texte { position: absolute; left: 40px; bottom: 36px; max-width: 440px; }
+  .nom { margin: 0; font-family: var(--font-sans, "Plus Jakarta Sans", system-ui, sans-serif); font-weight: 800; font-size: 80px; line-height: .92; letter-spacing: -0.02em; color: var(--color-encre, #1e2a3b); }
+  .devise { margin: 12px 0 0; font-family: var(--font-sans, "Plus Jakarta Sans", system-ui, sans-serif); font-weight: 500; font-size: 14px; line-height: 20px; color: var(--color-encre-douce, #4a5b70); }
+</style>
+<div class="couv">
+  <!--
+    Blocs : color-primaire (dalle 256 × 240, débordant en haut et à droite), color-accent (176 × 120, déborde en haut),
+            color-succes (176 × 136, déborde en bas), color-glace-200 (256 × 56, déborde en bas et à droite), coins radius-carte.
+    Disposition : une grande dalle bleu roi et ses satellites, à droite de x = 480, comme les cartes posées sur le fond glace de l'application.
+    Motif : des cases de marché vues du dessus, coupées dans la dalle (rangée « modulaire, géométrique ») : SamaPlace gère des places,
+            et la case menthe est « votre place, payée », comme dans la piste de logo des quatre places.
+    Pas et rayons : cases de 40 px au pas spacing-cible (48 px), écart spacing-2 (8 px), coins radius-petit ; deux cases fusionnées en largeur double.
+  -->
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <rect class="ciel bloc" x="512" y="-40" width="176" height="160"/>
+    <rect class="menthe bloc" x="512" y="136" width="176" height="176"/>
+    <rect class="roi bloc" x="704" y="-40" width="296" height="256"/>
+    <rect class="glace bloc" x="704" y="232" width="296" height="96"/>
+    <g>
+      <rect class="case petit" x="736" y="24" width="88" height="40"/>
+      <rect class="case petit" x="832" y="24" width="40" height="40"/>
+      <rect class="case petit" x="880" y="24" width="40" height="40"/>
+      <rect class="case petit" x="736" y="72" width="40" height="40"/>
+      <rect class="case-info petit" x="784" y="72" width="40" height="40"/>
+      <rect class="case petit" x="832" y="72" width="88" height="40"/>
+      <rect class="case petit" x="736" y="120" width="40" height="40"/>
+      <rect class="case petit" x="784" y="120" width="40" height="40"/>
+      <rect class="case petit" x="832" y="120" width="40" height="40"/>
+      <rect class="case-payee petit" x="880" y="120" width="40" height="40"/>
+      <rect class="case petit" x="736" y="168" width="40" height="40"/>
+      <rect class="case petit" x="784" y="168" width="40" height="40"/>
+      <rect class="case petit" x="832" y="168" width="88" height="40"/>
+    </g>
+  </svg>
+  <div class="texte">
+    <p class="nom">SamaPlace</p>
+    <p class="devise">Loyers et places de marché, payés en trois gestes.</p>
+  </div>
+</div>

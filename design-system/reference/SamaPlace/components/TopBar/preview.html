@@ -1,0 +1,13 @@
+<!-- @dsCard group="Navigation" height=120 subtitle="Retour, titre simple, une action au plus" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(S.TopBar, { titre: 'Payer mon loyer', onRetour: function () {},
+      action: h('button', { type: 'button', className: 'sp-entete-bouton', 'aria-label': 'Aide' }, h(S.Icon, { nom: 'aide' })) });
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

@@ -10,7 +10,7 @@ export function SandboxBanner() {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-2 bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-950 border-b border-amber-300"
+      className="flex flex-wrap items-center justify-between gap-2 bg-attente-doux px-3 py-1.5 text-xs font-medium text-attente border-b border-attente"
     >
       <span>{t('sandboxBanner')}</span>
       <div className="flex flex-wrap items-center gap-2">
@@ -20,7 +20,7 @@ export function SandboxBanner() {
             aria-label="Profil réseau bac à sable"
             value={networkProfile}
             onChange={(e) => setNetworkProfile(e.target.value as NetworkProfile)}
-            className="rounded border border-amber-400 bg-white px-1.5 py-0.5 text-xs"
+            className="rounded border border-attente bg-carte px-1.5 py-0.5 text-xs"
           >
             <option value="FAST">Fluide</option>
             <option value="SLOW_3G">3G lente</option>
@@ -33,7 +33,7 @@ export function SandboxBanner() {
             aria-label="Scénario webhook agrégateur"
             value={nextWebhookOutcome}
             onChange={(e) => setNextWebhookOutcome(e.target.value as WebhookOutcome)}
-            className="rounded border border-amber-400 bg-white px-1.5 py-0.5 text-xs"
+            className="rounded border border-attente bg-carte px-1.5 py-0.5 text-xs"
           >
             <option value="SUCCESS">Succès</option>
             <option value="FAILED">Échec</option>

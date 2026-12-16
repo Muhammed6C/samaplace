@@ -1,0 +1,14 @@
+<!-- @dsCard group="Affichage" height=380 subtitle="Ce qui manque, et la première action" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(S.Card, null, h(S.EmptyState, { icone: 'biens', titre: 'Aucun bien pour l’instant',
+      texte: 'Ajoutez votre premier logement ou emplacement : cela prend deux minutes.',
+      action: h(S.Button, { icone: 'plus', taille: 'compact' }, 'Ajouter un bien') }));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

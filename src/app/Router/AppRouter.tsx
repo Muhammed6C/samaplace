@@ -83,7 +83,7 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <AppShell>
-        <Suspense fallback={<p className="text-sm text-slate-500">Chargement du module...</p>}>
+        <Suspense fallback={<p className="text-sm text-encre-douce">Chargement du module...</p>}>
           <Routes>
             <Route path="/" element={<RoleHomeRedirect />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />

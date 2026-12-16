@@ -6,10 +6,10 @@ export function NetworkStatusPill() {
     profile === 'OFFLINE' ? 'Hors-ligne' : profile === 'SLOW_3G' ? '3G lente' : 'En ligne';
   const color =
     profile === 'OFFLINE'
-      ? 'bg-rose-100 text-rose-800 border-rose-300'
+      ? 'bg-alerte-doux text-alerte border-alerte'
       : profile === 'SLOW_3G'
-        ? 'bg-amber-100 text-amber-800 border-amber-300'
-        : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        ? 'bg-attente-doux text-attente border-attente'
+        : 'bg-succes text-primaire border-succes-texte';
 
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${color}`}>

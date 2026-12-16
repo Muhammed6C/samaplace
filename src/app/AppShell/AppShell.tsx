@@ -22,17 +22,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const readOnly = isReadOnlySession(session);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-fond">
       <SandboxBanner />
-      <header className="border-b bg-white px-4 py-3">
+      <header className="border-b border-bordure bg-carte px-4 py-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link to="/" className="text-lg font-bold text-emerald-800">
+            <Link to="/" className="text-lg font-bold text-primaire no-underline">
               SamaPlace
             </Link>
             <NetworkStatusPill />
             {session && readOnly && (
-              <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-800">
+              <span className="rounded bg-ardoise-200 px-2 py-0.5 text-xs font-medium text-encre">
                 Lecture seule
               </span>
             )}
@@ -40,48 +40,48 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <nav className="flex flex-wrap items-center gap-3 text-sm">
             {session?.user.role === 'SAMAPLACE_ADMIN' && (
-              <Link to="/saas/tenants" className="text-slate-700 hover:text-emerald-700">
+              <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">
                 Console SaaS
               </Link>
             )}
             {(session?.user.role === 'INSTITUTION_ADMIN' || session?.user.role === 'DECIDER') && (
               <>
-                <Link to="/app/marche-sandaga/dashboard" className="text-slate-700 hover:text-emerald-700">
+                <Link to="/app/marche-sandaga/dashboard" className="text-encre-douce hover:text-primaire no-underline">
                   Tableau de bord
                 </Link>
-                <Link to="/app/marche-sandaga/setup" className="text-slate-700 hover:text-emerald-700">
+                <Link to="/app/marche-sandaga/setup" className="text-encre-douce hover:text-primaire no-underline">
                   Biens
                 </Link>
-                <Link to="/app/marche-sandaga/occupants" className="text-slate-700 hover:text-emerald-700">
+                <Link to="/app/marche-sandaga/occupants" className="text-encre-douce hover:text-primaire no-underline">
                   Échéances
                 </Link>
-                <Link to="/app/marche-sandaga/arrears" className="text-slate-700 hover:text-emerald-700">
+                <Link to="/app/marche-sandaga/arrears" className="text-encre-douce hover:text-primaire no-underline">
                   Impayés
                 </Link>
               </>
             )}
             {session?.user.role === 'FIELD_AGENT' && (
-              <Link to="/field/tour" className="text-slate-700 hover:text-emerald-700">
+              <Link to="/field/tour" className="text-encre-douce hover:text-primaire no-underline">
                 Tournée
               </Link>
             )}
             {session?.user.role === 'OCCUPANT' && (
               <>
-                <Link to="/portal/balance" className="text-slate-700 hover:text-emerald-700">
+                <Link to="/portal/balance" className="text-encre-douce hover:text-primaire no-underline">
                   Mon Solde
                 </Link>
-                <Link to="/portal/pay" className="text-slate-700 hover:text-emerald-700">
+                <Link to="/portal/pay" className="text-encre-douce hover:text-primaire no-underline">
                   Payer
                 </Link>
               </>
             )}
-            <a href="/public-lite.html?token=sms-san-a101" className="text-xs text-emerald-700 underline">
+            <a href="/public-lite.html?token=sms-san-a101" className="text-xs text-primaire underline">
               Lien SMS Public (&lt;150Ko)
             </a>
             <button
               type="button"
               onClick={toggleLang}
-              className="rounded border border-slate-300 px-2 py-1 text-xs font-medium"
+              className="rounded border border-bordure-champ px-2 py-1 text-xs font-medium"
             >
               {locale === 'fr' ? 'Wolof' : 'Français'}
             </button>
@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="text-xs font-medium text-rose-700 hover:underline"
+                className="text-xs font-medium text-alerte hover:underline"
               >
                 Déconnexion ({session.user.role})
               </button>

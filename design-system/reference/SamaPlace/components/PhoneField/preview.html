@@ -1,0 +1,10 @@
+<!-- @dsCard group="Saisie" height=380 subtitle="Opérateur et numéro mobile à 9 chiffres" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() { return h(S.PhoneField, {}); }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

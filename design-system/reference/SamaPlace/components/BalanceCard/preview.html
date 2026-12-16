@@ -1,0 +1,14 @@
+<!-- @dsCard group="Affichage" height=360 subtitle="Le chiffre d'abord, un œil pour le cacher" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(S.BalanceCard, { libelle: 'Loyers reçus en décembre', montant: 450000, progression: 0.75,
+      detail: '3 loyers reçus sur 4 · il reste 25 000 F à recevoir',
+      action: h(S.Button, { variante: 'secondaire' }, 'Voir le détail') });
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

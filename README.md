@@ -1,5 +1,9 @@
 # SamaPlace — Phase 1 (Lot L1) Frontend Prototype
 
+> Architecture d'équipe, conventions de contribution et guide du design system : [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+Les composants d'interface partagés sont importés depuis `@shared/design-system`. Les tokens, ressources de marque et fiches complètes des deux kits fournis se trouvent sous `design-system/`.
+
 Architecture modulaire multi-tenant pour la gestion numérique des espaces marchands et le recouvrement des loyers au Sénégal.
 
 ## Principes directeurs

@@ -18,12 +18,12 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
       <h1 className="text-xl font-bold">Solde &amp; Échéances</h1>
       <div className="space-y-2">
         {items.map((inst) => (
-          <div key={inst.id} className="flex items-center justify-between rounded-lg border bg-white p-3 text-sm">
+          <div key={inst.id} className="flex items-center justify-between rounded-lg border bg-carte p-3 text-sm">
             <div>
               <p className="font-semibold">Période {inst.periodLabel}</p>
-              <p className="text-xs text-slate-500">Échéance : {inst.dueDate} • Statut : {inst.status}</p>
+              <p className="text-xs text-encre-douce">Échéance : {inst.dueDate} • Statut : {inst.status}</p>
             </div>
-            <FcfaBadge amount={computeRemainingInstallmentFcfa(inst)} className="text-emerald-800" />
+            <FcfaBadge amount={computeRemainingInstallmentFcfa(inst)} className="text-primaire" />
           </div>
         ))}
       </div>

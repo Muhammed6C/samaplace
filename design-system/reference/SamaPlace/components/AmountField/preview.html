@@ -1,0 +1,12 @@
+<!-- @dsCard group="Saisie" height=360 subtitle="Montant en F CFA, montants rapides, messages bienveillants" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(S.AmountField, { attendu: 60000, rapides: [{ libelle: 'Loyer complet', valeur: 60000 }, { libelle: 'La moitié', valeur: 30000 }] });
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

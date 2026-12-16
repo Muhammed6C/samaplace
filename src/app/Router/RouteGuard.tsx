@@ -29,7 +29,7 @@ export function RouteGuard({
 
   if (!offlineCapable && !isEffectivelyOnline()) {
     return (
-      <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="rounded-lg border border-attente bg-attente-doux p-4 text-sm text-attente">
         Cette section nécessite une connexion active (mode hors-ligne activé dans le bac à sable).
       </div>
     );
@@ -41,7 +41,7 @@ export function RouteGuard({
 
   if (allowedRoles && !allowedRoles.includes(session.user.role)) {
     return (
-      <div className="rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
+      <div className="rounded-lg border border-alerte bg-alerte-doux p-4 text-sm text-alerte">
         Accès refusé pour le rôle {session.user.role}.
       </div>
     );
@@ -49,7 +49,7 @@ export function RouteGuard({
 
   if (requiredModule && requiredModule !== 'saas-console' && !canAccessModule(activeTenant, requiredModule)) {
     return (
-      <div className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-sm text-slate-700">
+      <div className="rounded-lg border border-bordure-champ bg-ardoise-100 p-4 text-sm text-encre-douce">
         Module non activé pour ce locataire ou locataire suspendu.
       </div>
     );
@@ -57,7 +57,7 @@ export function RouteGuard({
 
   if (requiredPermission && !hasPermission(session, requiredPermission)) {
     return (
-      <div className="rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
+      <div className="rounded-lg border border-alerte bg-alerte-doux p-4 text-sm text-alerte">
         Permission insuffisante ({requiredPermission}).
       </div>
     );

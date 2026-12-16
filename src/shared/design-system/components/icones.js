@@ -1,0 +1,38 @@
+// Les icônes SamaPlace : grille de 24 px, trait de 2 px aux bouts arrondis,
+// forme pleine décalée de 1,2 px dans une teinte douce (menthe = positif, ciel = information, corail = problème).
+// Chaque élément : [balise, attributs]. Cette liste est la seule source : composant <Icon>, fichiers SVG, Flutter.
+export const ICONES = {
+  accueil: { plein: 'ciel', forme: [['path', { d: 'M5.5 10.5 12 5.2l6.5 5.3V19a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z' }]],
+    trait: [['path', { d: 'M3.5 11.5 12 4.5l8.5 7' }], ['path', { d: 'M5.5 10v9a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9' }], ['path', { d: 'M10 20v-5h4v5' }]] },
+  biens: { plein: 'ciel', forme: [['rect', { x: 4, y: 7, width: 10, height: 13, rx: 1.5 }]],
+    trait: [['path', { d: 'M4 20V8.5A1.5 1.5 0 0 1 5.5 7h7A1.5 1.5 0 0 1 14 8.5V20' }], ['path', { d: 'M14 11h4.5a1.5 1.5 0 0 1 1.5 1.5V20' }], ['path', { d: 'M3 20h18M7.5 10.5h1M10 10.5h1M7.5 13.5h1M10 13.5h1M7.5 16.5h1M10 16.5h1M16.5 14.5h1M16.5 17h1' }]] },
+  locataires: { plein: 'ciel', forme: [['circle', { cx: 9, cy: 8.5, r: 3.5 }]],
+    trait: [['circle', { cx: 9, cy: 8.5, r: 3.5 }], ['path', { d: 'M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5' }], ['path', { d: 'M15.5 5.3a3.2 3.2 0 0 1 0 6.2M17.5 14.8c1.8.6 3 2.2 3.5 4.7' }]] },
+  payer: { plein: 'menthe', forme: [['rect', { x: 6, y: 3, width: 12, height: 18, rx: 2.5 }]],
+    trait: [['rect', { x: 6, y: 3, width: 12, height: 18, rx: 2.5 }], ['path', { d: 'M10.5 18h3' }], ['path', { d: 'm9.5 10.5 2 2 3.5-4' }]] },
+  encaisser: { plein: 'menthe', forme: [['rect', { x: 3, y: 6.5, width: 18, height: 11, rx: 2 }]],
+    trait: [['rect', { x: 3, y: 6.5, width: 18, height: 11, rx: 2 }], ['circle', { cx: 12, cy: 12, r: 2.5 }], ['path', { d: 'M6.5 9.5v.01M17.5 14.5v.01' }]] },
+  recu: { plein: 'menthe', forme: [['path', { d: 'M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z' }]],
+    trait: [['path', { d: 'M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z' }], ['path', { d: 'M9 8h6M9 11.5h6M9 15h3.5' }]] },
+  rappel: { plein: 'ciel', forme: [['path', { d: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z' }]],
+    trait: [['path', { d: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z' }], ['path', { d: 'M10 20.5a2.2 2.2 0 0 0 4 0' }]] },
+  signaler: { plein: 'corail', forme: [['path', { d: 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z' }]],
+    trait: [['path', { d: 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z' }], ['path', { d: 'M12 8.5V12M12 14.5v.01' }]] },
+  marche: { plein: 'ciel', forme: [['path', { d: 'M5 11h14v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z' }]],
+    trait: [['path', { d: 'M3.5 9.5 5 4.5h14l1.5 5' }], ['path', { d: 'M3.5 9.5a2.75 2.75 0 0 0 5.5 0 3 3 0 0 0 6 0 2.75 2.75 0 0 0 5.5 0' }], ['path', { d: 'M5 12v8h14v-8M10 20v-4.5h4V20' }]] },
+  historique: { plein: 'ciel', forme: [['circle', { cx: 12, cy: 12, r: 7.5 }]],
+    trait: [['path', { d: 'M4.5 12A7.5 7.5 0 1 0 7 6.4' }], ['path', { d: 'M4 4.5V8h3.5' }], ['path', { d: 'M12 8v4.5l3 2' }]] },
+  securite: { plein: 'menthe', forme: [['path', { d: 'M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z' }]],
+    trait: [['path', { d: 'M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z' }], ['path', { d: 'm9 12 2.2 2.2 4.3-4.2' }]] },
+  aide: { plein: 'ciel', forme: [['circle', { cx: 12, cy: 12, r: 8.5 }]],
+    trait: [['circle', { cx: 12, cy: 12, r: 8.5 }], ['path', { d: 'M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6' }], ['path', { d: 'M12 17v.01' }]] },
+  oeil: { trait: [['path', { d: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z' }], ['circle', { cx: 12, cy: 12, r: 3 }]] },
+  'oeil-ferme': { trait: [['path', { d: 'M3.5 3.5l17 17' }], ['path', { d: 'M10.6 5.6A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.4M6.6 7.1C4 8.9 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.5-1.2' }], ['path', { d: 'M9.9 9.9a3 3 0 0 0 4.2 4.2' }]] },
+  coche: { trait: [['path', { d: 'm5 12.5 4.5 4.5L19 7.5', 'stroke-width': 2.6 }]] },
+  croix: { trait: [['path', { d: 'M6.5 6.5l11 11M17.5 6.5l-11 11', 'stroke-width': 2.6 }]] },
+  info: { trait: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 11v5.5M12 7.8v.01' }]] },
+  retour: { trait: [['path', { d: 'M15 5l-7 7 7 7' }]] },
+  plus: { trait: [['path', { d: 'M12 5v14M5 12h14' }]] },
+};
+
+export const NOMS_ICONES = Object.keys(ICONES);

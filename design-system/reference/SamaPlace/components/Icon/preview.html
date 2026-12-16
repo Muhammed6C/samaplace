@@ -1,0 +1,16 @@
+<!-- @dsCard group="Fondations" height=420 subtitle="Bicolores, trait 2 px, toujours avec un mot" -->
+<div id="racine" class="bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h('div', { className: 'grid grid-cols-4 gap-2 sm:grid-cols-6' },
+      S.NOMS_ICONES.map(function (n) {
+        return h('div', { key: n, className: 'grid justify-items-center gap-1.5 rounded-carte bg-carte p-3 text-mention text-primaire shadow-carte' },
+          h('span', { className: 'grid size-12 place-items-center rounded-champ bg-fond text-primaire' }, h(S.Icon, { nom: n })), n);
+      }));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

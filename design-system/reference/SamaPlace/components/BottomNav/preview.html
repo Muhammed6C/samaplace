@@ -1,0 +1,15 @@
+<!-- @dsCard group="Navigation" height=150 subtitle="4 entrées au plus, icône + mot" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    var s = useState('accueil'), actif = s[0], setActif = s[1];
+    return h(S.BottomNav, { actif: actif, onChange: setActif, className: 'rounded-carte', items: [
+      { id: 'accueil', libelle: 'Accueil', icone: 'accueil' }, { id: 'biens', libelle: 'Mes biens', icone: 'biens' },
+      { id: 'paiements', libelle: 'Paiements', icone: 'historique' }, { id: 'aide', libelle: 'Aide', icone: 'aide' }] });
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

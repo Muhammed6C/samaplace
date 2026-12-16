@@ -43,7 +43,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-600">
+      <div className="flex min-h-screen items-center justify-center text-sm text-encre-douce">
         Initialisation du stockage local SamaPlace...
       </div>
     );

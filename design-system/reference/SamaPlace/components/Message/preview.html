@@ -1,0 +1,16 @@
+<!-- @dsCard group="Affichage" height=520 subtitle="Ce qui s'est passé, puis quoi faire" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(React.Fragment, null,
+      h(S.Message, { ton: 'succes', titre: 'Votre loyer est payé.' }, 'Le reçu a été envoyé par SMS au 77 123 45 67.'),
+      h(S.Message, { ton: 'attente', titre: 'Pas de réseau pour le moment.' }, 'Votre paiement partira dès que la connexion revient. Vous n’avez rien à refaire.'),
+      h(S.Message, { ton: 'erreur', titre: 'Le paiement n’est pas passé.' }, 'Votre argent n’a pas été retiré. Vérifiez votre solde Wave, puis réessayez.'),
+      h(S.Message, { ton: 'info', titre: 'Rappel automatique activé.' }, 'Vos locataires recevront un SMS 3 jours avant l’échéance.'));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

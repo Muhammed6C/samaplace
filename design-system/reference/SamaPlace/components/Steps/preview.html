@@ -1,0 +1,15 @@
+<!-- @dsCard group="Navigation" height=330 subtitle="3 étapes au plus, « Étape X sur 3 » en mots" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    var s = useState(0), i = s[0], setI = s[1];
+    return h(React.Fragment, null,
+      h(S.Steps, { etapes: ['Montant', 'Moyen de paiement', 'Vérifier et payer'], courante: i, onChange: setI }),
+      h(S.Button, { onClick: function () { setI((i + 1) % 3); } }, i < 2 ? 'Continuer' : 'Payer 60 000 F'));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

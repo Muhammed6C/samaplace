@@ -1,0 +1,15 @@
+<!-- @dsCard group="Affichage" height=260 subtitle="Fond blanc, rayon 20 px, ombre douce, un seul sujet" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(S.Card, { className: 'grid gap-3' },
+      h('h3', { className: 'text-titre-3 text-encre' }, 'Studio A2'),
+      h('p', { className: 'text-aide text-encre-douce' }, 'Loué à Moussa Diop depuis mars 2026 · 60 000 F par mois'),
+      h('div', { className: 'flex flex-wrap items-center gap-3' }, h(S.Badge, { statut: 'paye' }), h(S.Button, { variante: 'secondaire', taille: 'compact' }, 'Voir le bien')));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

@@ -1,0 +1,25 @@
+<!-- @dsCard group="Actions" height=520 subtitle="56 px, un verbe d'action, un seul principal par écran" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    var st = useState('repos'), etat = st[0], setEtat = st[1];
+    function payer() {
+      setEtat('chargement');
+      setTimeout(function () { setEtat('reussi'); setTimeout(function () { setEtat('repos'); }, 2000); }, 1400);
+    }
+    return h(React.Fragment, null,
+      h(S.Button, { icone: 'payer', chargement: etat === 'chargement', texteChargement: 'Paiement en cours…', reussi: etat === 'reussi', onClick: payer }, etat === 'reussi' ? 'Loyer payé' : 'Payer mon loyer'),
+      h(S.Button, { variante: 'secondaire', icone: 'recu' }, 'Voir mon reçu'),
+      h(S.Button, { variante: 'danger' }, 'Annuler le paiement'),
+      h(S.Button, { disabled: true }, 'Payer (montant manquant)'),
+      h(S.Button, { variante: 'discret' }, 'Plus tard'),
+      h('div', { className: 'flex flex-wrap gap-2' },
+        h(S.Button, { variante: 'secondaire', taille: 'compact' }, 'Voir le détail'),
+        h(S.Button, { variante: 'primaire', taille: 'compact', icone: 'plus' }, 'Ajouter')));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>

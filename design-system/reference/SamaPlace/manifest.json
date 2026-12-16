@@ -1,0 +1,506 @@
+{
+  "manifestVersion": 3,
+  "name": "SamaPlace",
+  "namespace": "SamaPlace",
+  "files": [
+    "assets/Icones/README.md",
+    "assets/Logos/README.md",
+    "code/OFL-plus-jakarta-sans.txt",
+    "code/build-tokens.mjs",
+    "code/samaplace.css",
+    "code/samaplace.theme.css",
+    "components/AmountField/README.md",
+    "components/Avatar/README.md",
+    "components/Badge/README.md",
+    "components/BalanceCard/README.md",
+    "components/BottomNav/README.md",
+    "components/Button/README.md",
+    "components/Card/README.md",
+    "components/EmptyState/README.md",
+    "components/Field/README.md",
+    "components/Icon/README.md",
+    "components/ListItem/README.md",
+    "components/Message/README.md",
+    "components/PhoneField/README.md",
+    "components/ProgressBar/README.md",
+    "components/Sheet/README.md",
+    "components/Steps/README.md",
+    "components/TopBar/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "contribuer.md",
+    "flutter.md",
+    "fonts/plus-jakarta-sans-latin-400-normal.woff2",
+    "fonts/plus-jakarta-sans-latin-500-normal.woff2",
+    "fonts/plus-jakarta-sans-latin-600-normal.woff2",
+    "fonts/plus-jakarta-sans-latin-700-normal.woff2",
+    "fonts/plus-jakarta-sans-latin-800-normal.woff2",
+    "react.md",
+    "tailwind.md",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Bouton d'action de 56 px avec un verbe simple (« Payer mon loyer ») ; un seul bouton primaire par écran."
+    },
+    {
+      "name": "Field",
+      "group": "Saisie",
+      "summary": "Champ de saisie de 64 px avec libellé toujours visible et un message qui dit quoi faire."
+    },
+    {
+      "name": "AmountField",
+      "group": "Saisie",
+      "summary": "Saisie d'un montant en francs CFA : grand chiffre en 28 px, montants rapides et messages qui guident."
+    },
+    {
+      "name": "PhoneField",
+      "group": "Saisie",
+      "summary": "Choix de l'opérateur (Wave, Orange Money, Mixx by Yas) et numéro mobile sénégalais à 9 chiffres, formaté en direct."
+    },
+    {
+      "name": "Card",
+      "group": "Affichage",
+      "summary": "Carte blanche (rayon 20 px, ombre douce shadow-carte) posée sur le fond color-fond : un seul sujet par carte."
+    },
+    {
+      "name": "BalanceCard",
+      "group": "Affichage",
+      "summary": "Carte de solde bleu roi : le montant en 40 px d'abord, un bouton œil pour le cacher, une phrase et une action."
+    },
+    {
+      "name": "ProgressBar",
+      "group": "Affichage",
+      "summary": "Barre de progression de 10 px (0 à 1), toujours accompagnée d'une phrase qui dit où on en est."
+    },
+    {
+      "name": "Badge",
+      "group": "Affichage",
+      "summary": "Badge d'état d'un paiement : couleur, icône et mot ensemble, jamais la couleur seule."
+    },
+    {
+      "name": "Message",
+      "group": "Affichage",
+      "summary": "Message de retour : un titre qui dit ce qui s'est passé, un texte qui dit quoi faire."
+    },
+    {
+      "name": "Avatar",
+      "group": "Affichage",
+      "summary": "Pastille de 40 px aux initiales d'une personne, en bleu roi sur bleu ciel doux."
+    },
+    {
+      "name": "ListItem",
+      "group": "Affichage",
+      "summary": "Ligne de liste : qui, quoi, combien, et où en est le paiement ; List regroupe les lignes dans une carte."
+    },
+    {
+      "name": "Steps",
+      "group": "Navigation",
+      "summary": "Parcours guidé en 3 étapes au plus, avec « Étape X sur 3 » écrit en toutes lettres et une barre de progression."
+    },
+    {
+      "name": "BottomNav",
+      "group": "Navigation",
+      "summary": "Barre de navigation basse de 72 px : 4 entrées au plus, icône et mot toujours visibles."
+    },
+    {
+      "name": "TopBar",
+      "group": "Navigation",
+      "summary": "En-tête d'écran de 64 px : bouton retour, titre en mots simples, une action au plus."
+    },
+    {
+      "name": "Sheet",
+      "group": "Navigation",
+      "summary": "Feuille qui monte du bas (rayon 24 px) : le récapitulatif à vérifier avant de payer, puis le bouton qui paie."
+    },
+    {
+      "name": "EmptyState",
+      "group": "Affichage",
+      "summary": "État vide : ce qui manque, pourquoi c'est normal, et la première action à faire."
+    },
+    {
+      "name": "Icon",
+      "group": "Fondations",
+      "summary": "Icône bicolore SamaPlace (grille 24 px, trait 2 px arrondi, forme pleine décalée en menthe, ciel ou corail), toujours accompagnée d'un mot."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "piste-1-maison-symbole.svg",
+        "piste-1-maison-sur-bleu-roi.svg",
+        "piste-1-maison-icone-app.svg",
+        "piste-1-maison-logo-complet.svg",
+        "piste-2-epingle-symbole.svg",
+        "piste-2-epingle-sur-bleu-roi.svg",
+        "piste-2-epingle-icone-app.svg",
+        "piste-2-epingle-logo-complet.svg",
+        "piste-3-places-symbole.svg",
+        "piste-3-places-sur-bleu-roi.svg",
+        "piste-3-places-icone-app.svg",
+        "piste-3-places-logo-complet.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/piste-1-maison-symbole.svg",
+          "id": "8d0a30052e6e6deea7d1df26a2968efb"
+        },
+        {
+          "path": "assets/Logos/piste-1-maison-sur-bleu-roi.svg",
+          "id": "4b67abaf6d3591711cd233196be6638c"
+        },
+        {
+          "path": "assets/Logos/piste-1-maison-icone-app.svg",
+          "id": "ad25637c9a3ed29d603eb917a5db97a4"
+        },
+        {
+          "path": "assets/Logos/piste-1-maison-logo-complet.svg",
+          "id": "090ba9ad0b997a2464786c3b50484cd2"
+        },
+        {
+          "path": "assets/Logos/piste-2-epingle-symbole.svg",
+          "id": "7370efb8b878d769880d5814b6df8d45"
+        },
+        {
+          "path": "assets/Logos/piste-2-epingle-sur-bleu-roi.svg",
+          "id": "87d305d3a21d7d28f2f3ea0b63747a45"
+        },
+        {
+          "path": "assets/Logos/piste-2-epingle-icone-app.svg",
+          "id": "4f4faa4f57fab529bdd33301d448c9f3"
+        },
+        {
+          "path": "assets/Logos/piste-2-epingle-logo-complet.svg",
+          "id": "14e77addb319cc77d962f18fda7664b2"
+        },
+        {
+          "path": "assets/Logos/piste-3-places-symbole.svg",
+          "id": "34d98b473250497e4d6487ecc257a3fc"
+        },
+        {
+          "path": "assets/Logos/piste-3-places-sur-bleu-roi.svg",
+          "id": "fdae669600ab29f36381f641ce58f15e"
+        },
+        {
+          "path": "assets/Logos/piste-3-places-icone-app.svg",
+          "id": "6b81bc3f614d5dd913b3ec94dcd85356"
+        },
+        {
+          "path": "assets/Logos/piste-3-places-logo-complet.svg",
+          "id": "1d4ad341cdd22d12a10a7a2f91ac5eec"
+        }
+      ]
+    },
+    {
+      "name": "Icones",
+      "tile": "s",
+      "order": [
+        "accueil.svg",
+        "biens.svg",
+        "locataires.svg",
+        "payer.svg",
+        "encaisser.svg",
+        "recu.svg",
+        "rappel.svg",
+        "signaler.svg",
+        "marche.svg",
+        "historique.svg",
+        "securite.svg",
+        "aide.svg",
+        "oeil.svg",
+        "oeil-ferme.svg",
+        "coche.svg",
+        "croix.svg",
+        "info.svg",
+        "retour.svg",
+        "plus.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Icones/accueil.svg",
+          "id": "952ecaecf4cef384d3ed5024ba947e7f"
+        },
+        {
+          "path": "assets/Icones/biens.svg",
+          "id": "2012907ebc395ba4b36b348d616d0211"
+        },
+        {
+          "path": "assets/Icones/locataires.svg",
+          "id": "b3ce19f7751f1a4c9e77eeff145c3312"
+        },
+        {
+          "path": "assets/Icones/payer.svg",
+          "id": "3fd43210538d4f415166ae5b739ee4d2"
+        },
+        {
+          "path": "assets/Icones/encaisser.svg",
+          "id": "f26d4055df47563b541ab366c2dcd127"
+        },
+        {
+          "path": "assets/Icones/recu.svg",
+          "id": "1fbbc283600d835900fd4bd0291a7c5e"
+        },
+        {
+          "path": "assets/Icones/rappel.svg",
+          "id": "1f0737844566a7b946c84ebb2a283c02"
+        },
+        {
+          "path": "assets/Icones/signaler.svg",
+          "id": "fa222f8b67a4fd215e9d7356eefb1c46"
+        },
+        {
+          "path": "assets/Icones/marche.svg",
+          "id": "7a14642091130a9f91a28a3258cdae6f"
+        },
+        {
+          "path": "assets/Icones/historique.svg",
+          "id": "17f7c6757a65beaa989ffbb819673de4"
+        },
+        {
+          "path": "assets/Icones/securite.svg",
+          "id": "7b944e1516b0c8e48c8e4ee795e8d692"
+        },
+        {
+          "path": "assets/Icones/aide.svg",
+          "id": "761a324663047869d79693d5ab602bc2"
+        },
+        {
+          "path": "assets/Icones/oeil.svg",
+          "id": "80ad6ffe4b39d18dfe0501f69c4b482f"
+        },
+        {
+          "path": "assets/Icones/oeil-ferme.svg",
+          "id": "eb1e21f17f6a823e9117502e4ccf83e8"
+        },
+        {
+          "path": "assets/Icones/coche.svg",
+          "id": "b937dcf54ebf86ccecddbc93dc863c27"
+        },
+        {
+          "path": "assets/Icones/croix.svg",
+          "id": "2d6dd7d031f35ee7176f7d4ff293ab2c"
+        },
+        {
+          "path": "assets/Icones/info.svg",
+          "id": "e32a8d54163739731f387e4ffd00f275"
+        },
+        {
+          "path": "assets/Icones/retour.svg",
+          "id": "d71525494130d6e802bba841d35c5b22"
+        },
+        {
+          "path": "assets/Icones/plus.svg",
+          "id": "736480f62f3ef13d4c76a5c871dda842"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Icones/accueil.svg": {
+        "store": "blob",
+        "id": "952ecaecf4cef384d3ed5024ba947e7f",
+        "bytes": 466,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/aide.svg": {
+        "store": "blob",
+        "id": "761a324663047869d79693d5ab602bc2",
+        "bytes": 434,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/biens.svg": {
+        "store": "blob",
+        "id": "2012907ebc395ba4b36b348d616d0211",
+        "bytes": 550,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/coche.svg": {
+        "store": "blob",
+        "id": "b937dcf54ebf86ccecddbc93dc863c27",
+        "bytes": 248,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/croix.svg": {
+        "store": "blob",
+        "id": "2d6dd7d031f35ee7176f7d4ff293ab2c",
+        "bytes": 256,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/encaisser.svg": {
+        "store": "blob",
+        "id": "f26d4055df47563b541ab366c2dcd127",
+        "bytes": 455,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/historique.svg": {
+        "store": "blob",
+        "id": "17f7c6757a65beaa989ffbb819673de4",
+        "bytes": 403,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/info.svg": {
+        "store": "blob",
+        "id": "e32a8d54163739731f387e4ffd00f275",
+        "bytes": 267,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/locataires.svg": {
+        "store": "blob",
+        "id": "b3ce19f7751f1a4c9e77eeff145c3312",
+        "bytes": 467,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/marche.svg": {
+        "store": "blob",
+        "id": "7a14642091130a9f91a28a3258cdae6f",
+        "bytes": 487,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/oeil-ferme.svg": {
+        "store": "blob",
+        "id": "eb1e21f17f6a823e9117502e4ccf83e8",
+        "bytes": 413,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/oeil.svg": {
+        "store": "blob",
+        "id": "80ad6ffe4b39d18dfe0501f69c4b482f",
+        "bytes": 313,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/payer.svg": {
+        "store": "blob",
+        "id": "3fd43210538d4f415166ae5b739ee4d2",
+        "bytes": 435,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/plus.svg": {
+        "store": "blob",
+        "id": "736480f62f3ef13d4c76a5c871dda842",
+        "bytes": 223,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/rappel.svg": {
+        "store": "blob",
+        "id": "1f0737844566a7b946c84ebb2a283c02",
+        "bytes": 420,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/recu.svg": {
+        "store": "blob",
+        "id": "1fbbc283600d835900fd4bd0291a7c5e",
+        "bytes": 434,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/retour.svg": {
+        "store": "blob",
+        "id": "d71525494130d6e802bba841d35c5b22",
+        "bytes": 221,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/securite.svg": {
+        "store": "blob",
+        "id": "7b944e1516b0c8e48c8e4ee795e8d692",
+        "bytes": 433,
+        "type": "image/svg+xml"
+      },
+      "assets/Icones/signaler.svg": {
+        "store": "blob",
+        "id": "fa222f8b67a4fd215e9d7356eefb1c46",
+        "bytes": 570,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-1-maison-icone-app.svg": {
+        "store": "blob",
+        "id": "ad25637c9a3ed29d603eb917a5db97a4",
+        "bytes": 482,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-1-maison-logo-complet.svg": {
+        "store": "blob",
+        "id": "090ba9ad0b997a2464786c3b50484cd2",
+        "bytes": 9695,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-1-maison-sur-bleu-roi.svg": {
+        "store": "blob",
+        "id": "4b67abaf6d3591711cd233196be6638c",
+        "bytes": 423,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-1-maison-symbole.svg": {
+        "store": "blob",
+        "id": "8d0a30052e6e6deea7d1df26a2968efb",
+        "bytes": 372,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-2-epingle-icone-app.svg": {
+        "store": "blob",
+        "id": "4f4faa4f57fab529bdd33301d448c9f3",
+        "bytes": 503,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-2-epingle-logo-complet.svg": {
+        "store": "blob",
+        "id": "14e77addb319cc77d962f18fda7664b2",
+        "bytes": 9716,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-2-epingle-sur-bleu-roi.svg": {
+        "store": "blob",
+        "id": "87d305d3a21d7d28f2f3ea0b63747a45",
+        "bytes": 444,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-2-epingle-symbole.svg": {
+        "store": "blob",
+        "id": "7370efb8b878d769880d5814b6df8d45",
+        "bytes": 393,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-3-places-icone-app.svg": {
+        "store": "blob",
+        "id": "6b81bc3f614d5dd913b3ec94dcd85356",
+        "bytes": 620,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-3-places-logo-complet.svg": {
+        "store": "blob",
+        "id": "1d4ad341cdd22d12a10a7a2f91ac5eec",
+        "bytes": 9833,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-3-places-sur-bleu-roi.svg": {
+        "store": "blob",
+        "id": "fdae669600ab29f36381f641ce58f15e",
+        "bytes": 561,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/piste-3-places-symbole.svg": {
+        "store": "blob",
+        "id": "34d98b473250497e4d6487ecc257a3fc",
+        "bytes": 510,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 41047
+  }
+}

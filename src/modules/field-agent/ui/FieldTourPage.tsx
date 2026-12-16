@@ -22,9 +22,9 @@ export function FieldTourPage({ ctx }: { ctx: ExecutionContext }) {
           Synchroniser ({queue.filter((q) => q.status === 'PENDING').length})
         </Button>
       </div>
-      <div className="rounded-lg border bg-white p-4 text-sm">
+      <div className="rounded-lg border bg-carte p-4 text-sm">
         <p className="font-semibold">Échéances priorisées par retard :</p>
-        <p className="mt-1 text-slate-600">{tour?.installmentIdsOrdered.join(' → ') || 'Aucune échéance due'}</p>
+        <p className="mt-1 text-encre-douce">{tour?.installmentIdsOrdered.join(' → ') || 'Aucune échéance due'}</p>
       </div>
     </div>
   );

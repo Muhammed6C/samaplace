@@ -1,0 +1,238 @@
+/* SamaPlace — generated from tokens.json */
+:root, [data-theme="clair"] {
+  --color-roi-50: #eef3fb; /* Bleu roi profond, la couleur de marque. Échelle de teintes (50). Utilitaires bg-roi-50, text-roi-50, border-roi-50. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-100: #d6e2f5; /* Bleu roi profond, la couleur de marque. Échelle de teintes (100). Utilitaires bg-roi-100, text-roi-100, border-roi-100. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-200: #afc5ea; /* Bleu roi profond, la couleur de marque. Échelle de teintes (200). Utilitaires bg-roi-200, text-roi-200, border-roi-200. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-300: #7f9fd8; /* Bleu roi profond, la couleur de marque. Échelle de teintes (300). Utilitaires bg-roi-300, text-roi-300, border-roi-300. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-400: #4c74c0; /* Bleu roi profond, la couleur de marque. Échelle de teintes (400). Utilitaires bg-roi-400, text-roi-400, border-roi-400. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-500: #1f52a8; /* Bleu roi profond, la couleur de marque. Échelle de teintes (500). Utilitaires bg-roi-500, text-roi-500, border-roi-500. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-600: #0b3d91; /* Valeur de base imposée (#0B3D91). Préférer le jeton sémantique color-primaire. */
+  --color-roi-700: #0a3379; /* Bleu roi profond, la couleur de marque. Échelle de teintes (700). Utilitaires bg-roi-700, text-roi-700, border-roi-700. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-800: #082862; /* Bleu roi profond, la couleur de marque. Échelle de teintes (800). Utilitaires bg-roi-800, text-roi-800, border-roi-800. Dans les écrans, passer par les jetons sémantiques. */
+  --color-roi-900: #061d47; /* Bleu roi profond, la couleur de marque. Échelle de teintes (900). Utilitaires bg-roi-900, text-roi-900, border-roi-900. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-50: #eff8fe; /* Bleu ciel dynamique. Échelle de teintes (50). Utilitaires bg-ciel-50, text-ciel-50, border-ciel-50. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-100: #d8eefd; /* Bleu ciel dynamique. Échelle de teintes (100). Utilitaires bg-ciel-100, text-ciel-100, border-ciel-100. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-200: #b3defb; /* Bleu ciel dynamique. Échelle de teintes (200). Utilitaires bg-ciel-200, text-ciel-200, border-ciel-200. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-300: #84c8f7; /* Bleu ciel dynamique. Échelle de teintes (300). Utilitaires bg-ciel-300, text-ciel-300, border-ciel-300. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-400: #3ba7f2; /* Valeur de base imposée (#3BA7F2). 2,6:1 sur blanc : jamais pour du texte. Préférer color-accent. */
+  --color-ciel-500: #1f8ed9; /* Bleu ciel dynamique. Échelle de teintes (500). Utilitaires bg-ciel-500, text-ciel-500, border-ciel-500. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-600: #1268b3; /* Version lisible du ciel : 5,7:1 sur blanc. Préférer color-lien ou color-focus. */
+  --color-ciel-700: #0f5590; /* Bleu ciel dynamique. Échelle de teintes (700). Utilitaires bg-ciel-700, text-ciel-700, border-ciel-700. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-800: #0d4573; /* Bleu ciel dynamique. Échelle de teintes (800). Utilitaires bg-ciel-800, text-ciel-800, border-ciel-800. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ciel-900: #0b3a5f; /* Bleu ciel dynamique. Échelle de teintes (900). Utilitaires bg-ciel-900, text-ciel-900, border-ciel-900. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-50: #f0fcfa; /* Vert menthe doux. Échelle de teintes (50). Utilitaires bg-menthe-50, text-menthe-50, border-menthe-50. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-100: #ddf8f3; /* Vert menthe doux. Échelle de teintes (100). Utilitaires bg-menthe-100, text-menthe-100, border-menthe-100. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-200: #b9f1e8; /* Vert menthe doux. Échelle de teintes (200). Utilitaires bg-menthe-200, text-menthe-200, border-menthe-200. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-300: #7fe7d6; /* Valeur de base imposée (#7FE7D6). 1,5:1 sur blanc : jamais pour du texte. Préférer color-succes. */
+  --color-menthe-400: #4fd3be; /* Vert menthe doux. Échelle de teintes (400). Utilitaires bg-menthe-400, text-menthe-400, border-menthe-400. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-500: #22b39c; /* Vert menthe doux. Échelle de teintes (500). Utilitaires bg-menthe-500, text-menthe-500, border-menthe-500. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-600: #148f7c; /* Vert menthe doux. Échelle de teintes (600). Utilitaires bg-menthe-600, text-menthe-600, border-menthe-600. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-700: #0b6e5f; /* Texte de réussite : 5,5:1 sur menthe-100. Préférer color-succes-texte. */
+  --color-menthe-800: #0a584d; /* Vert menthe doux. Échelle de teintes (800). Utilitaires bg-menthe-800, text-menthe-800, border-menthe-800. Dans les écrans, passer par les jetons sémantiques. */
+  --color-menthe-900: #084840; /* Vert menthe doux. Échelle de teintes (900). Utilitaires bg-menthe-900, text-menthe-900, border-menthe-900. Dans les écrans, passer par les jetons sémantiques. */
+  --color-glace-50: #f4faff; /* Bleu glace des fonds et séparations. Échelle de teintes (50). Utilitaires bg-glace-50, text-glace-50, border-glace-50. Dans les écrans, passer par les jetons sémantiques. */
+  --color-glace-100: #e8f6ff; /* Fond imposé (#E8F6FF). Préférer color-fond. */
+  --color-glace-200: #d6e6f3; /* Bleu glace des fonds et séparations. Échelle de teintes (200). Utilitaires bg-glace-200, text-glace-200, border-glace-200. Dans les écrans, passer par les jetons sémantiques. */
+  --color-glace-300: #c2d6e8; /* Bleu glace des fonds et séparations. Échelle de teintes (300). Utilitaires bg-glace-300, text-glace-300, border-glace-300. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-50: #f5f8fb; /* Gris bleutés des textes et contours. Échelle de teintes (50). Utilitaires bg-ardoise-50, text-ardoise-50, border-ardoise-50. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-100: #e6edf4; /* Gris bleutés des textes et contours. Échelle de teintes (100). Utilitaires bg-ardoise-100, text-ardoise-100, border-ardoise-100. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-200: #cfdae5; /* Gris bleutés des textes et contours. Échelle de teintes (200). Utilitaires bg-ardoise-200, text-ardoise-200, border-ardoise-200. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-300: #a9b8c8; /* Gris bleutés des textes et contours. Échelle de teintes (300). Utilitaires bg-ardoise-300, text-ardoise-300, border-ardoise-300. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-400: #6f86a0; /* Gris bleutés des textes et contours. Échelle de teintes (400). Utilitaires bg-ardoise-400, text-ardoise-400, border-ardoise-400. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-500: #5e6e80; /* Gris bleutés des textes et contours. Échelle de teintes (500). Utilitaires bg-ardoise-500, text-ardoise-500, border-ardoise-500. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-600: #4a5b70; /* Gris bleutés des textes et contours. Échelle de teintes (600). Utilitaires bg-ardoise-600, text-ardoise-600, border-ardoise-600. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-700: #364558; /* Gris bleutés des textes et contours. Échelle de teintes (700). Utilitaires bg-ardoise-700, text-ardoise-700, border-ardoise-700. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-800: #2a3647; /* Gris bleutés des textes et contours. Échelle de teintes (800). Utilitaires bg-ardoise-800, text-ardoise-800, border-ardoise-800. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ardoise-900: #1e2a3b; /* Texte courant : 14,5:1 sur blanc. Préférer color-encre. */
+  --color-corail-50: #ffedea; /* Corail doux des alertes. Échelle de teintes (50). Utilitaires bg-corail-50, text-corail-50, border-corail-50. Dans les écrans, passer par les jetons sémantiques. */
+  --color-corail-100: #ffdcd5; /* Corail doux des alertes. Échelle de teintes (100). Utilitaires bg-corail-100, text-corail-100, border-corail-100. Dans les écrans, passer par les jetons sémantiques. */
+  --color-corail-200: #f6b3a7; /* Corail doux des alertes. Échelle de teintes (200). Utilitaires bg-corail-200, text-corail-200, border-corail-200. Dans les écrans, passer par les jetons sémantiques. */
+  --color-corail-600: #b03a27; /* Corail doux des alertes. Échelle de teintes (600). Utilitaires bg-corail-600, text-corail-600, border-corail-600. Dans les écrans, passer par les jetons sémantiques. */
+  --color-corail-700: #8f2e1f; /* Corail doux des alertes. Échelle de teintes (700). Utilitaires bg-corail-700, text-corail-700, border-corail-700. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ambre-50: #fff3d6; /* Ambre des attentes. Échelle de teintes (50). Utilitaires bg-ambre-50, text-ambre-50, border-ambre-50. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ambre-100: #ffe7ad; /* Ambre des attentes. Échelle de teintes (100). Utilitaires bg-ambre-100, text-ambre-100, border-ambre-100. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ambre-200: #f2c46b; /* Ambre des attentes. Échelle de teintes (200). Utilitaires bg-ambre-200, text-ambre-200, border-ambre-200. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ambre-600: #8a5300; /* Ambre des attentes. Échelle de teintes (600). Utilitaires bg-ambre-600, text-ambre-600, border-ambre-600. Dans les écrans, passer par les jetons sémantiques. */
+  --color-ambre-700: #6e4200; /* Ambre des attentes. Échelle de teintes (700). Utilitaires bg-ambre-700, text-ambre-700, border-ambre-700. Dans les écrans, passer par les jetons sémantiques. */
+  --color-blanc: #ffffff; /* Blanc pur : cartes, champs, texte sur color-primaire (10:1). */
+  --color-fond: var(--color-glace-100); /* Fond de tous les écrans (bg-fond). Les contenus vivent sur des cartes color-carte posées dessus. */
+  --color-carte: var(--color-blanc); /* Fond des cartes, champs et feuilles (bg-carte). */
+  --color-encre: var(--color-ardoise-900); /* Texte courant (text-encre) : 14,5:1 sur color-carte, 13,2:1 sur color-fond. Remplace le noir pur. */
+  --color-encre-douce: var(--color-ardoise-600); /* Texte secondaire, aides, dates (text-encre-douce), 16 px minimum : 7,0:1 sur color-carte, 6,3:1 sur color-fond. */
+  --color-primaire: var(--color-roi-600); /* Bouton principal, titres, carte de solde (bg-primaire, text-primaire) : 10:1 sur color-carte, 9,1:1 sur color-fond, 6,8:1 sur color-succes. */
+  --color-primaire-appuye: var(--color-roi-700); /* Bouton principal survolé ou appuyé (hover:bg-primaire-appuye). */
+  --color-sur-primaire: var(--color-blanc); /* Texte et icônes posés sur color-primaire (text-sur-primaire) : 10:1. */
+  --color-accent: var(--color-ciel-400); /* Icônes, barres de progression, états actifs (fill-accent, bg-accent). Jamais de texte : 2,6:1 sur blanc. */
+  --color-accent-doux: var(--color-ciel-100); /* Bouton secondaire, pastille de l'onglet actif, badge Nouveau (bg-accent-doux), avec text-primaire (8,4:1). */
+  --color-lien: var(--color-ciel-600); /* Liens et bouton discret (text-lien) : 5,7:1 sur color-carte, 5,2:1 sur color-fond. */
+  --color-focus: var(--color-ciel-600); /* Anneau de focus clavier, 3 px plein : 5,7:1 sur color-carte, 5,2:1 sur color-fond. Sur color-primaire, utiliser color-sur-primaire. */
+  --color-succes: var(--color-menthe-300); /* Réussite d'un paiement : badge Payé, bouton réussi, coches (bg-succes) avec text-primaire (6,8:1). Jamais de texte en menthe. */
+  --color-succes-doux: var(--color-menthe-100); /* Fond des messages de réussite (bg-succes-doux) avec text-succes-texte (5,5:1). */
+  --color-succes-texte: var(--color-menthe-700); /* Texte des messages de réussite (text-succes-texte) : 5,5:1 sur color-succes-doux, 6,2:1 sur color-carte. */
+  --color-alerte: var(--color-corail-600); /* Erreurs, retards, annulation (text-alerte, border-alerte) : 5,3:1 sur color-alerte-doux, 6,0:1 sur color-carte. */
+  --color-alerte-doux: var(--color-corail-50); /* Fond des erreurs, badge En retard, bouton Annuler (bg-alerte-doux). */
+  --color-attente: var(--color-ambre-600); /* Paiement en attente, hors connexion (text-attente) : 5,7:1 sur color-attente-doux. */
+  --color-attente-doux: var(--color-ambre-50); /* Fond des attentes, badge En attente (bg-attente-doux). */
+  --color-bordure: var(--color-glace-200); /* Séparations décoratives entre lignes et contours de puces (border-bordure). Ne porte aucune information. */
+  --color-bordure-champ: var(--color-ardoise-400); /* Contour des champs de saisie (border-bordure-champ) : 3,7:1 sur color-carte, comme l'exige un contrôle. */
+  --color-desactive: var(--color-ardoise-100); /* Fond d'un bouton désactivé (bg-desactive). */
+  --color-desactive-texte: var(--color-ardoise-600); /* Texte d'un bouton désactivé (text-desactive-texte) : 5,9:1 sur color-desactive. */
+  --shadow-carte: 0 8px 24px rgba(11, 61, 145, 0.08); /* Ombre douce et diffuse des cartes posées sur color-fond (shadow-carte). */
+  --shadow-flottant: 0 12px 32px rgba(11, 61, 145, 0.14); /* Éléments qui flottent : bouton fixé en bas, menus (shadow-flottant). */
+  --shadow-feuille: 0 -8px 32px rgba(11, 61, 145, 0.16); /* Feuilles qui montent du bas de l'écran (shadow-feuille). */
+}
+:root {
+  --spacing: 4px; /* Pas de base : tous les espacements Tailwind sont des multiples (p-4 = 16 px, gap-6 = 24 px). */
+  --spacing-1: 4px; /* p-1 : écart entre une icône et son libellé serré. */
+  --spacing-2: 8px; /* p-2, gap-2 : écart intérieur des badges. */
+  --spacing-3: 12px; /* gap-3 : écart minimal entre deux zones de clic. */
+  --spacing-4: 16px; /* p-4 : marge d'écran sur mobile, padding des champs. */
+  --spacing-5: 20px; /* p-5 : padding des cartes. */
+  --spacing-6: 24px; /* gap-6 : écart entre deux blocs, padding des feuilles. */
+  --spacing-8: 32px; /* gap-8 : écart entre deux sections. */
+  --spacing-12: 48px; /* py-12 : respiration des états vides. */
+  --spacing-cible: 48px; /* Zone de clic minimale (size-cible, min-h-cible) : puces, liens, bouton retour. */
+  --spacing-bouton-compact: 48px; /* Hauteur d'un bouton compact (h-bouton-compact). */
+  --spacing-bouton: 56px; /* Hauteur d'un bouton principal (h-bouton). */
+  --spacing-champ: 64px; /* Hauteur d'un champ de saisie (min-h-champ). */
+  --spacing-entete: 64px; /* Hauteur de l'en-tête d'écran (h-entete). */
+  --spacing-nav: 72px; /* Hauteur de la barre de navigation basse (h-nav), à réserver en bas de page (pb-nav). */
+  --radius-petit: 8px; /* Petits blocs : aides sous un champ, vignettes (rounded-petit). */
+  --radius-champ: 16px; /* Champs de saisie (rounded-champ). */
+  --radius-bouton: 16px; /* Boutons (rounded-bouton). */
+  --radius-carte: 20px; /* Cartes et messages (rounded-carte). */
+  --radius-feuille: 24px; /* Carte de solde et feuilles qui montent du bas (rounded-feuille, rounded-t-feuille). */
+  --radius-pastille: 9999px; /* Badges, puces, avatars, pastille d'onglet (rounded-pastille). */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-montant: 800 40px/44px var(--font-sans); /* Le chiffre héros d'un écran (text-montant tabular-nums) : solde, montant à payer. Un seul par écran. */
+  --text-montant-liste: 800 18px/24px var(--font-sans); /* Montant dans une ligne de liste ou un récapitulatif (text-montant-liste tabular-nums). */
+  --text-titre-1: 700 28px/34px var(--font-sans); /* Titre d'écran (text-titre-1 text-primaire). */
+  --text-titre-2: 700 22px/28px var(--font-sans); /* Titre de section ou de feuille (text-titre-2). */
+  --text-titre-3: 700 19px/26px var(--font-sans); /* Titre de carte ou de ligne (text-titre-3). */
+  --text-corps: 400 17px/26px var(--font-sans); /* Texte courant (text-corps), jamais sous 16 px sur mobile. */
+  --text-corps-fort: 600 17px/26px var(--font-sans); /* Libellés de champs et mises en avant (text-corps-fort). */
+  --text-aide: 500 16px/24px var(--font-sans); /* Aides, dates, sous-titres de lignes (text-aide text-encre-douce). */
+  --text-mention: 600 14px/20px var(--font-sans); /* Badges et mentions courtes seulement (text-mention). Jamais pour une phrase. */
+  --text-bouton: 700 18px/24px var(--font-sans); /* Libellé des boutons de 56 px (text-bouton). */
+  --text-bouton-compact: 700 16px/22px var(--font-sans); /* Libellé des boutons compacts de 48 px et des puces (text-bouton-compact). */
+  --text-onglet: 700 14px/18px var(--font-sans); /* Libellés de la barre de navigation basse (text-onglet). */
+}
+.montant {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.montant-liste {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.titre-1 {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.titre-2 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.titre-3 {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.corps {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.corps-fort {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.aide {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.mention {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.bouton {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.bouton-compact {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.onglet {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}

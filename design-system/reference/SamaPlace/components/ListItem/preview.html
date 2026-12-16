@@ -1,0 +1,15 @@
+<!-- @dsCard group="Affichage" height=340 subtitle="Qui, quoi, combien, où en est le paiement" -->
+<div id="racine" class="grid max-w-md gap-3 bg-fond p-5"></div>
+<script>
+(function () {
+  var h = React.createElement, S = window.SamaPlace, useState = React.useState;
+
+  function Demo() {
+    return h(S.List, { titre: 'Derniers paiements' },
+      h(S.ListItem, { nom: 'Moussa Diop', sousTitre: 'Studio A2 · 3 déc.', montant: 60000, statut: 'paye' }),
+      h(S.ListItem, { nom: 'Awa Ndiaye', sousTitre: 'Boutique 14 · 2 déc.', montant: 25000, statut: 'attente' }),
+      h(S.ListItem, { nom: 'Cheikh Fall', sousTitre: 'Chambre 7 · échéance le 5 déc.', montant: 35000, statut: 'retard' }));
+  }
+  ReactDOM.createRoot(document.getElementById('racine')).render(h(Demo));
+})();
+</script>
