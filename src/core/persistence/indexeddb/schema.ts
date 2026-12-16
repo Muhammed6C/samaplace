@@ -1,0 +1,83 @@
+import Dexie, { type Table } from 'dexie';
+import type {
+  Adjustment,
+  AuditLogEntry,
+  BillingRule,
+  FieldTour,
+  FieldVisit,
+  Incident,
+  Installment,
+  Lease,
+  MediaBlobRecord,
+  Occupant,
+  OfflineSyncItem,
+  PaymentIntent,
+  PromiseToPay,
+  PublicPaymentLink,
+  Receipt,
+  Site,
+  Space,
+  Tenant,
+  User,
+  Zone,
+} from '@core/contracts/domain-types';
+
+export interface OtpChallengeRecord {
+  challengeId: string;
+  phone: string;
+  code: string;
+  expiresAt: string;
+}
+
+export class SamaPlaceDatabase extends Dexie {
+  tenants!: Table<Tenant, string>;
+  users!: Table<User, string>;
+  otpChallenges!: Table<OtpChallengeRecord, string>;
+  sites!: Table<Site, string>;
+  zones!: Table<Zone, string>;
+  spaces!: Table<Space, string>;
+  billingRules!: Table<BillingRule, string>;
+  occupants!: Table<Occupant, string>;
+  leases!: Table<Lease, string>;
+  installments!: Table<Installment, string>;
+  adjustments!: Table<Adjustment, string>;
+  paymentIntents!: Table<PaymentIntent, string>;
+  receipts!: Table<Receipt, string>;
+  publicLinks!: Table<PublicPaymentLink, string>;
+  fieldTours!: Table<FieldTour, string>;
+  fieldVisits!: Table<FieldVisit, string>;
+  promisesToPay!: Table<PromiseToPay, string>;
+  incidents!: Table<Incident, string>;
+  mediaBlobs!: Table<MediaBlobRecord, string>;
+  offlineSyncQueue!: Table<OfflineSyncItem, string>;
+  auditLogs!: Table<AuditLogEntry, string>;
+
+  constructor() {
+    super('SamaPlaceL1DB');
+    this.version(1).stores({
+      tenants: 'id, slug, status',
+      users: 'id, phone, role, tenantId',
+      otpChallenges: 'challengeId, phone',
+      sites: 'id, tenant_id',
+      zones: 'id, tenant_id, siteId',
+      spaces: 'id, tenant_id, zoneId, code, occupancyStatus',
+      billingRules: 'id, tenant_id',
+      occupants: 'id, tenant_id, phone',
+      leases: 'id, tenant_id, occupantId, spaceId, status',
+      installments: 'id, tenant_id, leaseId, status, dueDate',
+      adjustments: 'id, tenant_id, installmentId',
+      paymentIntents: 'id, tenant_id, installmentId, idempotencyKey, status',
+      receipts: 'id, tenant_id, receiptNumber, paymentIntentId',
+      publicLinks: 'token, tenant_id, installmentId',
+      fieldTours: 'id, tenant_id, agentUserId, tourDate',
+      fieldVisits: 'id, tenant_id, agentUserId, occupantId',
+      promisesToPay: 'id, tenant_id, installmentId, status',
+      incidents: 'id, tenant_id, spaceId, status',
+      mediaBlobs: 'id, tenant_id',
+      offlineSyncQueue: 'id, tenant_id, agentUserId, status, createdAt',
+      auditLogs: 'id, sequence, tenant_id, timestamp',
+    });
+  }
+}
+
+export const db = new SamaPlaceDatabase();

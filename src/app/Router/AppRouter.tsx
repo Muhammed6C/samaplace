@@ -1,0 +1,202 @@
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import type { Tenant } from '@core/contracts/domain-types';
+import type { ExecutionContext } from '@core/contracts/ports';
+import { isReadOnlySession } from '@core/domain-engines/rbac';
+import { appPorts } from '@app/DependencyContainer';
+import { AppShell } from '@app/AppShell/AppShell';
+import { RouteGuard } from '@app/Router/RouteGuard';
+import { useAuthStore } from '@modules/auth/application/useAuthStore';
+import { AuthLoginPage } from '@modules/auth/ui/AuthLoginPage';
+
+const SaasConsolePage = lazy(() =>
+  import('@modules/saas-console/ui/SaasConsolePage').then((m) => ({ default: m.SaasConsolePage }))
+);
+const InstitutionSetupPage = lazy(() =>
+  import('@modules/institution-setup/ui/InstitutionSetupPage').then((m) => ({
+    default: m.InstitutionSetupPage,
+  }))
+);
+const OccupantBalancePage = lazy(() =>
+  import('@modules/occupants-leases/ui/OccupantBalancePage').then((m) => ({
+    default: m.OccupantBalancePage,
+  }))
+);
+const PaymentsReceiptsPage = lazy(() =>
+  import('@modules/payments-receipts/ui/PaymentsReceiptsPage').then((m) => ({
+    default: m.PaymentsReceiptsPage,
+  }))
+);
+const FieldTourPage = lazy(() =>
+  import('@modules/field-agent/ui/FieldTourPage').then((m) => ({ default: m.FieldTourPage }))
+);
+const ArrearsIncidentsPage = lazy(() =>
+  import('@modules/arrears-incidents/ui/ArrearsIncidentsPage').then((m) => ({
+    default: m.ArrearsIncidentsPage,
+  }))
+);
+const AnalyticsDashboardPage = lazy(() =>
+  import('@modules/analytics-reconciliation/ui/AnalyticsDashboardPage').then((m) => ({
+    default: m.AnalyticsDashboardPage,
+  }))
+);
+
+function RoleHomeRedirect() {
+  const session = useAuthStore((s) => s.session);
+  if (!session) return <Navigate to="/login" replace />;
+
+  switch (session.user.role) {
+    case 'SAMAPLACE_ADMIN':
+      return <Navigate to="/saas/tenants" replace />;
+    case 'INSTITUTION_ADMIN':
+    case 'DECIDER':
+      return <Navigate to="/app/marche-sandaga/dashboard" replace />;
+    case 'FIELD_AGENT':
+      return <Navigate to="/field/tour" replace />;
+    case 'OCCUPANT':
+      return <Navigate to="/portal/balance" replace />;
+  }
+}
+
+export function AppRouter() {
+  const session = useAuthStore((s) => s.session);
+  const [activeTenant, setActiveTenant] = useState<Tenant | null>(null);
+
+  useEffect(() => {
+    const slugOrId = session?.activeTenantId;
+    if (!slugOrId) {
+      setActiveTenant(null);
+      return;
+    }
+    void appPorts.tenants.listTenants().then((all) => {
+      setActiveTenant(all.find((t) => t.id === slugOrId || t.slug === slugOrId) ?? null);
+    });
+  }, [session?.activeTenantId]);
+
+  const ctx: ExecutionContext = {
+    tenantId: session?.activeTenantId ?? null,
+    actorUserId: session?.user.id ?? 'anonymous',
+    readOnly: isReadOnlySession(session),
+    supportGrantId: session?.supportGrant?.grantId ?? null,
+  };
+
+  return (
+    <BrowserRouter>
+      <AppShell>
+        <Suspense fallback={<p className="text-sm text-slate-500">Chargement du module...</p>}>
+          <Routes>
+            <Route path="/" element={<RoleHomeRedirect />} />
+            <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
+
+            <Route
+              path="/saas/tenants"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                  <SaasConsolePage />
+                </RouteGuard>
+              }
+            />
+
+            <Route
+              path="/app/:tenant/dashboard"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="analytics-reconciliation"
+                  requiredPermission="analytics:read"
+                  activeTenant={activeTenant}
+                >
+                  <AnalyticsDashboardPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/setup"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="institution-setup"
+                  requiredPermission="setup:read"
+                  activeTenant={activeTenant}
+                >
+                  <InstitutionSetupPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/occupants"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="occupants-leases"
+                  requiredPermission="leases:read"
+                  activeTenant={activeTenant}
+                >
+                  <OccupantBalancePage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/arrears"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="arrears-incidents"
+                  requiredPermission="analytics:read"
+                  activeTenant={activeTenant}
+                >
+                  <ArrearsIncidentsPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+
+            <Route
+              path="/field/tour"
+              element={
+                <RouteGuard
+                  allowedRoles={['FIELD_AGENT']}
+                  requiredModule="field-agent"
+                  requiredPermission="field:tour_execute"
+                  offlineCapable
+                  activeTenant={activeTenant}
+                >
+                  <FieldTourPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+
+            <Route
+              path="/portal/balance"
+              element={
+                <RouteGuard
+                  allowedRoles={['OCCUPANT']}
+                  requiredModule="occupants-leases"
+                  requiredPermission="leases:read"
+                  offlineCapable
+                  activeTenant={activeTenant}
+                >
+                  <OccupantBalancePage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/portal/pay"
+              element={
+                <RouteGuard
+                  allowedRoles={['OCCUPANT']}
+                  requiredModule="payments-receipts"
+                  requiredPermission="payments:initiate"
+                  activeTenant={activeTenant}
+                >
+                  <PaymentsReceiptsPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </AppShell>
+    </BrowserRouter>
+  );
+}

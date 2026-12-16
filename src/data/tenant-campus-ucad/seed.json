@@ -1,0 +1,87 @@
+{
+  "sites": [
+    {
+      "id": "site_ucad_1",
+      "tenant_id": "ten_ucad",
+      "name": "Pavillon Commercial Campus Social",
+      "city": "Dakar"
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone_ucad_1",
+      "tenant_id": "ten_ucad",
+      "siteId": "site_ucad_1",
+      "name": "Allée des Kiosques & Reprographie"
+    }
+  ],
+  "spaces": [
+    {
+      "id": "spc_ucad_01",
+      "tenant_id": "ten_ucad",
+      "zoneId": "zone_ucad_1",
+      "code": "K-01",
+      "category": "Kiosque numérique",
+      "monthlyRentFcfa": 30000,
+      "occupancyStatus": "OCCUPIED"
+    }
+  ],
+  "billingRules": [
+    {
+      "id": "rule_ucad_default",
+      "tenant_id": "ten_ucad",
+      "periodicity": "MONTHLY",
+      "dueDayOfMonth": 10,
+      "prorataMode": "EXACT_DAYS_CEIL",
+      "aggregatorFeePercentBp": 100,
+      "latePenaltyPercentBp": 250
+    }
+  ],
+  "occupants": [
+    {
+      "id": "occ_ucad_1",
+      "tenant_id": "ten_ucad",
+      "fullName": "Ousmane Ba",
+      "phone": "+221763456789",
+      "nationalId": "1755199200789",
+      "activity": "Impression & bureautique",
+      "preferredLocale": "fr"
+    }
+  ],
+  "leases": [
+    {
+      "id": "lease_ucad_1",
+      "tenant_id": "ten_ucad",
+      "occupantId": "occ_ucad_1",
+      "spaceId": "spc_ucad_01",
+      "monthlyRentFcfa": 30000,
+      "startDate": "2026-02-01",
+      "endDate": null,
+      "status": "ACTIVE",
+      "version": 1
+    }
+  ],
+  "installments": [
+    {
+      "id": "inst_ucad_1_dec",
+      "tenant_id": "ten_ucad",
+      "leaseId": "lease_ucad_1",
+      "periodLabel": "2026-12",
+      "dueDate": "2026-12-10",
+      "dueAmountFcfa": 30000,
+      "paidAmountFcfa": 0,
+      "adjustedAmountFcfa": 0,
+      "status": "PENDING",
+      "version": 1
+    }
+  ],
+  "publicLinks": [
+    {
+      "token": "sms-ucad-k01",
+      "tenant_id": "ten_ucad",
+      "installmentId": "inst_ucad_1_dec",
+      "occupantId": "occ_ucad_1",
+      "expiresAt": "2027-01-15T23:59:59.000Z"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "sites": [
+    {
+      "id": "site_sandaga_1",
+      "tenant_id": "ten_sandaga",
+      "name": "Halle Principale Sandaga",
+      "city": "Dakar"
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone_sandaga_a",
+      "tenant_id": "ten_sandaga",
+      "siteId": "site_sandaga_1",
+      "name": "Zone A — Tissus & Mercerie"
+    },
+    {
+      "id": "zone_sandaga_b",
+      "tenant_id": "ten_sandaga",
+      "siteId": "site_sandaga_1",
+      "name": "Zone B — Alimentation"
+    }
+  ],
+  "spaces": [
+    {
+      "id": "spc_san_01",
+      "tenant_id": "ten_sandaga",
+      "zoneId": "zone_sandaga_a",
+      "code": "A-101",
+      "category": "Boutique fermée",
+      "monthlyRentFcfa": 45000,
+      "occupancyStatus": "OCCUPIED"
+    },
+    {
+      "id": "spc_san_02",
+      "tenant_id": "ten_sandaga",
+      "zoneId": "zone_sandaga_b",
+      "code": "B-204",
+      "category": "Étal couvert",
+      "monthlyRentFcfa": 15000,
+      "occupancyStatus": "OCCUPIED"
+    }
+  ],
+  "billingRules": [
+    {
+      "id": "rule_sandaga_default",
+      "tenant_id": "ten_sandaga",
+      "periodicity": "MONTHLY",
+      "dueDayOfMonth": 5,
+      "prorataMode": "EXACT_DAYS_CEIL",
+      "aggregatorFeePercentBp": 100,
+      "latePenaltyPercentBp": 500
+    }
+  ],
+  "occupants": [
+    {
+      "id": "occ_san_1",
+      "tenant_id": "ten_sandaga",
+      "fullName": "Aminata Fall",
+      "phone": "+221771234567",
+      "nationalId": "1752198800123",
+      "activity": "Vente de tissus wax",
+      "preferredLocale": "wo"
+    },
+    {
+      "id": "occ_san_2",
+      "tenant_id": "ten_sandaga",
+      "fullName": "Modou Gueye",
+      "phone": "+221782345678",
+      "nationalId": "1750199000456",
+      "activity": "Légumes & céréales",
+      "preferredLocale": "fr"
+    }
+  ],
+  "leases": [
+    {
+      "id": "lease_san_1",
+      "tenant_id": "ten_sandaga",
+      "occupantId": "occ_san_1",
+      "spaceId": "spc_san_01",
+      "monthlyRentFcfa": 45000,
+      "startDate": "2026-01-01",
+      "endDate": null,
+      "status": "ACTIVE",
+      "version": 1
+    },
+    {
+      "id": "lease_san_2",
+      "tenant_id": "ten_sandaga",
+      "occupantId": "occ_san_2",
+      "spaceId": "spc_san_02",
+      "monthlyRentFcfa": 15000,
+      "startDate": "2026-01-01",
+      "endDate": null,
+      "status": "ACTIVE",
+      "version": 1
+    }
+  ],
+  "installments": [
+    {
+      "id": "inst_san_1_dec",
+      "tenant_id": "ten_sandaga",
+      "leaseId": "lease_san_1",
+      "periodLabel": "2026-12",
+      "dueDate": "2026-12-05",
+      "dueAmountFcfa": 45000,
+      "paidAmountFcfa": 0,
+      "adjustedAmountFcfa": 0,
+      "status": "OVERDUE",
+      "version": 1
+    },
+    {
+      "id": "inst_san_2_dec",
+      "tenant_id": "ten_sandaga",
+      "leaseId": "lease_san_2",
+      "periodLabel": "2026-12",
+      "dueDate": "2026-12-05",
+      "dueAmountFcfa": 15000,
+      "paidAmountFcfa": 5000,
+      "adjustedAmountFcfa": 0,
+      "status": "PARTIAL",
+      "version": 1
+    }
+  ],
+  "publicLinks": [
+    {
+      "token": "sms-san-a101",
+      "tenant_id": "ten_sandaga",
+      "installmentId": "inst_san_1_dec",
+      "occupantId": "occ_san_1",
+      "expiresAt": "2027-01-15T23:59:59.000Z"
+    }
+  ]
+}

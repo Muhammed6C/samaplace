@@ -1,0 +1,88 @@
+{
+  "tenants": [
+    {
+      "id": "ten_sandaga",
+      "slug": "marche-sandaga",
+      "name": "Marché Communal Sandaga",
+      "type": "MARKET",
+      "status": "ACTIVE",
+      "plan": "PRO",
+      "maxSpacesQuota": 500,
+      "maxAgentsQuota": 20,
+      "enabledModules": [
+        "institution-setup",
+        "occupants-leases",
+        "payments-receipts",
+        "field-agent",
+        "arrears-incidents",
+        "analytics-reconciliation"
+      ],
+      "createdAt": "2026-01-10T08:00:00.000Z"
+    },
+    {
+      "id": "ten_ucad",
+      "slug": "campus-ucad",
+      "name": "Espaces Marchands Campus UCAD",
+      "type": "CAMPUS",
+      "status": "ACTIVE",
+      "plan": "STARTER",
+      "maxSpacesQuota": 150,
+      "maxAgentsQuota": 5,
+      "enabledModules": [
+        "institution-setup",
+        "occupants-leases",
+        "payments-receipts",
+        "arrears-incidents",
+        "analytics-reconciliation"
+      ],
+      "createdAt": "2026-02-01T08:00:00.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr_super_1",
+      "phone": "+221770000001",
+      "fullName": "Moussa Diop (Admin SamaPlace)",
+      "role": "SAMAPLACE_ADMIN",
+      "tenantId": null,
+      "preferredLocale": "fr",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "usr_admin_sandaga",
+      "phone": "+221770000002",
+      "fullName": "Fatou Ndiaye (Gestionnaire Sandaga)",
+      "role": "INSTITUTION_ADMIN",
+      "tenantId": "ten_sandaga",
+      "preferredLocale": "fr",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "usr_decider_sandaga",
+      "phone": "+221770000003",
+      "fullName": "Cheikh Tall (Décideur Mairie)",
+      "role": "DECIDER",
+      "tenantId": "ten_sandaga",
+      "preferredLocale": "fr",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "usr_agent_sandaga",
+      "phone": "+221770000004",
+      "fullName": "Ibrahima Sarr (Agent Terrain)",
+      "role": "FIELD_AGENT",
+      "tenantId": "ten_sandaga",
+      "preferredLocale": "wo",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "usr_occ_1",
+      "phone": "+221771234567",
+      "fullName": "Aminata Fall (Commerçante)",
+      "role": "OCCUPANT",
+      "tenantId": "ten_sandaga",
+      "preferredLocale": "wo",
+      "status": "ACTIVE"
+    }
+  ]
+}

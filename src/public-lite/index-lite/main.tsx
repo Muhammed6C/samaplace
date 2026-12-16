@@ -1,0 +1,47 @@
+import { StrictMode, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './lite.css';
+import type { SupportedLocale } from '@core/contracts/domain-types';
+import { getLiteText } from '@public-lite/i18n-minimal';
+import { PublicSmsPaymentPage } from '@public-lite/pages/PublicSmsPaymentPage';
+import { PublicReceiptVerifyPage } from '@public-lite/pages/PublicReceiptVerifyPage';
+
+/**
+ * Point d'entrée autonome ultra-léger (< 150 Ko) : aucune dépendance Back-Office.
+ */
+function PublicLiteApp() {
+  const [locale, setLocale] = useState<SupportedLocale>('fr');
+  const txt = getLiteText(locale);
+  const params = new URLSearchParams(window.location.search);
+  const receiptCode = params.get('verify');
+  const smsToken = params.get('token') ?? 'sms-san-a101';
+
+  return (
+    <main className="mx-auto max-w-md p-4 font-sans">
+      <div className="mb-3 rounded bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-950">
+        {txt.sandbox}
+      </div>
+      <header className="mb-4 flex items-center justify-between border-b pb-2">
+        <h1 className="text-base font-bold text-emerald-800">{txt.title}</h1>
+        <button
+          type="button"
+          onClick={() => setLocale(locale === 'fr' ? 'wo' : 'fr')}
+          className="rounded border px-2 py-1 text-xs"
+        >
+          {txt.switchLang}
+        </button>
+      </header>
+      {receiptCode ? (
+        <PublicReceiptVerifyPage receiptCode={receiptCode} locale={locale} />
+      ) : (
+        <PublicSmsPaymentPage token={smsToken} locale={locale} />
+      )}
+    </main>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <PublicLiteApp />
+  </StrictMode>
+);
