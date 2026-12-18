@@ -292,8 +292,8 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
 
 ### Étape 4 — Annonces et vitrine publique
 
-- [ ] **ISSUE-19 — Définir le contrat de lecture publique des annonces** *(coordination route publique)*  
-  Exposer uniquement les champs publiables et convenir de l’entrée publique sans charger inutilement Express.  
+- [x] **ISSUE-19 — Définir le contrat de lecture publique des annonces** *(coordination route publique)*
+  Brancher `PublicListingPort` à un adaptateur public dédié qui ne projette que les champs autorisés, filtre les annonces non publiées et les espaces suspendus, et déclare `/annonces` dans l’application principale sans ajouter de dépendance à Express.
   **Terminé quand :** la vitrine peut lire des annonces publiées sans importer l’interface privée ni exposer les données du locataire.
 
 - [ ] **ISSUE-20 — Lister et filtrer les annonces du propriétaire**  

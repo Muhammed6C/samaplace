@@ -25,7 +25,8 @@ export type ModuleCode =
   | 'payments-receipts'
   | 'field-agent'
   | 'arrears-incidents'
-  | 'analytics-reconciliation';
+  | 'analytics-reconciliation'
+  | 'public-listings';
 
 export type RouteSpace = 'public' | 'public-lite' | 'saas' | 'backoffice' | 'field' | 'portal';
 
