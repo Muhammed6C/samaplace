@@ -266,9 +266,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
 
 ### Étape 3 — Configuration des biens et de l’espace
 
-- [ ] **ISSUE-13 — Construire la vue Sites → Zones → Locaux**  
-  Construire `/owner/properties`, les états vides, la recherche, les filtres et les compteurs de statut.  
-  **Terminé quand :** les données de démonstration sont présentées dans la hiérarchie et filtrables.
+- [x] **ISSUE-13 — Construire la vue Sites → Zones → Locaux**
+  Construire `/app/:tenant/properties` avec la hiérarchie des biens, les compteurs par statut, la recherche et les filtres par site/statut.
+  **Terminé quand :** les données de démonstration sont présentées dans la hiérarchie et filtrables, avec des états vides explicites.
 
 - [ ] **ISSUE-14 — Créer et modifier sites, zones et locaux**  
   Ajouter les formulaires, validations, statuts et archivage avec confirmation. Enregistrer l’historique des prix d’un local.  
