@@ -19,5 +19,8 @@ export function useInstitutionSetup(ctx: ExecutionContext) {
     importSpacesBatch: localSetupAdapter.importSpacesBatch.bind(localSetupAdapter, ctx),
     getBillingRule: () => localSetupAdapter.getBillingRule(ctx),
     saveBillingRule: localSetupAdapter.saveBillingRule.bind(localSetupAdapter, ctx),
+    getPayoutConfiguration: () => localSetupAdapter.getPayoutConfiguration(ctx),
+    savePayoutConfiguration: localSetupAdapter.savePayoutConfiguration.bind(localSetupAdapter, ctx),
+    verifyPayoutConfiguration: localSetupAdapter.verifyPayoutConfiguration.bind(localSetupAdapter, ctx),
   };
 }

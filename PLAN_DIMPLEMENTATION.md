@@ -282,8 +282,8 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Construire `/app/:tenant/settings/rent` avec jour d’échéance, délai de tolérance, frais Mobile Money et aperçu dynamique du loyer, des frais et du total.
   **Terminé quand :** les plages sont validées, le calcul change immédiatement et les règles sont persistées dans l’espace courant.
 
-- [ ] **ISSUE-17 — Configurer le compte d’encaissement simulé**  
-  Construire `/owner/settings/payouts`, la double vérification simulée, le masquage après enregistrement et la checklist.  
+- [x] **ISSUE-17 — Configurer le compte d’encaissement simulé**
+  Construire `/app/:tenant/settings/payouts`, la double vérification simulée, le masquage après enregistrement et la checklist. Seuls les quatre derniers chiffres sont conservés ; les paiements restent bloqués tant que le compte n’est pas vérifié et que les biens/règles ne sont pas configurés.
   **Terminé quand :** l’état incomplet/terminé est visible et les paiements de démonstration reflètent la checklist.
 
 - [ ] **ISSUE-18 — Gérer les membres de l’équipe**  

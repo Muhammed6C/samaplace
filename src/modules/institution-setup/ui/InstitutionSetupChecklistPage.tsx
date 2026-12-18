@@ -8,22 +8,24 @@ import { useInstitutionSetup } from '@modules/institution-setup/application/useI
 type ChecklistData = {
   hasProperties: boolean;
   hasRentRules: boolean;
+  payoutVerified: boolean;
 };
 
 export function InstitutionSetupChecklistPage({ ctx }: { ctx: ExecutionContext }) {
   const { tenant = '' } = useParams();
-  const { listSites, listZones, listSpaces, getBillingRule } = useInstitutionSetup(ctx);
+  const { listSites, listZones, listSpaces, getBillingRule, getPayoutConfiguration } = useInstitutionSetup(ctx);
   const [data, setData] = useState<ChecklistData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    void Promise.all([listSites(), listZones(), listSpaces(), getBillingRule()])
-      .then(([sites, zones, spaces, billingRule]) => {
+    void Promise.all([listSites(), listZones(), listSpaces(), getBillingRule(), getPayoutConfiguration()])
+      .then(([sites, zones, spaces, billingRule, payout]) => {
         if (!active) return;
         setData({
           hasProperties: sites.length > 0 && zones.length > 0 && spaces.length > 0,
           hasRentRules: billingRule !== null,
+          payoutVerified: payout?.status === 'VERIFIED',
         });
       })
       .catch(() => {
@@ -54,9 +56,9 @@ export function InstitutionSetupChecklistPage({ ctx }: { ctx: ExecutionContext }
     {
       title: 'Configurer l’encaissement',
       detail: 'Ajoutez et vérifiez le compte qui recevra les loyers.',
-      complete: false,
+      complete: data?.payoutVerified ?? false,
       href: `/app/${tenant}/settings/payouts`,
-      action: 'Configurer le compte',
+      action: data?.payoutVerified ? 'Modifier le compte' : 'Configurer le compte',
       icon: <Wallet size={20} aria-hidden="true" />,
     },
     {

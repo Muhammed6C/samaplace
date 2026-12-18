@@ -40,5 +40,14 @@ export const institutionSetupManifest: ModuleManifest = {
       offlineCapable: false,
       labelKey: 'institution-setup:title',
     },
+    {
+      path: '/app/:tenant/settings/payouts',
+      space: 'backoffice',
+      requiredModule: 'institution-setup',
+      allowedRoles: ['INSTITUTION_ADMIN'],
+      requiredPermission: 'setup:write',
+      offlineCapable: false,
+      labelKey: 'institution-setup:title',
+    },
   ],
 };

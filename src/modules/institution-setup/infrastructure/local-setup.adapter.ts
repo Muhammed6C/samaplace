@@ -1,4 +1,4 @@
-import type { BillingRule, Site, Space, SpacePriceHistoryEntry, TenantId, Zone } from '@core/contracts/domain-types';
+import type { BillingRule, PayoutConfiguration, Site, Space, SpacePriceHistoryEntry, TenantId, Zone } from '@core/contracts/domain-types';
 import type { ExecutionContext, SetupPort } from '@core/contracts/ports';
 import { assertIntegerFcfa } from '@core/domain-engines/fcfa-money';
 import { db } from '@core/persistence/indexeddb/schema';
@@ -273,6 +273,47 @@ export class LocalSetupAdapter implements SetupPort {
     const record: BillingRule = { ...rule, gracePeriodDays, id: `rule_${tenantId}`, tenant_id: tenantId };
     await db.billingRules.put(record);
     return record;
+  }
+
+  async getPayoutConfiguration(ctx: ExecutionContext): Promise<PayoutConfiguration | null> {
+    const tenantId = requireTenantId(ctx);
+    return (await db.payoutConfigurations.where('tenant_id').equals(tenantId).first()) ?? null;
+  }
+
+  async savePayoutConfiguration(
+    ctx: ExecutionContext,
+    input: { provider: PayoutConfiguration['provider']; accountHolder: string; accountIdentifier: string }
+  ): Promise<PayoutConfiguration> {
+    await simulateNetworkLatency();
+    const tenantId = assertWritableContext(ctx, 'configuration encaissement');
+    const accountHolder = input.accountHolder.trim();
+    const accountIdentifier = input.accountIdentifier.replace(/\s/g, '');
+    if (!accountHolder) throw new Error('Le nom du titulaire est obligatoire.');
+    if (!/^\d{8,34}$/.test(accountIdentifier)) throw new Error('Saisissez un identifiant de compte valide (8 à 34 chiffres).');
+    const current = await db.payoutConfigurations.where('tenant_id').equals(tenantId).first();
+    const record: PayoutConfiguration = {
+      id: current?.id ?? `payout_${tenantId}`,
+      tenant_id: tenantId,
+      provider: input.provider,
+      accountHolder,
+      accountLast4: accountIdentifier.slice(-4),
+      status: 'PENDING_VERIFICATION',
+      updatedAt: new Date().toISOString(),
+      verifiedAt: null,
+    };
+    await db.payoutConfigurations.put(record);
+    return record;
+  }
+
+  async verifyPayoutConfiguration(ctx: ExecutionContext, code: string): Promise<PayoutConfiguration> {
+    await simulateNetworkLatency();
+    const tenantId = assertWritableContext(ctx, 'vérification encaissement');
+    const current = await db.payoutConfigurations.where('tenant_id').equals(tenantId).first();
+    if (!current) throw new Error('Enregistrez d’abord un compte d’encaissement.');
+    if (code.trim() !== '123456') throw new Error('Code incorrect. Utilisez le code de démonstration 123456.');
+    const verified: PayoutConfiguration = { ...current, status: 'VERIFIED', verifiedAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    await db.payoutConfigurations.put(verified);
+    return verified;
   }
 }
 

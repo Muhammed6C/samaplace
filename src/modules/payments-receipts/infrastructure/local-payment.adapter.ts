@@ -21,6 +21,16 @@ import { auditService } from '@core/audit';
 import { domainEventBus } from '@core/contracts/events';
 
 export class LocalPaymentAdapter implements PaymentPort {
+  async canInitiatePayments(ctx: ExecutionContext): Promise<boolean> {
+    const tenantId = requireTenantId(ctx);
+    const [payout, spaces, rule] = await Promise.all([
+      db.payoutConfigurations.where('tenant_id').equals(tenantId).first(),
+      db.spaces.where('tenant_id').equals(tenantId).toArray(),
+      db.billingRules.where('tenant_id').equals(tenantId).first(),
+    ]);
+    return payout?.status === 'VERIFIED' && spaces.some((space) => !space.archivedAt) && Boolean(rule);
+  }
+
   async initiatePayment(
     ctx: ExecutionContext,
     input: {
@@ -33,6 +43,9 @@ export class LocalPaymentAdapter implements PaymentPort {
   ): Promise<PaymentIntent> {
     await simulateNetworkLatency();
     const tenantId = assertWritableContext(ctx, 'initiation paiement Mobile Money');
+    if (!(await this.canInitiatePayments(ctx))) {
+      throw new Error('Paiements désactivés : configurez les biens, les règles de loyer et vérifiez le compte d’encaissement.');
+    }
 
     const existing = await db.paymentIntents
       .where('idempotencyKey')

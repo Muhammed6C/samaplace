@@ -224,6 +224,18 @@ export interface BillingRule {
   latePenaltyPercentBp: number;
 }
 
+/** Compte d'encaissement simulé : seul le suffixe du compte est conservé localement. */
+export interface PayoutConfiguration {
+  id: EntityId;
+  tenant_id: TenantId;
+  provider: MobileMoneyProvider | 'BANK';
+  accountHolder: string;
+  accountLast4: string;
+  status: 'PENDING_VERIFICATION' | 'VERIFIED';
+  updatedAt: string;
+  verifiedAt: string | null;
+}
+
 export interface Occupant {
   id: EntityId;
   tenant_id: TenantId;

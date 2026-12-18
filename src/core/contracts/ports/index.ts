@@ -12,6 +12,7 @@ import type {
   Lease,
   MobileMoneyProvider,
   Occupant,
+  PayoutConfiguration,
   OfflineSyncItem,
   PaymentIntent,
   PromiseToPay,
@@ -112,6 +113,9 @@ export interface SetupPort {
   importSpacesBatch(ctx: ExecutionContext, rows: Array<Omit<Space, 'id' | 'tenant_id'>>): Promise<{ importedCount: number }>;
   getBillingRule(ctx: ExecutionContext): Promise<BillingRule | null>;
   saveBillingRule(ctx: ExecutionContext, rule: Omit<BillingRule, 'id' | 'tenant_id'>): Promise<BillingRule>;
+  getPayoutConfiguration(ctx: ExecutionContext): Promise<PayoutConfiguration | null>;
+  savePayoutConfiguration(ctx: ExecutionContext, input: { provider: PayoutConfiguration['provider']; accountHolder: string; accountIdentifier: string }): Promise<PayoutConfiguration>;
+  verifyPayoutConfiguration(ctx: ExecutionContext, code: string): Promise<PayoutConfiguration>;
 }
 
 /** Gestion privée des annonces, toujours limitée au tenant du contexte. */
@@ -147,6 +151,7 @@ export interface OccupantLeasePort {
 }
 
 export interface PaymentPort {
+  canInitiatePayments(ctx: ExecutionContext): Promise<boolean>;
   initiatePayment(
     ctx: ExecutionContext,
     input: {
