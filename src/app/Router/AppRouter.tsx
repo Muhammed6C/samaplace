@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { Tenant } from '@core/contracts/domain-types';
 import type { ExecutionContext } from '@core/contracts/ports';
 import { isReadOnlySession } from '@core/domain-engines/rbac';
@@ -71,6 +71,19 @@ function RoleHomeRedirect() {
   }
 }
 
+function OwnerRegistrationRoute() {
+  const navigate = useNavigate();
+  const loginDemo = useAuthStore((state) => state.loginDemo);
+  return (
+    <OwnerRegistrationPage
+      onRegistered={async ({ tenant, owner }) => {
+        await loginDemo(owner.phone);
+        navigate(`/app/${tenant.slug}/setup`, { replace: true });
+      }}
+    />
+  );
+}
+
 export function AppRouter() {
   const session = useAuthStore((s) => s.session);
   const [activeTenant, setActiveTenant] = useState<Tenant | null>(null);
@@ -101,7 +114,7 @@ export function AppRouter() {
             <Route path="/" element={<RoleHomeRedirect />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
-            <Route path="/register" element={<OwnerRegistrationPage />} />
+            <Route path="/register" element={<OwnerRegistrationRoute />} />
 
             <Route
               path="/saas/tenants"

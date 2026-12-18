@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { SubscriptionPlan, Tenant, TrialPolicy } from '@core/contracts/domain-types';
+import type { OwnerRegistrationPort } from '@core/contracts/ports';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { isValidSenegalMobile, normalizeSenegalPhone } from '@shared/utils/sn-phone';
 import { Button, Card, Field, Message, SelectField } from '@shared/design-system';
@@ -24,15 +25,19 @@ const INITIAL_FORM: RegistrationForm = {
   planId: '',
 };
 
-export function OwnerRegistrationPage() {
-  const { listPlans, getTrialPolicy } = useSaasTenants();
+type OwnerRegistrationPageProps = {
+  onRegistered: (result: Awaited<ReturnType<OwnerRegistrationPort['registerOwner']>>) => Promise<void>;
+};
+
+export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPageProps) {
+  const { listPlans, getTrialPolicy, registerOwner } = useSaasTenants();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [trialPolicy, setTrialPolicy] = useState<TrialPolicy | null>(null);
   const [form, setForm] = useState<RegistrationForm>(INITIAL_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [readyToRegister, setReadyToRegister] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -55,7 +60,7 @@ export function OwnerRegistrationPage() {
     };
   }, [listPlans, getTrialPolicy]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: typeof errors = {};
     if (!form.fullName.trim()) nextErrors.fullName = 'Renseignez votre nom complet.';
@@ -65,10 +70,24 @@ export function OwnerRegistrationPage() {
     setErrors(nextErrors);
     setError(null);
     if (Object.keys(nextErrors).length > 0) {
-      setReadyToRegister(false);
       return;
     }
-    setReadyToRegister(true);
+    setIsSubmitting(true);
+    try {
+      const result = await registerOwner({
+        fullName: form.fullName.trim(),
+        phone: normalizeSenegalPhone(form.phone),
+        preferredLocale: form.preferredLocale,
+        tenantName: form.tenantName.trim(),
+        tenantType: form.tenantType,
+        planId: form.planId,
+      });
+      await onRegistered(result);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Votre espace n’a pas pu être créé. Réessayez.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const selectedPlan = plans.find((plan) => plan.id === form.planId);
@@ -83,12 +102,6 @@ export function OwnerRegistrationPage() {
       </header>
 
       {error && <Message ton="erreur" titre="Inscription indisponible">{error}</Message>}
-      {readyToRegister && (
-        <Message ton="succes" titre="Vos informations sont prêtes">
-          Le formulaire est valide. L’espace de démonstration sera créé à la prochaine étape.
-        </Message>
-      )}
-
       {isLoading ? (
         <Card className="p-5"><p className="text-sm text-encre-douce">Chargement des offres…</p></Card>
       ) : (
@@ -110,10 +123,7 @@ export function OwnerRegistrationPage() {
                         name="plan"
                         value={plan.id}
                         checked={form.planId === plan.id}
-                        onChange={() => {
-                          setForm({ ...form, planId: plan.id });
-                          setReadyToRegister(false);
-                        }}
+                        onChange={() => setForm({ ...form, planId: plan.id })}
                         className="mt-1 size-5 accent-primaire"
                       />
                       <span className="min-w-0">
@@ -141,7 +151,7 @@ export function OwnerRegistrationPage() {
               libelle="Nom complet"
               autoComplete="name"
               value={form.fullName}
-              onChange={(event) => { setForm({ ...form, fullName: event.target.value }); setReadyToRegister(false); }}
+              onChange={(event) => setForm({ ...form, fullName: event.target.value })}
               erreur={errors.fullName}
               required
             />
@@ -152,7 +162,7 @@ export function OwnerRegistrationPage() {
               autoComplete="tel"
               placeholder="+221 77 123 45 67"
               value={form.phone}
-              onChange={(event) => { setForm({ ...form, phone: normalizeSenegalPhone(event.target.value) }); setReadyToRegister(false); }}
+              onChange={(event) => setForm({ ...form, phone: normalizeSenegalPhone(event.target.value) })}
               erreur={errors.phone}
               required
             />
@@ -160,7 +170,7 @@ export function OwnerRegistrationPage() {
               libelle="Nom de votre espace"
               autoComplete="organization"
               value={form.tenantName}
-              onChange={(event) => { setForm({ ...form, tenantName: event.target.value }); setReadyToRegister(false); }}
+              onChange={(event) => setForm({ ...form, tenantName: event.target.value })}
               erreur={errors.tenantName}
               required
             />
@@ -197,7 +207,9 @@ export function OwnerRegistrationPage() {
             </Card>
           )}
 
-          <Button type="submit" disabled={plans.length === 0}>Continuer l’inscription</Button>
+          <Button type="submit" disabled={plans.length === 0 || isSubmitting} chargement={isSubmitting} texteChargement="Création de votre espace…">
+            Créer mon espace
+          </Button>
         </form>
       )}
     </main>

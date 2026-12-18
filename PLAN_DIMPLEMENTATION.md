@@ -248,9 +248,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Construire `/register` avec les offres actives, les informations du propriétaire et de l’espace, la langue, le type d’organisation et la durée d’essai configurée.
   **Terminé quand :** seules les offres actives sont proposées et les erreurs de nom, espace, téléphone sénégalais ou offre choisie sont affichées près du champ.
 
-- [ ] **ISSUE-09 — Simuler la création automatique de l’espace** *(coordination auth/app)*  
-  À la soumission, créer localement l’espace, le propriétaire et son état d’essai/abonnement, puis diriger vers le démarrage de configuration.  
-  **Terminé quand :** aucune création manuelle par l’Admin n’est nécessaire et le nouvel espace est visible dans la console Admin.
+- [x] **ISSUE-09 — Simuler la création automatique de l’espace** *(coordination auth/app)*
+  À la soumission, créer dans une transaction locale l’espace, le propriétaire et sa souscription d’essai/abonnement, puis ouvrir une session de démonstration et diriger vers la configuration initiale.
+  **Terminé quand :** aucune création manuelle par l’Admin n’est nécessaire, le téléphone ne peut pas être inscrit deux fois et le nouvel espace apparaît dans la console Admin.
 
 - [ ] **ISSUE-10 — Lister, rechercher et filtrer les espaces Admin**  
   Construire `/admin/spaces` avec filtres par statut et offre, recherche et accès au détail.  
