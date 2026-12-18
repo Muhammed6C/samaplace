@@ -274,9 +274,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Ajouter les formulaires et validations, archivage confirmé des éléments sans enfants actifs, validation des références locales et enregistrement de chaque changement de loyer dans l’historique.
   **Terminé quand :** les éléments créés/modifiés sont persistés sous le tenant courant, les références dupliquées sont signalées et l’historique des prix est visible sur chaque local.
 
-- [ ] **ISSUE-15 — Importer des locaux depuis CSV/Excel**  
-  Construire le parcours fichier, correspondance des colonnes, aperçu, signalement des doublons/erreurs et validation.  
-  **Terminé quand :** seules les lignes valides confirmées sont ajoutées et un résumé d’import est affiché.
+- [x] **ISSUE-15 — Importer des locaux depuis CSV/Excel**
+  Construire `/app/:tenant/setup/import` pour lire CSV et XLSX, associer les colonnes, choisir une zone par défaut, prévisualiser les données et repérer doublons/erreurs avant import.
+  **Terminé quand :** seules les lignes valides cochées sont ajoutées, les doublons/erreurs restent exclus et un résumé indique les lignes importées/ignorées.
 
 - [ ] **ISSUE-16 — Configurer les règles de loyer et les frais**  
   Construire `/owner/settings/rent` avec validation et aperçu de calcul dynamique.  

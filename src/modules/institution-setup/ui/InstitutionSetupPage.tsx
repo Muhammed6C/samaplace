@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Building2, MapPin } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
 import type { Site, Space, SpacePriceHistoryEntry, Zone } from '@core/contracts/domain-types';
 import type { ExecutionContext } from '@core/contracts/ports';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
@@ -40,6 +41,7 @@ function formatDate(value: string) {
 }
 
 export function InstitutionSetupPage({ ctx }: { ctx: ExecutionContext }) {
+  const { tenant = '' } = useParams();
   const setup = useInstitutionSetup(ctx);
   const [data, setData] = useState<PropertyData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -216,7 +218,10 @@ export function InstitutionSetupPage({ ctx }: { ctx: ExecutionContext }) {
           <h1 className="text-2xl font-bold text-encre">Mes biens</h1>
           <p className="mt-1 text-sm text-encre-douce">Organisez vos locaux en sites, zones et emplacements.</p>
         </div>
-        <Button taille="compact" icone="plus" onClick={() => openEditor('site')}>Créer un site</Button>
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/app/${tenant}/setup/import`} className="inline-flex min-h-12 items-center rounded-bouton border border-bordure-champ px-4 text-sm font-semibold text-primaire no-underline hover:bg-accent-doux">Importer des locaux</Link>
+          <Button taille="compact" icone="plus" onClick={() => openEditor('site')}>Créer un site</Button>
+        </div>
       </header>
 
       {error && <Message ton="erreur" titre="Une action a échoué">{error}</Message>}
