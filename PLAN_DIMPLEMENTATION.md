@@ -230,9 +230,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
 
 ### Étape 1 — Administration des offres et de l’essai
 
-- [ ] **ISSUE-05 — Afficher le tableau de bord Admin**  
-  Construire `/admin` avec les compteurs d’espaces par statut, les inscriptions récentes et les raccourcis.  
-  **Terminé quand :** les compteurs correspondent aux données locales et les états vide/chargement sont prévus.
+- [x] **ISSUE-05 — Afficher le tableau de bord Admin**
+  Construire `/saas/tenants` avec les compteurs d’espaces par statut, les inscriptions récentes, les échéances proches et les raccourcis vers les offres et l’essai.
+  **Terminé quand :** les indicateurs s’appuient sur les souscriptions locales et les états vide/chargement/erreur sont prévus.
 
 - [ ] **ISSUE-06 — Lister et gérer les offres**  
   Construire `/admin/plans` et les formulaires de création/modification, activation et désactivation des offres.  
