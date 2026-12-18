@@ -1,0 +1,335 @@
+# Plan d’implémentation — Console SaaS, configuration des espaces et annonces
+
+**Responsable : Amacodou Ndiaye**  
+**Modules concernés :** `src/modules/saas-console/`, `src/modules/institution-setup/`  
+**Périmètre complémentaire proposé :** gestion des annonces propriétaire et vitrine publique.
+
+Ce document détaille les fonctionnalités et les vues attendues pour le prototype Frontend SamaPlace. Le prototype simule l’inscription et les abonnements : aucun paiement réel ni backend n’est requis en phase 1.
+
+## 1. Objectif du périmètre
+
+Permettre à l’Administrateur SaaS de piloter les règles générales et les espaces clients, et permettre à chaque propriétaire de créer et configurer son espace sans intervention manuelle. Le propriétaire peut également publier des annonces de locaux qui apparaissent dans la vitrine publique.
+
+## 2. Rôles et interfaces concernés
+
+### Administrateur SaaS — console de la plateforme
+
+Configure les offres et la durée d’essai, consulte les espaces créés par inscription autonome, suit leur statut et peut suspendre ou réactiver un espace.
+
+### Propriétaire — espace de gestion
+
+Configure la structure de ses biens, les règles de loyer, l’encaissement et les membres de son équipe. Il gère également les annonces associées aux locaux.
+
+### Visiteur — vitrine publique
+
+Consulte et recherche les annonces publiées. Il peut ouvrir une fiche détaillée et utiliser le moyen de contact configuré pour l’annonce. La vitrine est publique et ne nécessite pas de connexion.
+
+## 3. Vues détaillées
+
+Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l’application lors de l’implémentation.
+
+### A. Console Administrateur SaaS — `saas-console`
+
+#### A1. Tableau de bord plateforme — `/admin`
+
+- Afficher le nombre d’espaces en essai, actifs, expirés et suspendus.
+- Résumer les abonnements arrivant à expiration et les inscriptions récentes.
+- Fournir des accès directs aux espaces, aux offres et aux réglages de l’essai.
+- Prévoir les états chargement, vide et erreur.
+
+#### A2. Catalogue des abonnements — `/admin/plans`
+
+- Lister les offres avec nom, prix indicatif, durée, limites et statut publié/brouillon.
+- Créer ou modifier une offre : description, prix affiché, périodicité, nombre maximal de locaux et d’utilisateurs, fonctionnalités incluses.
+- Activer/désactiver une offre pour les nouvelles inscriptions.
+- Afficher une confirmation avant désactivation si des espaces utilisent déjà cette offre.
+- Dans le prototype, les prix sont informatifs et ne déclenchent aucun paiement.
+
+#### A3. Réglages de l’essai gratuit — `/admin/settings/trial`
+
+- Définir la durée de l’essai en jours et les fonctionnalités accessibles pendant l’essai.
+- Définir l’offre proposée par défaut pendant l’essai, si applicable.
+- Montrer un aperçu du message et de la date d’expiration calculée pour une inscription fictive.
+- Enregistrer la configuration simulée et afficher un retour de succès.
+
+#### A4. Liste des espaces clients — `/admin/spaces`
+
+- Rechercher et filtrer par nom, propriétaire, offre et statut : essai, actif, expiré, suspendu.
+- Afficher nom de l’espace, propriétaire, date de création, offre et date de fin d’essai/abonnement.
+- Ouvrir le détail d’un espace.
+- Suspendre ou réactiver un espace avec confirmation et motif facultatif.
+- La suspension bloque l’accès à l’espace dans le prototype sans supprimer ses données.
+
+#### A5. Détail d’un espace — `/admin/spaces/:spaceId`
+
+- Afficher les informations de l’espace, son propriétaire, son offre et son statut.
+- Afficher la chronologie d’inscription, d’essai, de changement d’offre et de suspension.
+- Permettre le changement d’offre simulé, la suspension et la réactivation.
+- Ne pas donner à l’Admin un accès implicite aux données privées de gestion du propriétaire.
+
+### B. Inscription et configuration initiale du propriétaire — `institution-setup` et intégration applicative
+
+#### B1. Inscription autonome et choix d’offre — `/inscription`
+
+- Présenter les offres publiées par l’Admin et la durée d’essai.
+- Recueillir les informations du propriétaire et le nom de l’espace.
+- Valider les champs et afficher les erreurs près des champs concernés.
+- Au clic de validation, simuler la création du compte, de l’espace et de l’abonnement/essai.
+- Afficher une confirmation et diriger le propriétaire vers la configuration initiale.
+- L’authentification réelle et la facturation sont hors du prototype ; utiliser les mécanismes de démonstration existants.
+
+#### B2. Démarrage de l’espace — `/owner/setup`
+
+- Afficher une liste de configuration avec progression : biens, règles de loyer, encaissement, équipe.
+- Permettre de reprendre plus tard et indiquer les éléments requis avant activation des paiements simulés.
+- Expliquer clairement l’état de l’essai ou de l’offre choisie.
+
+### C. Configuration des biens — `institution-setup`
+
+#### C1. Vue d’ensemble des biens — `/owner/properties`
+
+- Présenter l’arborescence **Sites → Zones → Locaux** et les compteurs par statut.
+- Rechercher et filtrer les locaux par site, zone et statut : disponible, occupé, en travaux.
+- Proposer la création d’un site, d’une zone ou d’un local, et les actions modifier/archiver.
+- Afficher pour chaque local son nom/référence, type, statut et loyer courant.
+- Prévoir état vide avec un appel à créer le premier site.
+
+#### C2. Formulaire de site, zone ou local — panneau ou route dédiée
+
+- Champs adaptés à l’entité : nom, référence, adresse/localisation, type et statut.
+- Pour un local : loyer de référence et date d’effet ; conserver les changements de prix dans un historique.
+- Valider les champs requis et prévenir les références dupliquées dans le même espace.
+- Demander confirmation avant archivage d’un élément déjà utilisé.
+
+#### C3. Import CSV/Excel — `/owner/properties/import`
+
+- Choisir ou déposer un fichier et afficher les formats acceptés.
+- Mapper les colonnes disponibles vers les champs attendus.
+- Présenter un aperçu des lignes, le nombre de créations possibles, les doublons et les erreurs avec leur raison.
+- Permettre de corriger les correspondances ou d’ignorer les lignes invalides avant validation.
+- Confirmer l’import et afficher son résumé. Les données restent dans le stockage local du prototype.
+
+#### C4. Règles de loyer et frais — `/owner/settings/rent`
+
+- Régler le jour d’échéance, le délai de tolérance et les frais Mobile Money simulés.
+- Afficher un exemple de calcul mis à jour à chaque changement.
+- Valider les plages acceptées et demander confirmation avant d’enregistrer.
+
+#### C5. Compte d’encaissement — `/owner/settings/payouts`
+
+- Choisir le type de compte et saisir les informations nécessaires dans le prototype.
+- Simuler une double vérification et afficher explicitement son état.
+- Montrer une checklist de configuration et signaler que les paiements simulés restent désactivés tant que les étapes requises ne sont pas terminées.
+- Masquer les informations sensibles après enregistrement.
+
+#### C6. Équipe — `/owner/settings/team`
+
+- Lister les membres, leur numéro, leur rôle et leur statut d’invitation.
+- Inviter un comptable et simuler l’envoi de l’invitation.
+- Révoquer un accès après confirmation.
+- Le contrôle d’accès effectif s’appuie sur les rôles fournis par le socle partagé.
+
+### D. Publications du propriétaire et vitrine publique — fonctionnalité ajoutée
+
+#### D1. Liste des annonces — `/owner/listings`
+
+- Lister les annonces avec photo de couverture, titre, local associé, date de mise à jour et statut : brouillon, publiée, retirée.
+- Rechercher/filtrer par statut et local.
+- Actions : créer, modifier, prévisualiser, publier, retirer de la vitrine.
+- Indiquer clairement lorsqu’un local n’est pas disponible ou ne peut pas être associé à une nouvelle annonce.
+
+#### D2. Création et modification d’annonce — `/owner/listings/new` et `/owner/listings/:listingId/edit`
+
+- Associer l’annonce à un local du propriétaire.
+- Saisir titre, description, type de bien, localisation affichable, prix/loyer demandé, conditions, moyen de contact et disponibilité.
+- Ajouter une ou plusieurs photos avec aperçu, suppression et ordre de présentation. Compresser les images côté client si l’utilitaire partagé convient.
+- Prévisualiser l’annonce telle qu’elle apparaîtra dans la vitrine.
+- Enregistrer en brouillon ou publier après validation des champs requis.
+- Empêcher d’exposer les données privées du locataire, les informations d’encaissement ou l’adresse précise si le propriétaire ne l’a pas choisie pour affichage.
+
+#### D3. Vitrine publique — `/annonces`
+
+- Présenter les annonces publiées uniquement, sous forme de cartes lisibles sur mobile.
+- Rechercher par texte et filtrer au minimum par type de bien et zone/localité ; afficher le prix et le statut de disponibilité.
+- Prévoir états chargement, absence de résultat et erreur, ainsi qu’une pagination ou un chargement progressif adapté au prototype.
+- Chaque carte mène à la fiche publique de l’annonce.
+
+#### D4. Détail public d’annonce — `/annonces/:slug`
+
+- Afficher photos, titre, description, prix, localisation publique, caractéristiques et disponibilité.
+- Proposer un contact (appel ou WhatsApp simulé/affiché selon le choix produit), sans exposer de données non destinées au public.
+- Si l’annonce est retirée ou le local n’est plus disponible, afficher un état clair et ne pas la présenter comme une offre active.
+
+La vitrine constitue une interface publique en plus du parcours public Express de paiement et de vérification des reçus déjà attribué au développeur 4. L’équipe doit confirmer si les annonces vivent dans `src/public-lite/` ou dans une entrée publique dédiée : la priorité est de ne pas alourdir le parcours Express, soumis au budget de chargement inférieur à 150 Ko.
+
+## 4. Modèles de données indicatifs
+
+Les types définitifs doivent suivre les contrats du projet et rester isolés par espace client.
+
+- **Plan** : `id`, `name`, `description`, `priceDisplay`, `billingPeriod`, `limits`, `features`, `status`.
+- **TrialPolicy** : `durationDays`, `defaultPlanId`, `enabledFeatures`.
+- **Tenant/Space** : `id`, `name`, `owner`, `planId`, `status`, `createdAt`, `trialEndsAt`, `suspendedAt`.
+- **Property hierarchy** : site, zone, local, avec `tenantId`, références, statut et historique de prix.
+- **Listing** : `id`, `tenantId`, `propertyId`, `title`, `description`, `publicLocation`, `price`, `photos`, `contact`, `status`, `publishedAt`, `updatedAt`.
+
+Les annonces publiques ne renvoient que les champs explicitement destinés à la publication. Toute lecture ou modification privée doit être filtrée par espace client conformément au tenant guard.
+
+## 5. Découpage technique suggéré
+
+1. Définir les types et cas d’usage des offres, de la politique d’essai, des espaces, des biens et des annonces.
+2. Étendre `saas-console` pour gérer les offres, la politique d’essai, la liste et le détail des espaces.
+3. Construire le parcours simulé d’inscription et création automatique d’espace, en coordination avec `auth` et `app` pour les routes et le rôle.
+4. Étendre `institution-setup` pour l’arborescence de biens, l’import, les réglages d’encaissement, les loyers et l’équipe.
+5. Ajouter la gestion propriétaire des annonces et un contrat de lecture publique minimal.
+6. Construire la vitrine et les fiches publiques sans coupler leurs composants au module privé. Valider avec le mainteneur l’emplacement d’entrée publique et son budget.
+7. Préparer les dictionnaires français/wolof et les jeux de données de démonstration pour chaque vue.
+
+Les échanges avec les autres modules passent par des contrats sous `src/core/contracts/`; aucun import direct d’un module métier vers un autre. Les vues utilisent les composants et tokens de `@shared/design-system`.
+
+## 6. Critères d’acceptation du prototype
+
+- L’Admin peut simuler la configuration des offres et de la durée d’essai.
+- Un visiteur peut choisir une offre, renseigner ses informations et obtenir un espace de démonstration sans création manuelle par l’Admin.
+- L’Admin peut retrouver cet espace, consulter son statut et simuler sa suspension/réactivation sans effacer les données.
+- Le propriétaire peut créer et organiser sites, zones et locaux, simuler l’import et modifier ses réglages.
+- Le propriétaire peut créer une annonce liée à un local, la prévisualiser, la publier et la retirer.
+- La vitrine publique montre les annonces publiées et ses fiches n’exposent que les informations explicitement publiques.
+- Les vues sont utilisables sur petit écran, accessibles au clavier, et disposent d’états vide/erreur/chargement pertinents.
+- Toutes les mutations du prototype sont simulées et persistées localement selon les adaptateurs existants ; aucun paiement réel n’est effectué.
+
+## 7. Hors périmètre de la phase prototype
+
+- Encaissement réel des abonnements, renouvellement bancaire et facturation légale.
+- Envoi réel de SMS, invitations ou messages WhatsApp.
+- Backend, modération automatisée, géolocalisation précise ou publication sur des plateformes externes.
+- Garantie de sécurité d’une authentification de production ou stockage réel de données bancaires.
+
+Ces éléments pourront être raccordés lors de la phase backend, en conservant les contrats et adaptateurs du prototype.
+
+## 8. Backlog d’issues à cocher
+
+Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses critères de fin sont satisfaits et que son parcours fonctionne avec les données de démonstration. Les issues marquées **coordination** nécessitent un accord avec le développeur responsable du socle, de l’authentification ou de la route publique.
+
+### Étape 0 — Cadrage et contrats
+
+- [ ] **ISSUE-01 — Confirmer les parcours et les routes**  
+  Valider avec l’équipe les rôles, les routes proposées dans ce document et la frontière entre vitrine publique et Express.  
+  **Terminé quand :** les routes et responsabilités sont acceptées, et l’emplacement de la vitrine est convenu avec le mainteneur.
+
+- [ ] **ISSUE-02 — Définir les types métier et les statuts**  
+  Définir les types `Plan`, `TrialPolicy`, `Tenant/Space`, les entités site/zone/local et `Listing`, avec leurs statuts et validations.  
+  **Terminé quand :** les types n’ont pas de dépendance UI, les statuts sont documentés et les données privées/publiques d’une annonce sont distinguées.
+
+- [ ] **ISSUE-03 — Définir les contrats et les frontières entre modules** *(coordination)*  
+  Définir les ports nécessaires entre `saas-console`, `institution-setup`, `auth`, `app` et la vitrine ; éviter les imports directs entre modules métier.  
+  **Terminé quand :** les contrats sont publiés dans `src/core/contracts/` et validés par les propriétaires concernés.
+
+- [ ] **ISSUE-04 — Préparer persistance locale et jeux de démonstration**  
+  Étendre les adaptateurs locaux et les seeds pour les offres, espaces, configuration des biens et annonces. Ajouter des exemples couvrant les statuts et cas vides.  
+  **Terminé quand :** les données sont isolées par espace et l’application peut démarrer avec un jeu de démo reproductible.
+
+### Étape 1 — Administration des offres et de l’essai
+
+- [ ] **ISSUE-05 — Afficher le tableau de bord Admin**  
+  Construire `/admin` avec les compteurs d’espaces par statut, les inscriptions récentes et les raccourcis.  
+  **Terminé quand :** les compteurs correspondent aux données locales et les états vide/chargement sont prévus.
+
+- [ ] **ISSUE-06 — Lister et gérer les offres**  
+  Construire `/admin/plans` et les formulaires de création/modification, activation et désactivation des offres.  
+  **Terminé quand :** une offre publiée est identifiable, les validations sont affichées et les offres désactivées ne sont plus proposées à l’inscription.
+
+- [ ] **ISSUE-07 — Configurer la durée et les règles d’essai**  
+  Construire `/admin/settings/trial` avec durée, offre par défaut, fonctionnalités et aperçu de date de fin.  
+  **Terminé quand :** une modification enregistrée est réutilisée par le parcours d’inscription simulé.
+
+### Étape 2 — Inscription autonome et suivi des espaces
+
+- [ ] **ISSUE-08 — Construire le choix d’offre et le formulaire d’inscription** *(coordination auth/app)*  
+  Présenter les offres actives, recueillir les informations du propriétaire et valider les champs.  
+  **Terminé quand :** l’inscription ne propose que les offres actives et affiche les erreurs de saisie près des champs.
+
+- [ ] **ISSUE-09 — Simuler la création automatique de l’espace** *(coordination auth/app)*  
+  À la soumission, créer localement l’espace, le propriétaire et son état d’essai/abonnement, puis diriger vers le démarrage de configuration.  
+  **Terminé quand :** aucune création manuelle par l’Admin n’est nécessaire et le nouvel espace est visible dans la console Admin.
+
+- [ ] **ISSUE-10 — Lister, rechercher et filtrer les espaces Admin**  
+  Construire `/admin/spaces` avec filtres par statut et offre, recherche et accès au détail.  
+  **Terminé quand :** un espace créé à l’ISSUE-09 apparaît avec ses dates et son statut corrects.
+
+- [ ] **ISSUE-11 — Afficher le détail et gérer le statut d’un espace**  
+  Construire `/admin/spaces/:spaceId` avec informations, chronologie et actions simulées de changement d’offre, suspension et réactivation.  
+  **Terminé quand :** chaque action demande confirmation, conserve les données et met à jour les listes/statuts.
+
+- [ ] **ISSUE-12 — Créer le parcours de démarrage propriétaire**  
+  Construire `/owner/setup` avec checklist et progression vers biens, règles, encaissement et équipe.  
+  **Terminé quand :** chaque étape mène à la vue correspondante et la progression reflète la configuration enregistrée.
+
+### Étape 3 — Configuration des biens et de l’espace
+
+- [ ] **ISSUE-13 — Construire la vue Sites → Zones → Locaux**  
+  Construire `/owner/properties`, les états vides, la recherche, les filtres et les compteurs de statut.  
+  **Terminé quand :** les données de démonstration sont présentées dans la hiérarchie et filtrables.
+
+- [ ] **ISSUE-14 — Créer et modifier sites, zones et locaux**  
+  Ajouter les formulaires, validations, statuts et archivage avec confirmation. Enregistrer l’historique des prix d’un local.  
+  **Terminé quand :** les éléments créés/modifiés persistent localement et les doublons de référence sont signalés dans l’espace concerné.
+
+- [ ] **ISSUE-15 — Importer des locaux depuis CSV/Excel**  
+  Construire le parcours fichier, correspondance des colonnes, aperçu, signalement des doublons/erreurs et validation.  
+  **Terminé quand :** seules les lignes valides confirmées sont ajoutées et un résumé d’import est affiché.
+
+- [ ] **ISSUE-16 — Configurer les règles de loyer et les frais**  
+  Construire `/owner/settings/rent` avec validation et aperçu de calcul dynamique.  
+  **Terminé quand :** l’aperçu suit les réglages et les paramètres validés sont conservés dans l’espace.
+
+- [ ] **ISSUE-17 — Configurer le compte d’encaissement simulé**  
+  Construire `/owner/settings/payouts`, la double vérification simulée, le masquage après enregistrement et la checklist.  
+  **Terminé quand :** l’état incomplet/terminé est visible et les paiements de démonstration reflètent la checklist.
+
+- [ ] **ISSUE-18 — Gérer les membres de l’équipe**  
+  Construire `/owner/settings/team`, l’invitation simulée d’un comptable et la révocation d’accès.  
+  **Terminé quand :** les statuts d’invitation et les changements d’accès sont visibles après confirmation.
+
+### Étape 4 — Annonces et vitrine publique
+
+- [ ] **ISSUE-19 — Définir le contrat de lecture publique des annonces** *(coordination route publique)*  
+  Exposer uniquement les champs publiables et convenir de l’entrée publique sans charger inutilement Express.  
+  **Terminé quand :** la vitrine peut lire des annonces publiées sans importer l’interface privée ni exposer les données du locataire.
+
+- [ ] **ISSUE-20 — Lister et filtrer les annonces du propriétaire**  
+  Construire `/owner/listings` avec statuts brouillon/publiée/retirée, filtres et actions.  
+  **Terminé quand :** les actions sont limitées aux annonces de l’espace courant et les statuts sont lisibles.
+
+- [ ] **ISSUE-21 — Créer, modifier et prévisualiser une annonce**  
+  Construire les formulaires avec association à un local, contenu, localisation publique, prix, contact et photos.  
+  **Terminé quand :** le propriétaire peut enregistrer un brouillon et visualiser le rendu public sans publier.
+
+- [ ] **ISSUE-22 — Publier et retirer une annonce**  
+  Ajouter les règles de validation et les transitions brouillon → publiée → retirée.  
+  **Terminé quand :** une annonce publiée apparaît dans la vitrine et une annonce retirée n’y apparaît plus.
+
+- [ ] **ISSUE-23 — Construire la vitrine publique des annonces**  
+  Construire `/annonces` avec cartes, recherche, filtres et états vide/chargement/erreur.  
+  **Terminé quand :** seules les annonces publiées sont visibles et les filtres fonctionnent avec les données de démo.
+
+- [ ] **ISSUE-24 — Construire la fiche publique d’annonce**  
+  Construire `/annonces/:slug` avec photos, description, prix, localisation publique, disponibilité et contact.  
+  **Terminé quand :** une annonce retirée ou indisponible ne se présente pas comme une offre active et aucune donnée privée n’est rendue.
+
+### Étape 5 — Finition et préparation de l’intégration
+
+- [ ] **ISSUE-25 — Compléter les textes français et wolof**  
+  Ajouter les dictionnaires pour toutes les vues et erreurs utilisateur de ce périmètre.  
+  **Terminé quand :** aucun texte métier de ces vues n’est codé en dur hors des dictionnaires.
+
+- [ ] **ISSUE-26 — Harmoniser les vues avec le design system**  
+  Utiliser les composants et tokens de `@shared/design-system`, vérifier mobile, clavier, focus, contraste et tailles tactiles.  
+  **Terminé quand :** les écrans respectent les règles d’interface de `ARCHITECTURE.md` et les états principaux sont représentés.
+
+- [ ] **ISSUE-27 — Préparer la revue d’intégration**  
+  Résumer les routes, contrats, adaptateurs, données de démo et décisions à transmettre au mainteneur.  
+  **Terminé quand :** les changements du périmètre peuvent être intégrés sans import inter-module direct et les points de coordination sont documentés.
+
+## 9. Ordre de livraison conseillé
+
+Pour une démonstration de bout en bout, viser d’abord **ISSUE-01 à ISSUE-12** (offres → inscription → espace créé → console Admin), puis **ISSUE-13 à ISSUE-18** (configuration propriétaire), et enfin **ISSUE-19 à ISSUE-24** (publication → vitrine). Les issues de finition **ISSUE-25 à ISSUE-27** accompagnent l’intégration. Les cases restent à cocher au fur et à mesure du développement.
