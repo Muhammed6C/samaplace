@@ -78,7 +78,7 @@ export function SaasTrialSettingsPage() {
   return (
     <main className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
       <header>
-        <Link to="/saas/tenants" className="text-sm font-semibold text-lien">← Console SaaS</Link>
+        <Link to="/saas" className="text-sm font-semibold text-lien">← Console SaaS</Link>
         <h1 className="mt-2 text-2xl font-bold text-encre">Essai gratuit</h1>
         <p className="mt-1 max-w-2xl text-sm text-encre-douce">
           Définissez la durée et les fonctions disponibles pour les nouveaux espaces en période d’essai.

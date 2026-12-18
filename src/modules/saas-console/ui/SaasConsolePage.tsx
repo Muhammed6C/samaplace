@@ -123,6 +123,12 @@ export function SaasConsolePage() {
           >
             Configurer l’essai <ArrowRight size={18} aria-hidden="true" />
           </Link>
+          <Link
+            to="/saas/tenants"
+            className="inline-flex min-h-12 items-center gap-2 rounded-bouton border border-bordure-champ bg-carte px-4 text-sm font-semibold text-primaire no-underline hover:bg-accent-doux"
+          >
+            Voir les espaces
+          </Link>
         </div>
       </header>
 

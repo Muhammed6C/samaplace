@@ -144,7 +144,7 @@ export function SaasPlansPage() {
     <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Link to="/saas/tenants" className="text-sm font-semibold text-lien">← Console SaaS</Link>
+          <Link to="/saas" className="text-sm font-semibold text-lien">← Console SaaS</Link>
           <h1 className="mt-2 text-2xl font-bold text-encre">Offres d’abonnement</h1>
           <p className="mt-1 max-w-2xl text-sm text-encre-douce">
             Gérez les offres visibles lors de l’inscription des propriétaires. Les tarifs sont simulés dans ce prototype.

@@ -30,7 +30,7 @@ Les routes ci-dessous suivent le routeur actuel quand une route existe déjà. L
 
 ### A. Console Administrateur SaaS — `saas-console`
 
-#### A1. Tableau de bord plateforme — `/saas/tenants` (route existante)
+#### A1. Tableau de bord plateforme — `/saas`
 
 - Afficher le nombre d’espaces en essai, actifs, expirés et suspendus.
 - Résumer les abonnements arrivant à expiration et les inscriptions récentes.
@@ -213,7 +213,7 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
 ### Étape 0 — Cadrage et contrats
 
 - [x] **ISSUE-01 — Confirmer les parcours et les routes**
-  Conserver `/saas/tenants` et `/app/:tenant/setup` pour les vues déjà présentes, utiliser les préfixes existants pour les nouveaux parcours Admin et propriétaire, et servir `/annonces` ainsi que `/annonces/:slug` depuis l’application principale. La vitrine ne partage pas l’entrée `public-lite.html` d’Express.
+  Conserver `/saas/tenants` pour la liste d’espaces déjà présente, utiliser `/saas` pour le nouveau tableau de bord, garder `/app/:tenant/setup` et servir `/annonces` ainsi que `/annonces/:slug` depuis l’application principale. La vitrine ne partage pas l’entrée `public-lite.html` d’Express.
   **Terminé quand :** les routes existantes sont respectées, les nouveaux chemins sont documentés et la vitrine est séparée du bundle Express.
 
 - [x] **ISSUE-02 — Définir les types métier et les statuts**
@@ -231,7 +231,7 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
 ### Étape 1 — Administration des offres et de l’essai
 
 - [x] **ISSUE-05 — Afficher le tableau de bord Admin**
-  Construire `/saas/tenants` avec les compteurs d’espaces par statut, les inscriptions récentes, les échéances proches et les raccourcis vers les offres et l’essai.
+  Construire `/saas` avec les compteurs d’espaces par statut, les inscriptions récentes, les échéances proches et les raccourcis vers les offres et l’essai.
   **Terminé quand :** les indicateurs s’appuient sur les souscriptions locales et les états vide/chargement/erreur sont prévus.
 
 - [x] **ISSUE-06 — Lister et gérer les offres**
@@ -252,9 +252,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   À la soumission, créer dans une transaction locale l’espace, le propriétaire et sa souscription d’essai/abonnement, puis ouvrir une session de démonstration et diriger vers la configuration initiale.
   **Terminé quand :** aucune création manuelle par l’Admin n’est nécessaire, le téléphone ne peut pas être inscrit deux fois et le nouvel espace apparaît dans la console Admin.
 
-- [ ] **ISSUE-10 — Lister, rechercher et filtrer les espaces Admin**  
-  Construire `/admin/spaces` avec filtres par statut et offre, recherche et accès au détail.  
-  **Terminé quand :** un espace créé à l’ISSUE-09 apparaît avec ses dates et son statut corrects.
+- [x] **ISSUE-10 — Lister, rechercher et filtrer les espaces Admin**
+  Conserver `/saas/tenants` pour la liste des espaces, avec recherche par espace/propriétaire, filtres par statut et offre, et accès au détail.
+  **Terminé quand :** un espace inscrit apparaît avec son propriétaire, son offre, ses dates et son statut ; les filtres et la recherche réduisent la liste correctement.
 
 - [ ] **ISSUE-11 — Afficher le détail et gérer le statut d’un espace**  
   Construire `/admin/spaces/:spaceId` avec informations, chronologie et actions simulées de changement d’offre, suspension et réactivation.  

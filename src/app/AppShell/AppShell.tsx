@@ -50,8 +50,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             {session?.user.role === 'SAMAPLACE_ADMIN' && (
               <>
-                <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">
+                <Link to="/saas" className="text-encre-douce hover:text-primaire no-underline">
                   Console SaaS
+                </Link>
+                <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">
+                  Espaces clients
                 </Link>
                 <Link to="/saas/plans" className="text-encre-douce hover:text-primaire no-underline">
                   Offres

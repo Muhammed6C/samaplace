@@ -4,6 +4,7 @@ import { localOwnerRegistrationAdapter } from '@modules/saas-console/infrastruct
 
 const saasTenantOperations = {
   listTenants: () => localTenantAdapter.listTenants(),
+  listUsers: (tenantId: string | null) => localTenantAdapter.listUsers(tenantId),
   listSubscriptions: () => localSubscriptionAdminAdapter.listSubscriptions(),
   listPlans: localSubscriptionAdminAdapter.listPlans.bind(localSubscriptionAdminAdapter),
   getTrialPolicy: () => localSubscriptionAdminAdapter.getTrialPolicy(),

@@ -16,6 +16,9 @@ const DesignSystemPage = lazy(() =>
 const SaasConsolePage = lazy(() =>
   import('@modules/saas-console/ui/SaasConsolePage').then((m) => ({ default: m.SaasConsolePage }))
 );
+const SaasTenantsPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasTenantsPage').then((m) => ({ default: m.SaasTenantsPage }))
+);
 const SaasPlansPage = lazy(() =>
   import('@modules/saas-console/ui/SaasPlansPage').then((m) => ({ default: m.SaasPlansPage }))
 );
@@ -60,7 +63,7 @@ function RoleHomeRedirect() {
 
   switch (session.user.role) {
     case 'SAMAPLACE_ADMIN':
-      return <Navigate to="/saas/tenants" replace />;
+      return <Navigate to="/saas" replace />;
     case 'INSTITUTION_ADMIN':
     case 'DECIDER':
       return <Navigate to="/app/marche-sandaga/dashboard" replace />;
@@ -117,10 +120,18 @@ export function AppRouter() {
             <Route path="/register" element={<OwnerRegistrationRoute />} />
 
             <Route
-              path="/saas/tenants"
+              path="/saas"
               element={
                 <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
                   <SaasConsolePage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/tenants"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                  <SaasTenantsPage />
                 </RouteGuard>
               }
             />
