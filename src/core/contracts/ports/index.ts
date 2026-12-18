@@ -60,7 +60,7 @@ export interface TenantPort {
   getTenantById(tenantId: TenantId): Promise<Tenant | null>;
   getTenantBySlug(slug: string): Promise<Tenant | null>;
   createTenant(input: Omit<Tenant, 'id' | 'createdAt'>): Promise<Tenant>;
-  updateTenantStatus(tenantId: TenantId, status: Tenant['status']): Promise<Tenant>;
+  updateTenantStatus(tenantId: TenantId, status: Tenant['status'], reason?: string): Promise<Tenant>;
   updateTenantModules(tenantId: TenantId, modules: Tenant['enabledModules']): Promise<Tenant>;
   listUsers(tenantId: TenantId | null): Promise<User[]>;
 }
@@ -76,8 +76,10 @@ export interface SubscriptionAdminPort {
   listSubscriptions(): Promise<TenantSubscription[]>;
   updateSubscriptionStatus(
     subscriptionId: EntityId,
-    status: TenantSubscription['status']
+    status: TenantSubscription['status'],
+    reason?: string
   ): Promise<TenantSubscription>;
+  changeSubscriptionPlan(subscriptionId: EntityId, planId: EntityId): Promise<TenantSubscription>;
 }
 
 /** Inscription libre : crée le propriétaire, son tenant et sa souscription dans un seul cas d'usage. */

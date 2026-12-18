@@ -256,9 +256,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Conserver `/saas/tenants` pour la liste des espaces, avec recherche par espace/propriétaire, filtres par statut et offre, et accès au détail.
   **Terminé quand :** un espace inscrit apparaît avec son propriétaire, son offre, ses dates et son statut ; les filtres et la recherche réduisent la liste correctement.
 
-- [ ] **ISSUE-11 — Afficher le détail et gérer le statut d’un espace**  
-  Construire `/admin/spaces/:spaceId` avec informations, chronologie et actions simulées de changement d’offre, suspension et réactivation.  
-  **Terminé quand :** chaque action demande confirmation, conserve les données et met à jour les listes/statuts.
+- [x] **ISSUE-11 — Afficher le détail et gérer le statut d’un espace**
+  Construire `/saas/tenants/:tenantId` avec les informations, le propriétaire, l’abonnement, l’historique et les actions confirmées de changement d’offre, suspension et réactivation.
+  **Terminé quand :** les mutations sont persistées atomiquement avec les quotas/statuts concernés, les motifs facultatifs sont historisés et aucune donnée n’est supprimée.
 
 - [ ] **ISSUE-12 — Créer le parcours de démarrage propriétaire**  
   Construire `/owner/setup` avec checklist et progression vers biens, règles, encaissement et équipe.  

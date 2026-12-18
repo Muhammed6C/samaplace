@@ -91,9 +91,20 @@ export interface TenantSubscription {
   tenant_id: TenantId;
   planId: EntityId;
   status: 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'SUSPENDED';
+  previousStatus?: 'TRIAL' | 'ACTIVE' | 'EXPIRED' | null;
   startsAt: string;
   endsAt: string | null;
   createdAt: string;
+  history?: TenantSubscriptionEvent[];
+}
+
+export interface TenantSubscriptionEvent {
+  id: EntityId;
+  type: 'TRIAL_STARTED' | 'ACTIVATED' | 'PLAN_CHANGED' | 'SUSPENDED' | 'REACTIVATED';
+  createdAt: string;
+  fromPlanId?: EntityId;
+  toPlanId?: EntityId;
+  reason?: string;
 }
 
 export interface User {

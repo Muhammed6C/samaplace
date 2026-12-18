@@ -5,7 +5,11 @@ import { localOwnerRegistrationAdapter } from '@modules/saas-console/infrastruct
 const saasTenantOperations = {
   listTenants: () => localTenantAdapter.listTenants(),
   listUsers: (tenantId: string | null) => localTenantAdapter.listUsers(tenantId),
+  getTenantById: (tenantId: string) => localTenantAdapter.getTenantById(tenantId),
+  updateTenantStatus: localTenantAdapter.updateTenantStatus.bind(localTenantAdapter),
   listSubscriptions: () => localSubscriptionAdminAdapter.listSubscriptions(),
+  updateSubscriptionStatus: localSubscriptionAdminAdapter.updateSubscriptionStatus.bind(localSubscriptionAdminAdapter),
+  changeSubscriptionPlan: localSubscriptionAdminAdapter.changeSubscriptionPlan.bind(localSubscriptionAdminAdapter),
   listPlans: localSubscriptionAdminAdapter.listPlans.bind(localSubscriptionAdminAdapter),
   getTrialPolicy: () => localSubscriptionAdminAdapter.getTrialPolicy(),
   saveTrialPolicy: localSubscriptionAdminAdapter.saveTrialPolicy.bind(localSubscriptionAdminAdapter),

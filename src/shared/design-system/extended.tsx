@@ -438,6 +438,7 @@ export function Modal({ open, titre, onClose, children, className = '' }: ModalP
 }
 
 export interface ConfirmDialogProps extends Omit<ModalProps, 'children'> {
+  children?: ReactNode;
   message: ReactNode;
   confirmation: string;
   annulation?: string;
@@ -454,6 +455,7 @@ export function ConfirmDialog({
   annulation = 'Annuler',
   danger = false,
   chargement = false,
+  children,
   onClose,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -461,6 +463,7 @@ export function ConfirmDialog({
     <Modal open={open} titre={titre} onClose={onClose}>
       <div className="grid gap-5">
         <p>{message}</p>
+        {children}
         <div className="grid gap-3 sm:grid-cols-2">
           <Button variante="secondaire" onClick={onClose}>{annulation}</Button>
           <Button variante={danger ? 'danger' : 'primaire'} chargement={chargement} onClick={() => void onConfirm()}>

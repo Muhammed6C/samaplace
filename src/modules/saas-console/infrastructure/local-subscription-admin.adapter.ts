@@ -68,13 +68,66 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
 
   async updateSubscriptionStatus(
     subscriptionId: EntityId,
-    status: TenantSubscription['status']
+    status: TenantSubscription['status'],
+    reason?: string
   ): Promise<TenantSubscription> {
     await simulateNetworkLatency();
-    await db.subscriptions.update(subscriptionId, { status });
-    const subscription = await db.subscriptions.get(subscriptionId);
-    if (!subscription) throw new Error('Souscription introuvable.');
-    return subscription;
+    return db.transaction('rw', [db.subscriptions], async () => {
+      const current = await db.subscriptions.get(subscriptionId);
+      if (!current) throw new Error('Souscription introuvable.');
+      if (current.status === status) return current;
+      const now = new Date().toISOString();
+      const history = [...(current.history ?? []), {
+        id: `sub_event_${Date.now()}`,
+        type: status === 'SUSPENDED' ? 'SUSPENDED' : current.status === 'SUSPENDED' ? 'REACTIVATED' : 'ACTIVATED',
+        createdAt: now,
+        reason: reason?.trim() || undefined,
+      } as const];
+      const updated: TenantSubscription = {
+        ...current,
+        status,
+        previousStatus: status === 'SUSPENDED'
+          ? current.status === 'SUSPENDED' ? current.previousStatus ?? 'ACTIVE' : current.status
+          : null,
+        history,
+      };
+      await db.subscriptions.put(updated);
+      return updated;
+    });
+  }
+
+  async changeSubscriptionPlan(subscriptionId: EntityId, planId: EntityId): Promise<TenantSubscription> {
+    await simulateNetworkLatency();
+    return db.transaction('rw', [db.subscriptions, db.subscriptionPlans, db.tenants], async () => {
+      const subscription = await db.subscriptions.get(subscriptionId);
+      if (!subscription) throw new Error('Souscription introuvable.');
+      const plan = await db.subscriptionPlans.get(planId);
+      if (!plan || plan.status !== 'ACTIVE') throw new Error('Choisissez une offre active.');
+      if (subscription.planId === plan.id) return subscription;
+
+      const now = new Date().toISOString();
+      const updated: TenantSubscription = {
+        ...subscription,
+        planId: plan.id,
+        history: [...(subscription.history ?? []), {
+          id: `sub_event_${Date.now()}`,
+          type: 'PLAN_CHANGED',
+          createdAt: now,
+          fromPlanId: subscription.planId,
+          toPlanId: plan.id,
+        }],
+      };
+      const tenant = await db.tenants.get(subscription.tenant_id);
+      if (!tenant) throw new Error('Espace client introuvable.');
+      await db.tenants.put({
+        ...tenant,
+        plan: plan.limits.maxSpaces <= 150 ? 'STARTER' : plan.limits.maxSpaces <= 500 ? 'PRO' : 'ENTERPRISE',
+        maxSpacesQuota: plan.limits.maxSpaces,
+        maxAgentsQuota: plan.limits.maxUsers,
+      });
+      await db.subscriptions.put(updated);
+      return updated;
+    });
   }
 }
 

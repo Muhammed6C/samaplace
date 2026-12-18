@@ -30,12 +30,44 @@ export class LocalTenantAdapter implements TenantPort {
     return tenant;
   }
 
-  async updateTenantStatus(tenantId: TenantId, status: Tenant['status']): Promise<Tenant> {
+  async updateTenantStatus(tenantId: TenantId, status: Tenant['status'], reason?: string): Promise<Tenant> {
     await simulateNetworkLatency();
-    await db.tenants.update(tenantId, { status });
-    const updated = await db.tenants.get(tenantId);
-    if (!updated) throw new Error('Espace client introuvable.');
-    return updated;
+    return db.transaction('rw', [db.tenants, db.subscriptions], async () => {
+      const tenant = await db.tenants.get(tenantId);
+      if (!tenant) throw new Error('Espace client introuvable.');
+      if (tenant.status === status) return tenant;
+      const subscriptions = await db.subscriptions.where('tenant_id').equals(tenantId).toArray();
+      for (const subscription of subscriptions) {
+        const now = new Date().toISOString();
+        const nextSubscription = status === 'SUSPENDED'
+          ? {
+              ...subscription,
+              status: 'SUSPENDED' as const,
+              previousStatus: subscription.status === 'SUSPENDED' ? subscription.previousStatus ?? 'ACTIVE' : subscription.status,
+              history: [...(subscription.history ?? []), {
+                id: `sub_event_${Date.now()}`,
+                type: 'SUSPENDED' as const,
+                createdAt: now,
+                reason: reason?.trim() || undefined,
+              }],
+            }
+          : {
+              ...subscription,
+              status: subscription.previousStatus ?? 'ACTIVE' as const,
+              previousStatus: null,
+              history: [...(subscription.history ?? []), {
+                id: `sub_event_${Date.now()}`,
+                type: 'REACTIVATED' as const,
+                createdAt: now,
+                reason: reason?.trim() || undefined,
+              }],
+            };
+        await db.subscriptions.put(nextSubscription);
+      }
+      const updated: Tenant = { ...tenant, status };
+      await db.tenants.put(updated);
+      return updated;
+    });
   }
 
   async updateTenantModules(tenantId: TenantId, modules: Tenant['enabledModules']): Promise<Tenant> {

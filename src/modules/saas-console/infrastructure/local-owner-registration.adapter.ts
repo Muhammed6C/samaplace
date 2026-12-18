@@ -87,6 +87,11 @@ export class LocalOwnerRegistrationAdapter implements OwnerRegistrationPort {
         startsAt: nowIso,
         endsAt: isTrial ? new Date(now.getTime() + policy.durationDays * 24 * 60 * 60 * 1000).toISOString() : null,
         createdAt: nowIso,
+        history: [{
+          id: `sub_event_${suffix}`,
+          type: isTrial ? 'TRIAL_STARTED' : 'ACTIVATED',
+          createdAt: nowIso,
+        }],
       };
 
       await db.tenants.add(tenant);
