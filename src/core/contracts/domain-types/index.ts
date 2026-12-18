@@ -218,6 +218,7 @@ export interface BillingRule {
   tenant_id: TenantId;
   periodicity: 'DAILY' | 'WEEKLY' | 'MONTHLY';
   dueDayOfMonth: number;
+  gracePeriodDays?: number;
   prorataMode: 'EXACT_DAYS_CEIL' | 'NONE';
   aggregatorFeePercentBp: number; // Points de base (ex: 100 = 1.00%)
   latePenaltyPercentBp: number;

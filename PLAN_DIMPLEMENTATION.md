@@ -278,9 +278,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Construire `/app/:tenant/setup/import` pour lire CSV et XLSX, associer les colonnes, choisir une zone par défaut, prévisualiser les données et repérer doublons/erreurs avant import.
   **Terminé quand :** seules les lignes valides cochées sont ajoutées, les doublons/erreurs restent exclus et un résumé indique les lignes importées/ignorées.
 
-- [ ] **ISSUE-16 — Configurer les règles de loyer et les frais**  
-  Construire `/owner/settings/rent` avec validation et aperçu de calcul dynamique.  
-  **Terminé quand :** l’aperçu suit les réglages et les paramètres validés sont conservés dans l’espace.
+- [x] **ISSUE-16 — Configurer les règles de loyer et les frais**
+  Construire `/app/:tenant/settings/rent` avec jour d’échéance, délai de tolérance, frais Mobile Money et aperçu dynamique du loyer, des frais et du total.
+  **Terminé quand :** les plages sont validées, le calcul change immédiatement et les règles sont persistées dans l’espace courant.
 
 - [ ] **ISSUE-17 — Configurer le compte d’encaissement simulé**  
   Construire `/owner/settings/payouts`, la double vérification simulée, le masquage après enregistrement et la checklist.  

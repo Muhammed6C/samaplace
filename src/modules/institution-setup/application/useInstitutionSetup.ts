@@ -18,5 +18,6 @@ export function useInstitutionSetup(ctx: ExecutionContext) {
     archiveSpace: localSetupAdapter.archiveSpace.bind(localSetupAdapter, ctx),
     importSpacesBatch: localSetupAdapter.importSpacesBatch.bind(localSetupAdapter, ctx),
     getBillingRule: () => localSetupAdapter.getBillingRule(ctx),
+    saveBillingRule: localSetupAdapter.saveBillingRule.bind(localSetupAdapter, ctx),
   };
 }

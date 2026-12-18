@@ -44,6 +44,9 @@ const InstitutionSetupChecklistPage = lazy(() =>
 const SpacesImportPage = lazy(() =>
   import('@modules/institution-setup/ui/SpacesImportPage').then((m) => ({ default: m.SpacesImportPage }))
 );
+const RentRulesPage = lazy(() =>
+  import('@modules/institution-setup/ui/RentRulesPage').then((m) => ({ default: m.RentRulesPage }))
+);
 const OccupantBalancePage = lazy(() =>
   import('@modules/occupants-leases/ui/OccupantBalancePage').then((m) => ({
     default: m.OccupantBalancePage,
@@ -220,6 +223,19 @@ export function AppRouter() {
                   activeTenant={activeTenant}
                 >
                   <SpacesImportPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/settings/rent"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN']}
+                  requiredModule="institution-setup"
+                  requiredPermission="setup:write"
+                  activeTenant={activeTenant}
+                >
+                  <RentRulesPage ctx={ctx} />
                 </RouteGuard>
               }
             />

@@ -257,7 +257,20 @@ export class LocalSetupAdapter implements SetupPort {
   ): Promise<BillingRule> {
     await simulateNetworkLatency();
     const tenantId = assertWritableContext(ctx, 'sauvegarde règle échéance');
-    const record: BillingRule = { ...rule, id: `rule_${tenantId}`, tenant_id: tenantId };
+    if (!Number.isInteger(rule.dueDayOfMonth) || rule.dueDayOfMonth < 1 || rule.dueDayOfMonth > 28) {
+      throw new Error('Choisissez un jour d’échéance compris entre le 1er et le 28.');
+    }
+    const gracePeriodDays = rule.gracePeriodDays ?? 0;
+    if (!Number.isInteger(gracePeriodDays) || gracePeriodDays < 0 || gracePeriodDays > 30) {
+      throw new Error('Le délai de tolérance doit être compris entre 0 et 30 jours.');
+    }
+    if (!Number.isInteger(rule.aggregatorFeePercentBp) || rule.aggregatorFeePercentBp < 0 || rule.aggregatorFeePercentBp > 10_000) {
+      throw new Error('Les frais Mobile Money doivent être compris entre 0 et 100 %.');
+    }
+    if (!Number.isInteger(rule.latePenaltyPercentBp) || rule.latePenaltyPercentBp < 0 || rule.latePenaltyPercentBp > 10_000) {
+      throw new Error('La pénalité de retard doit être comprise entre 0 et 100 %.');
+    }
+    const record: BillingRule = { ...rule, gracePeriodDays, id: `rule_${tenantId}`, tenant_id: tenantId };
     await db.billingRules.put(record);
     return record;
   }
