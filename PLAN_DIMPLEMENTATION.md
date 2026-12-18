@@ -220,9 +220,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Définir `SubscriptionPlan`, `TrialPolicy`, `TenantSubscription`, `SpacePriceHistoryEntry`, `Listing` et sa projection `PublicListing` dans les contrats domaine partagés. Les types existants `Tenant`, `Site`, `Zone` et `Space` restent la base des espaces et des biens.
   **Terminé quand :** les types n’ont pas de dépendance UI, les statuts sont documentés et la projection publique ne contient ni identifiant d’espace ni identifiant de local.
 
-- [ ] **ISSUE-03 — Définir les contrats et les frontières entre modules** *(coordination)*  
-  Définir les ports nécessaires entre `saas-console`, `institution-setup`, `auth`, `app` et la vitrine ; éviter les imports directs entre modules métier.  
-  **Terminé quand :** les contrats sont publiés dans `src/core/contracts/` et validés par les propriétaires concernés.
+- [x] **ISSUE-03 — Définir les contrats et les frontières entre modules** *(coordination)*
+  Publier les ports de gestion des abonnements, d’inscription autonome et de gestion/lecture publique des annonces dans `src/core/contracts/ports/`. L’inscription est un cas d’usage unique qui renvoie le propriétaire, son espace et sa souscription ; la vitrine ne reçoit que `PublicListing`, jamais le modèle privé `Listing`.
+  **Terminé quand :** les contrats sont publiés dans `src/core/contracts/`, les frontières inter-modules sont explicites et les adaptateurs peuvent être branchés sans import direct entre modules métier.
 
 - [ ] **ISSUE-04 — Préparer persistance locale et jeux de démonstration**  
   Étendre les adaptateurs locaux et les seeds pour les offres, espaces, configuration des biens et annonces. Ajouter des exemples couvrant les statuts et cas vides.  

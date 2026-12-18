@@ -9,6 +9,11 @@ export class LocalTenantAdapter implements TenantPort {
     return db.tenants.toArray();
   }
 
+  async getTenantById(tenantId: TenantId): Promise<Tenant | null> {
+    const found = await db.tenants.get(tenantId);
+    return found ?? null;
+  }
+
   async getTenantBySlug(slug: string): Promise<Tenant | null> {
     const found = await db.tenants.where('slug').equals(slug).first();
     return found ?? null;
@@ -23,6 +28,14 @@ export class LocalTenantAdapter implements TenantPort {
     };
     await db.tenants.add(tenant);
     return tenant;
+  }
+
+  async updateTenantStatus(tenantId: TenantId, status: Tenant['status']): Promise<Tenant> {
+    await simulateNetworkLatency();
+    await db.tenants.update(tenantId, { status });
+    const updated = await db.tenants.get(tenantId);
+    if (!updated) throw new Error('Espace client introuvable.');
+    return updated;
   }
 
   async updateTenantModules(tenantId: TenantId, modules: Tenant['enabledModules']): Promise<Tenant> {

@@ -15,13 +15,18 @@ import type {
   OfflineSyncItem,
   PaymentIntent,
   PromiseToPay,
+  PublicListing,
   PublicPaymentLink,
   Receipt,
+  Listing,
   Site,
   Space,
+  SubscriptionPlan,
   SupportGrant,
   Tenant,
   TenantId,
+  TenantSubscription,
+  TrialPolicy,
   User,
   WebhookOutcome,
   Zone,
@@ -52,10 +57,39 @@ export interface AuthPort {
 
 export interface TenantPort {
   listTenants(): Promise<Tenant[]>;
+  getTenantById(tenantId: TenantId): Promise<Tenant | null>;
   getTenantBySlug(slug: string): Promise<Tenant | null>;
   createTenant(input: Omit<Tenant, 'id' | 'createdAt'>): Promise<Tenant>;
+  updateTenantStatus(tenantId: TenantId, status: Tenant['status']): Promise<Tenant>;
   updateTenantModules(tenantId: TenantId, modules: Tenant['enabledModules']): Promise<Tenant>;
   listUsers(tenantId: TenantId | null): Promise<User[]>;
+}
+
+/** Administration des offres et de la politique d'essai à l'échelle plateforme. */
+export interface SubscriptionAdminPort {
+  listPlans(includeInactive?: boolean): Promise<SubscriptionPlan[]>;
+  savePlan(
+    plan: Omit<SubscriptionPlan, 'id' | 'createdAt' | 'updatedAt'> & { id?: EntityId }
+  ): Promise<SubscriptionPlan>;
+  getTrialPolicy(): Promise<TrialPolicy>;
+  saveTrialPolicy(policy: Omit<TrialPolicy, 'updatedAt'>): Promise<TrialPolicy>;
+  listSubscriptions(): Promise<TenantSubscription[]>;
+  updateSubscriptionStatus(
+    subscriptionId: EntityId,
+    status: TenantSubscription['status']
+  ): Promise<TenantSubscription>;
+}
+
+/** Inscription libre : crée le propriétaire, son tenant et sa souscription dans un seul cas d'usage. */
+export interface OwnerRegistrationPort {
+  registerOwner(input: {
+    fullName: string;
+    phone: string;
+    preferredLocale: User['preferredLocale'];
+    tenantName: string;
+    tenantType: Tenant['type'];
+    planId: EntityId;
+  }): Promise<{ tenant: Tenant; owner: User; subscription: TenantSubscription }>;
 }
 
 export interface SetupPort {
@@ -66,6 +100,28 @@ export interface SetupPort {
   importSpacesBatch(ctx: ExecutionContext, rows: Array<Omit<Space, 'id' | 'tenant_id'>>): Promise<{ importedCount: number }>;
   getBillingRule(ctx: ExecutionContext): Promise<BillingRule | null>;
   saveBillingRule(ctx: ExecutionContext, rule: Omit<BillingRule, 'id' | 'tenant_id'>): Promise<BillingRule>;
+}
+
+/** Gestion privée des annonces, toujours limitée au tenant du contexte. */
+export interface ListingManagementPort {
+  listListings(ctx: ExecutionContext): Promise<Listing[]>;
+  getListing(ctx: ExecutionContext, listingId: EntityId): Promise<Listing | null>;
+  saveListing(
+    ctx: ExecutionContext,
+    listing: Omit<Listing, 'id' | 'tenant_id' | 'updatedAt'> & { id?: EntityId }
+  ): Promise<Listing>;
+  publishListing(ctx: ExecutionContext, listingId: EntityId): Promise<Listing>;
+  withdrawListing(ctx: ExecutionContext, listingId: EntityId): Promise<Listing>;
+}
+
+/** Lecture publique en liste blanche : les méthodes ne renvoient jamais le modèle privé Listing. */
+export interface PublicListingPort {
+  listPublishedListings(filters?: {
+    query?: string;
+    city?: string;
+    propertyCategory?: string;
+  }): Promise<PublicListing[]>;
+  getPublishedListingBySlug(slug: string): Promise<PublicListing | null>;
 }
 
 export interface OccupantLeasePort {
