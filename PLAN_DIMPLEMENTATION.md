@@ -86,7 +86,7 @@ Les routes ci-dessous suivent le routeur actuel quand une route existe déjà. L
 
 ### C. Configuration des biens — `institution-setup`
 
-#### C1. Vue d’ensemble des biens — `/app/:tenant/setup` (route existante)
+#### C1. Vue d’ensemble des biens — `/app/:tenant/properties`
 
 - Présenter l’arborescence **Sites → Zones → Locaux** et les compteurs par statut.
 - Rechercher et filtrer les locaux par site, zone et statut : disponible, occupé, en travaux.
@@ -260,9 +260,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Construire `/saas/tenants/:tenantId` avec les informations, le propriétaire, l’abonnement, l’historique et les actions confirmées de changement d’offre, suspension et réactivation.
   **Terminé quand :** les mutations sont persistées atomiquement avec les quotas/statuts concernés, les motifs facultatifs sont historisés et aucune donnée n’est supprimée.
 
-- [ ] **ISSUE-12 — Créer le parcours de démarrage propriétaire**  
-  Construire `/owner/setup` avec checklist et progression vers biens, règles, encaissement et équipe.  
-  **Terminé quand :** chaque étape mène à la vue correspondante et la progression reflète la configuration enregistrée.
+- [x] **ISSUE-12 — Créer le parcours de démarrage propriétaire**
+  Construire `/app/:tenant/setup` avec checklist et progression vers biens, règles, encaissement et équipe. La vue de gestion des biens est accessible sur `/app/:tenant/properties`.
+  **Terminé quand :** la progression reflète les biens/règles configurés, le propriétaire peut reprendre plus tard et les paiements restent signalés comme bloqués tant que les étapes requises sont incomplètes.
 
 ### Étape 3 — Configuration des biens et de l’espace
 

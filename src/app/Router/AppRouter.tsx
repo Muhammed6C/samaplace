@@ -36,6 +36,11 @@ const InstitutionSetupPage = lazy(() =>
     default: m.InstitutionSetupPage,
   }))
 );
+const InstitutionSetupChecklistPage = lazy(() =>
+  import('@modules/institution-setup/ui/InstitutionSetupChecklistPage').then((m) => ({
+    default: m.InstitutionSetupChecklistPage,
+  }))
+);
 const OccupantBalancePage = lazy(() =>
   import('@modules/occupants-leases/ui/OccupantBalancePage').then((m) => ({
     default: m.OccupantBalancePage,
@@ -178,6 +183,19 @@ export function AppRouter() {
             />
             <Route
               path="/app/:tenant/setup"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="institution-setup"
+                  requiredPermission="setup:read"
+                  activeTenant={activeTenant}
+                >
+                  <InstitutionSetupChecklistPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/properties"
               element={
                 <RouteGuard
                   allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}

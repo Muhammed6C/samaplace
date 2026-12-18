@@ -13,5 +13,14 @@ export const institutionSetupManifest: ModuleManifest = {
       offlineCapable: false,
       labelKey: 'institution-setup:title',
     },
+    {
+      path: '/app/:tenant/properties',
+      space: 'backoffice',
+      requiredModule: 'institution-setup',
+      allowedRoles: ['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN'],
+      requiredPermission: 'setup:read',
+      offlineCapable: false,
+      labelKey: 'institution-setup:title',
+    },
   ],
 };

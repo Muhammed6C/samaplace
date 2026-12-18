@@ -70,6 +70,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   Tableau de bord
                 </Link>
                 <Link to="/app/marche-sandaga/setup" className="text-encre-douce hover:text-primaire no-underline">
+                  Configuration
+                </Link>
+                <Link to="/app/marche-sandaga/properties" className="text-encre-douce hover:text-primaire no-underline">
                   Biens
                 </Link>
                 <Link to="/app/marche-sandaga/occupants" className="text-encre-douce hover:text-primaire no-underline">
