@@ -26,18 +26,18 @@ Consulte et recherche les annonces publiées. Il peut ouvrir une fiche détaill�
 
 ## 3. Vues détaillées
 
-Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l’application lors de l’implémentation.
+Les routes ci-dessous suivent le routeur actuel quand une route existe déjà. Les nouveaux parcours réutilisent les préfixes `/saas` et `/app/:tenant` déjà présents dans `src/app/Router/AppRouter.tsx`.
 
 ### A. Console Administrateur SaaS — `saas-console`
 
-#### A1. Tableau de bord plateforme — `/admin`
+#### A1. Tableau de bord plateforme — `/saas/tenants` (route existante)
 
 - Afficher le nombre d’espaces en essai, actifs, expirés et suspendus.
 - Résumer les abonnements arrivant à expiration et les inscriptions récentes.
 - Fournir des accès directs aux espaces, aux offres et aux réglages de l’essai.
 - Prévoir les états chargement, vide et erreur.
 
-#### A2. Catalogue des abonnements — `/admin/plans`
+#### A2. Catalogue des abonnements — `/saas/plans`
 
 - Lister les offres avec nom, prix indicatif, durée, limites et statut publié/brouillon.
 - Créer ou modifier une offre : description, prix affiché, périodicité, nombre maximal de locaux et d’utilisateurs, fonctionnalités incluses.
@@ -45,14 +45,14 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 - Afficher une confirmation avant désactivation si des espaces utilisent déjà cette offre.
 - Dans le prototype, les prix sont informatifs et ne déclenchent aucun paiement.
 
-#### A3. Réglages de l’essai gratuit — `/admin/settings/trial`
+#### A3. Réglages de l’essai gratuit — `/saas/settings/trial`
 
 - Définir la durée de l’essai en jours et les fonctionnalités accessibles pendant l’essai.
 - Définir l’offre proposée par défaut pendant l’essai, si applicable.
 - Montrer un aperçu du message et de la date d’expiration calculée pour une inscription fictive.
 - Enregistrer la configuration simulée et afficher un retour de succès.
 
-#### A4. Liste des espaces clients — `/admin/spaces`
+#### A4. Liste des espaces clients — `/saas/tenants` (route existante)
 
 - Rechercher et filtrer par nom, propriétaire, offre et statut : essai, actif, expiré, suspendu.
 - Afficher nom de l’espace, propriétaire, date de création, offre et date de fin d’essai/abonnement.
@@ -60,7 +60,7 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 - Suspendre ou réactiver un espace avec confirmation et motif facultatif.
 - La suspension bloque l’accès à l’espace dans le prototype sans supprimer ses données.
 
-#### A5. Détail d’un espace — `/admin/spaces/:spaceId`
+#### A5. Détail d’un espace — `/saas/tenants/:tenantId`
 
 - Afficher les informations de l’espace, son propriétaire, son offre et son statut.
 - Afficher la chronologie d’inscription, d’essai, de changement d’offre et de suspension.
@@ -69,7 +69,7 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 
 ### B. Inscription et configuration initiale du propriétaire — `institution-setup` et intégration applicative
 
-#### B1. Inscription autonome et choix d’offre — `/inscription`
+#### B1. Inscription autonome et choix d’offre — `/register`
 
 - Présenter les offres publiées par l’Admin et la durée d’essai.
 - Recueillir les informations du propriétaire et le nom de l’espace.
@@ -78,7 +78,7 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 - Afficher une confirmation et diriger le propriétaire vers la configuration initiale.
 - L’authentification réelle et la facturation sont hors du prototype ; utiliser les mécanismes de démonstration existants.
 
-#### B2. Démarrage de l’espace — `/owner/setup`
+#### B2. Démarrage de l’espace — `/app/:tenant/setup` (route existante)
 
 - Afficher une liste de configuration avec progression : biens, règles de loyer, encaissement, équipe.
 - Permettre de reprendre plus tard et indiquer les éléments requis avant activation des paiements simulés.
@@ -86,7 +86,7 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 
 ### C. Configuration des biens — `institution-setup`
 
-#### C1. Vue d’ensemble des biens — `/owner/properties`
+#### C1. Vue d’ensemble des biens — `/app/:tenant/setup` (route existante)
 
 - Présenter l’arborescence **Sites → Zones → Locaux** et les compteurs par statut.
 - Rechercher et filtrer les locaux par site, zone et statut : disponible, occupé, en travaux.
@@ -101,7 +101,7 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 - Valider les champs requis et prévenir les références dupliquées dans le même espace.
 - Demander confirmation avant archivage d’un élément déjà utilisé.
 
-#### C3. Import CSV/Excel — `/owner/properties/import`
+#### C3. Import CSV/Excel — `/app/:tenant/setup/import`
 
 - Choisir ou déposer un fichier et afficher les formats acceptés.
 - Mapper les colonnes disponibles vers les champs attendus.
@@ -109,20 +109,20 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 - Permettre de corriger les correspondances ou d’ignorer les lignes invalides avant validation.
 - Confirmer l’import et afficher son résumé. Les données restent dans le stockage local du prototype.
 
-#### C4. Règles de loyer et frais — `/owner/settings/rent`
+#### C4. Règles de loyer et frais — `/app/:tenant/settings/rent`
 
 - Régler le jour d’échéance, le délai de tolérance et les frais Mobile Money simulés.
 - Afficher un exemple de calcul mis à jour à chaque changement.
 - Valider les plages acceptées et demander confirmation avant d’enregistrer.
 
-#### C5. Compte d’encaissement — `/owner/settings/payouts`
+#### C5. Compte d’encaissement — `/app/:tenant/settings/payouts`
 
 - Choisir le type de compte et saisir les informations nécessaires dans le prototype.
 - Simuler une double vérification et afficher explicitement son état.
 - Montrer une checklist de configuration et signaler que les paiements simulés restent désactivés tant que les étapes requises ne sont pas terminées.
 - Masquer les informations sensibles après enregistrement.
 
-#### C6. Équipe — `/owner/settings/team`
+#### C6. Équipe — `/app/:tenant/settings/team`
 
 - Lister les membres, leur numéro, leur rôle et leur statut d’invitation.
 - Inviter un comptable et simuler l’envoi de l’invitation.
@@ -131,14 +131,14 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 
 ### D. Publications du propriétaire et vitrine publique — fonctionnalité ajoutée
 
-#### D1. Liste des annonces — `/owner/listings`
+#### D1. Liste des annonces — `/app/:tenant/listings`
 
 - Lister les annonces avec photo de couverture, titre, local associé, date de mise à jour et statut : brouillon, publiée, retirée.
 - Rechercher/filtrer par statut et local.
 - Actions : créer, modifier, prévisualiser, publier, retirer de la vitrine.
 - Indiquer clairement lorsqu’un local n’est pas disponible ou ne peut pas être associé à une nouvelle annonce.
 
-#### D2. Création et modification d’annonce — `/owner/listings/new` et `/owner/listings/:listingId/edit`
+#### D2. Création et modification d’annonce — `/app/:tenant/listings/new` et `/app/:tenant/listings/:listingId/edit`
 
 - Associer l’annonce à un local du propriétaire.
 - Saisir titre, description, type de bien, localisation affichable, prix/loyer demandé, conditions, moyen de contact et disponibilité.
@@ -160,7 +160,7 @@ Les routes ci-dessous sont des propositions à harmoniser avec le routeur de l�
 - Proposer un contact (appel ou WhatsApp simulé/affiché selon le choix produit), sans exposer de données non destinées au public.
 - Si l’annonce est retirée ou le local n’est plus disponible, afficher un état clair et ne pas la présenter comme une offre active.
 
-La vitrine constitue une interface publique en plus du parcours public Express de paiement et de vérification des reçus déjà attribué au développeur 4. L’équipe doit confirmer si les annonces vivent dans `src/public-lite/` ou dans une entrée publique dédiée : la priorité est de ne pas alourdir le parcours Express, soumis au budget de chargement inférieur à 150 Ko.
+La vitrine est servie par les routes publiques `/annonces` et `/annonces/:slug` de l’application principale (`index.html`), avec chargement différé de ses pages. Elle reste séparée de `public-lite.html` et `src/public-lite/`, qui gardent le parcours Express de paiement et de vérification des reçus sous 150 Ko. Ainsi, la vitrine peut utiliser ses propres vues sans augmenter le bundle Express.
 
 ## 4. Modèles de données indicatifs
 
@@ -212,9 +212,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
 
 ### Étape 0 — Cadrage et contrats
 
-- [ ] **ISSUE-01 — Confirmer les parcours et les routes**  
-  Valider avec l’équipe les rôles, les routes proposées dans ce document et la frontière entre vitrine publique et Express.  
-  **Terminé quand :** les routes et responsabilités sont acceptées, et l’emplacement de la vitrine est convenu avec le mainteneur.
+- [x] **ISSUE-01 — Confirmer les parcours et les routes**
+  Conserver `/saas/tenants` et `/app/:tenant/setup` pour les vues déjà présentes, utiliser les préfixes existants pour les nouveaux parcours Admin et propriétaire, et servir `/annonces` ainsi que `/annonces/:slug` depuis l’application principale. La vitrine ne partage pas l’entrée `public-lite.html` d’Express.
+  **Terminé quand :** les routes existantes sont respectées, les nouveaux chemins sont documentés et la vitrine est séparée du bundle Express.
 
 - [ ] **ISSUE-02 — Définir les types métier et les statuts**  
   Définir les types `Plan`, `TrialPolicy`, `Tenant/Space`, les entités site/zone/local et `Listing`, avec leurs statuts et validations.  
