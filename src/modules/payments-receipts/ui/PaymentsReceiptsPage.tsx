@@ -1,46 +1,38 @@
-import { useEffect, useState } from 'react';
-import type { PaymentIntent } from '@core/contracts/domain-types';
+import { useEffect, useState, type CSSProperties } from 'react';
+import type { Installment, MobileMoneyProvider, PaymentIntent, Receipt } from '@core/contracts/domain-types';
 import type { ExecutionContext } from '@core/contracts/ports';
-import { usePaymentsReceipts } from '@modules/payments-receipts/application/usePaymentsReceipts';
+import { addFcfa, formatFcfa, subtractFcfa } from '@core/domain-engines/fcfa-money';
+import { Button } from '@shared/ui-primitives/Button';
 import { FcfaBadge } from '@shared/ui-primitives/FcfaBadge';
-import { Link, useParams } from 'react-router-dom';
+import { utiliserTunnelPaiement } from '../application/utiliser-tunnel-paiement';
+import { utiliserRecus } from '../application/utiliser-recus';
+import { utiliserLiensSms } from '../application/utiliser-liens-sms';
+import { calculerFraisPaiement } from '../domain/calcul-frais';
+
+const providers: MobileMoneyProvider[] = ['WAVE', 'ORANGE_MONEY', 'FREE_MONEY'];
+const providerText: Record<MobileMoneyProvider, string> = { WAVE: 'Wave', ORANGE_MONEY: 'Orange Money', FREE_MONEY: 'Free Money' };
+function Qr({ value }: { value: string }) { return <svg viewBox="0 0 70 70" role="img" aria-label="Code QR de vérification" style={{ width: 82, height: 82, background: '#fff', padding: 5 }}>{Array.from({ length: 49 }, (_, i) => ((value.charCodeAt(i % value.length) + i * 13) % 5) < 2 && <rect key={i} x={(i % 7) * 10} y={Math.floor(i / 7) * 10} width="10" height="10" fill="#1E2A3B" />)}</svg>; }
 
 export function PaymentsReceiptsPage({ ctx }: { ctx: ExecutionContext }) {
-  const { tenant = '' } = useParams();
-  const { listPaymentIntents, canInitiatePayments } = usePaymentsReceipts(ctx);
-  const [intents, setIntents] = useState<PaymentIntent[]>([]);
-  const [paymentsEnabled, setPaymentsEnabled] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    void listPaymentIntents().then(setIntents);
-    void canInitiatePayments().then(setPaymentsEnabled);
-  }, [ctx.tenantId]);
-
-  return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-bold">Paiements Mobile Money &amp; Reçus QR</h1>
-      {paymentsEnabled === false && (
-        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-          <p className="font-semibold">Les paiements sont désactivés</p>
-          <p className="mt-1">Ajoutez au moins un local, configurez les règles de loyer et vérifiez votre compte d’encaissement.</p>
-          <Link className="mt-2 inline-block font-semibold underline" to={`/app/${tenant}/setup`}>Terminer la configuration</Link>
-        </div>
-      )}
-      {intents.length === 0 ? (
-        <p className="text-sm text-encre-douce">Aucune transaction enregistrée pour ce tenant.</p>
-      ) : (
-        <div className="space-y-2">
-          {intents.map((p) => (
-            <div key={p.id} className="flex items-center justify-between rounded-lg border bg-carte p-3 text-sm">
-              <div>
-                <p className="font-semibold">{p.provider} — {p.status}</p>
-                <p className="text-xs text-encre-douce">Idempotence : {p.idempotencyKey}</p>
-              </div>
-              <FcfaBadge amount={p.totalChargedFcfa} />
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  const tunnel = utiliserTunnelPaiement(ctx), receiptsApi = utiliserRecus(ctx), smsApi = utiliserLiensSms();
+  const [step, setStep] = useState(1), [items, setItems] = useState<Installment[]>([]), [selected, setSelected] = useState<Installment | null>(null);
+  const [provider, setProvider] = useState<MobileMoneyProvider>('WAVE'), [phone, setPhone] = useState(''), [payment, setPayment] = useState<PaymentIntent | null>(null), [receipt, setReceipt] = useState<Receipt | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const load = () => void tunnel.listerEcheances().then(setItems);
+  useEffect(load, [ctx.tenantId]);
+  const due = selected ? Math.max(0, subtractFcfa(addFcfa(selected.dueAmountFcfa, selected.adjustedAmountFcfa), selected.paidAmountFcfa)) : 0;
+  const fees = calculerFraisPaiement(due, 100);
+  async function refreshReceipt(next: PaymentIntent) { if (next.status === 'SUCCEEDED') setReceipt((await receiptsApi.lister()).find((x) => x.paymentIntentId === next.id) ?? null); }
+  async function confirm() { if (!selected || !phone.trim()) return setError('Indiquez le numéro qui recevra le SMS de confirmation.'); setBusy(true); setError(''); try { const next = await tunnel.payer({ echeanceId: selected.id, moyen: provider, telephone: phone, role: 'OCCUPANT' }); setPayment(next); await refreshReceipt(next); load(); } catch (e) { setError(e instanceof Error ? e.message : 'Le paiement n’a pas pu être lancé.'); } finally { setBusy(false); } }
+  async function verify() { if (!payment) return; setBusy(true); try { const next = await tunnel.verifierStatutTransaction(payment.id); setPayment(next); await refreshReceipt(next); load(); } finally { setBusy(false); } }
+  const sms = payment ? smsApi.listerSms(payment.id).at(-1) : undefined;
+  return <main style={page}><header><b style={{ color: '#0B3D91' }}>SamaPlace Paiement</b><h1 style={{ margin: '5px 0' }}>Payer mon loyer</h1><p>Simple, clair et sécurisé.</p></header><div aria-label={`Étape ${step} sur 3`} style={{ display: 'flex', gap: 6, margin: '20px 0' }}>{[1, 2, 3].map((x) => <i key={x} style={{ height: 7, flex: 1, borderRadius: 8, background: x <= step ? '#0B3D91' : '#CFE2F0' }} />)}</div>
+    {payment ? <section style={card}><h2 style={{ color: payment.status === 'SUCCEEDED' ? '#087968' : '#0B3D91' }}>{payment.status === 'SUCCEEDED' ? 'Votre loyer est payé.' : payment.status === 'PENDING_24H' ? 'Vérification en cours — ne pas repayer.' : payment.status === 'FAILED' ? 'Le paiement n’a pas été confirmé.' : 'Votre demande est enregistrée.'}</h2><p>{payment.failureReason ?? 'Nous confirmons votre paiement avec l’opérateur.'}</p>{payment.status === 'PENDING_24H' && <Button loading={busy} onClick={verify}>Vérifier le statut</Button>}{sms && <div style={smsStyle}><b>SMS reçu</b><p style={{ marginBottom: 0 }}>{sms.contenu}</p></div>}{receipt && <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #CFE2F0', marginTop: 16, paddingTop: 16 }}><span><b>Reçu officiel {receipt.receiptNumber}</b><br />Empreinte {receipt.verificationHash}</span><Qr value={receipt.verificationHash} /></div>}</section> : <section style={card}>
+      {step === 1 && <><p style={label}>Étape 1 sur 3 · Votre échéance</p><h2>Quel loyer souhaitez-vous régler ?</h2>{items.length ? items.map((x) => <button key={x.id} onClick={() => setSelected(x)} style={{ ...choice, borderColor: selected?.id === x.id ? '#0B3D91' : '#CFE2F0' }}><span><b>{x.periodLabel}</b><small>À régler avant le {x.dueDate}</small></span><FcfaBadge amount={Math.max(0, subtractFcfa(addFcfa(x.dueAmountFcfa, x.adjustedAmountFcfa), x.paidAmountFcfa))} /></button>) : <p>Aucune échéance à régler pour le moment.</p>}<Button disabled={!selected} onClick={() => setStep(2)}>Choisir le moyen de paiement</Button></>}
+      {step === 2 && <><p style={label}>Étape 2 sur 3 · Moyen de paiement</p><h2>Comment voulez-vous payer ?</h2>{providers.map((x) => <button key={x} onClick={() => setProvider(x)} style={{ ...choice, borderColor: provider === x ? '#0B3D91' : '#CFE2F0' }}><span><b>{providerText[x]}</b><small>Validez la demande sur votre téléphone</small></span><span>{provider === x ? 'Choisi' : 'Choisir'}</span></button>)}<Button onClick={() => setStep(3)}>Voir le récapitulatif</Button><button style={back} onClick={() => setStep(1)}>Retour</button></>}
+      {step === 3 && <><p style={label}>Étape 3 sur 3 · Vérification</p><h2>Tout est clair avant de payer.</h2><div style={totalBox}><small>Total à débiter</small><div style={{ fontSize: 40, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{formatFcfa(fees.totalADebiter)}</div></div><p style={line}><span>Loyer</span><FcfaBadge amount={fees.montantDu} /></p><p style={line}><span>Frais opérateur</span><FcfaBadge amount={fees.fraisOperateur} /></p><label htmlFor="tel" style={{ fontWeight: 700 }}>Numéro Mobile Money</label><input id="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="77 000 00 00" style={input} />{error && <p role="alert" style={{ color: '#A12D2D' }}>{error}</p>}<Button loading={busy} onClick={confirm}>Payer {formatFcfa(fees.totalADebiter)}</Button><button style={back} onClick={() => setStep(2)}>Retour</button></>}
+    </section>}</main>;
 }
+const page: CSSProperties = { maxWidth: 680, margin: '0 auto', padding: '20px 16px 48px', color: '#1E2A3B', fontFamily: 'Plus Jakarta Sans, sans-serif' };
+const card: CSSProperties = { background: '#fff', borderRadius: 20, boxShadow: '0 10px 28px rgba(11,61,145,.10)', padding: 20 };
+const choice: CSSProperties = { width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, minHeight: 72, background: '#fff', border: '2px solid', borderRadius: 14, padding: 14, marginBottom: 12, font: 'inherit', color: '#1E2A3B', cursor: 'pointer', textAlign: 'left' };
+const label: CSSProperties = { color: '#0B3D91', fontSize: 13, fontWeight: 800, textTransform: 'uppercase' }; const totalBox: CSSProperties = { background: '#0B3D91', borderRadius: 18, color: '#fff', padding: 20, marginBottom: 16 }; const line: CSSProperties = { display: 'flex', justifyContent: 'space-between' }; const input: CSSProperties = { display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 52, margin: '8px 0 16px', borderRadius: 12, border: '1px solid #9FC4DD', padding: '0 14px', font: 'inherit' }; const back: CSSProperties = { display: 'block', minHeight: 44, margin: '12px auto 0', border: 0, background: 'transparent', color: '#0B3D91', fontWeight: 700, cursor: 'pointer' }; const smsStyle: CSSProperties = { marginTop: 16, background: '#E8F6FF', borderRadius: 14, padding: 14 };
