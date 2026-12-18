@@ -38,15 +38,16 @@ function formatDate(value: string) {
 
 function StatCard({ label, count, icon, detail }: { label: string; count: number; icon: ReactNode; detail: string }) {
   return (
-    <Card as="section" className="p-4">
+    <Card as="section" className="relative overflow-hidden p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-encre-douce">{label}</p>
-          <p className="mt-2 text-3xl font-bold text-encre">{count}</p>
-          <p className="mt-1 text-xs text-encre-douce">{detail}</p>
+          <p className="text-sm font-medium text-encre-douce">{label}</p>
+          <p className="mt-3 text-3xl font-bold tracking-tight text-encre">{count}</p>
+          <p className="mt-1.5 text-xs text-encre-douce">{detail}</p>
         </div>
-        <span className="rounded-xl bg-accent-doux p-2 text-primaire" aria-hidden="true">{icon}</span>
+        <span className="rounded-2xl bg-accent-doux p-3 text-primaire" aria-hidden="true">{icon}</span>
       </div>
+      <span className="absolute inset-x-0 bottom-0 h-1 bg-primaire/15" aria-hidden="true" />
     </Card>
   );
 }
@@ -148,6 +149,30 @@ export function SaasConsolePage() {
             <StatCard label="Expirés" count={summary.counts.EXPIRED} icon={<CreditCard size={20} />} detail="À renouveler ou clôturer" />
             <StatCard label="Suspendus" count={summary.counts.SUSPENDED} icon={<PauseCircle size={20} />} detail="Accès suspendu, données conservées" />
           </section>
+
+          <Card as="section" className="p-5 sm:p-6" aria-labelledby="tenant-distribution-title">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-sm text-encre-douce">Santé de la plateforme</p>
+                <h2 id="tenant-distribution-title" className="mt-1 text-lg font-bold text-encre">Répartition des espaces clients</h2>
+                <p className="mt-1 text-sm text-encre-douce">{data.tenants.length} espace{data.tenants.length > 1 ? 's' : ''} suivi{data.tenants.length > 1 ? 's' : ''} sur la plateforme</p>
+              </div>
+              <Link to="/saas/tenants" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primaire no-underline hover:underline">Gérer les espaces <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
+            <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-fond" role="img" aria-label={`${summary.counts.ACTIVE} actifs, ${summary.counts.TRIAL} en essai, ${summary.counts.EXPIRED} expirés, ${summary.counts.SUSPENDED} suspendus`}>
+              {(['ACTIVE', 'TRIAL', 'EXPIRED', 'SUSPENDED'] as const).map((state) => {
+                const percent = data.tenants.length ? (summary.counts[state] / data.tenants.length) * 100 : 0;
+                const color = state === 'ACTIVE' ? 'bg-succes' : state === 'TRIAL' ? 'bg-attente' : state === 'EXPIRED' ? 'bg-alerte' : 'bg-desactive';
+                return <span key={state} className={`${color} transition-[width] duration-500`} style={{ width: `${percent}%` }} />;
+              })}
+            </div>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-encre-douce">
+              {(['ACTIVE', 'TRIAL', 'EXPIRED', 'SUSPENDED'] as const).map((state) => {
+                const color = state === 'ACTIVE' ? 'bg-succes' : state === 'TRIAL' ? 'bg-attente' : state === 'EXPIRED' ? 'bg-alerte' : 'bg-desactive';
+                return <li key={state} className="inline-flex items-center gap-2"><span className={`size-2.5 rounded-full ${color}`} aria-hidden="true" />{STATE_LABELS[state]} <strong className="text-encre">{summary.counts[state]}</strong></li>;
+              })}
+            </ul>
+          </Card>
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,1fr)]">
             <Card as="section" className="overflow-hidden" aria-labelledby="recent-tenants-title">
