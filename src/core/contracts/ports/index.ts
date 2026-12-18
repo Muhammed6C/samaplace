@@ -12,16 +12,24 @@ import type {
   Lease,
   MobileMoneyProvider,
   Occupant,
+  PayoutConfiguration,
   OfflineSyncItem,
   PaymentIntent,
   PromiseToPay,
+  PublicListing,
   PublicPaymentLink,
   Receipt,
+  Listing,
   Site,
   Space,
+  SpacePriceHistoryEntry,
+  SubscriptionPlan,
   SupportGrant,
+  TeamMember,
   Tenant,
   TenantId,
+  TenantSubscription,
+  TrialPolicy,
   User,
   WebhookOutcome,
   Zone,
@@ -52,20 +60,88 @@ export interface AuthPort {
 
 export interface TenantPort {
   listTenants(): Promise<Tenant[]>;
+  getTenantById(tenantId: TenantId): Promise<Tenant | null>;
   getTenantBySlug(slug: string): Promise<Tenant | null>;
   createTenant(input: Omit<Tenant, 'id' | 'createdAt'>): Promise<Tenant>;
+  updateTenantStatus(tenantId: TenantId, status: Tenant['status'], reason?: string): Promise<Tenant>;
   updateTenantModules(tenantId: TenantId, modules: Tenant['enabledModules']): Promise<Tenant>;
   listUsers(tenantId: TenantId | null): Promise<User[]>;
+}
+
+/** Administration des offres et de la politique d'essai à l'échelle plateforme. */
+export interface SubscriptionAdminPort {
+  listPlans(includeInactive?: boolean): Promise<SubscriptionPlan[]>;
+  savePlan(
+    plan: Omit<SubscriptionPlan, 'id' | 'createdAt' | 'updatedAt'> & { id?: EntityId }
+  ): Promise<SubscriptionPlan>;
+  getTrialPolicy(): Promise<TrialPolicy>;
+  saveTrialPolicy(policy: Omit<TrialPolicy, 'updatedAt'>): Promise<TrialPolicy>;
+  listSubscriptions(): Promise<TenantSubscription[]>;
+  updateSubscriptionStatus(
+    subscriptionId: EntityId,
+    status: TenantSubscription['status'],
+    reason?: string
+  ): Promise<TenantSubscription>;
+  changeSubscriptionPlan(subscriptionId: EntityId, planId: EntityId): Promise<TenantSubscription>;
+}
+
+/** Inscription libre : crée le propriétaire, son tenant et sa souscription dans un seul cas d'usage. */
+export interface OwnerRegistrationPort {
+  registerOwner(input: {
+    fullName: string;
+    phone: string;
+    preferredLocale: User['preferredLocale'];
+    tenantName: string;
+    tenantType: Tenant['type'];
+    planId: EntityId;
+  }): Promise<{ tenant: Tenant; owner: User; subscription: TenantSubscription }>;
 }
 
 export interface SetupPort {
   listSites(ctx: ExecutionContext): Promise<Site[]>;
   listZones(ctx: ExecutionContext): Promise<Zone[]>;
   listSpaces(ctx: ExecutionContext): Promise<Space[]>;
+  listSpacePriceHistory(ctx: ExecutionContext, spaceId?: EntityId): Promise<SpacePriceHistoryEntry[]>;
+  createSite(ctx: ExecutionContext, input: Omit<Site, 'id' | 'tenant_id' | 'archivedAt'>): Promise<Site>;
+  updateSite(ctx: ExecutionContext, siteId: EntityId, input: Pick<Site, 'name' | 'city'>): Promise<Site>;
+  archiveSite(ctx: ExecutionContext, siteId: EntityId): Promise<Site>;
+  createZone(ctx: ExecutionContext, input: Omit<Zone, 'id' | 'tenant_id' | 'archivedAt'>): Promise<Zone>;
+  updateZone(ctx: ExecutionContext, zoneId: EntityId, input: Pick<Zone, 'siteId' | 'name'>): Promise<Zone>;
+  archiveZone(ctx: ExecutionContext, zoneId: EntityId): Promise<Zone>;
   createSpace(ctx: ExecutionContext, input: Omit<Space, 'id' | 'tenant_id'>): Promise<Space>;
+  updateSpace(ctx: ExecutionContext, spaceId: EntityId, input: Pick<Space, 'zoneId' | 'code' | 'category' | 'monthlyRentFcfa' | 'occupancyStatus'>): Promise<Space>;
+  archiveSpace(ctx: ExecutionContext, spaceId: EntityId): Promise<Space>;
   importSpacesBatch(ctx: ExecutionContext, rows: Array<Omit<Space, 'id' | 'tenant_id'>>): Promise<{ importedCount: number }>;
   getBillingRule(ctx: ExecutionContext): Promise<BillingRule | null>;
   saveBillingRule(ctx: ExecutionContext, rule: Omit<BillingRule, 'id' | 'tenant_id'>): Promise<BillingRule>;
+  getPayoutConfiguration(ctx: ExecutionContext): Promise<PayoutConfiguration | null>;
+  savePayoutConfiguration(ctx: ExecutionContext, input: { provider: PayoutConfiguration['provider']; accountHolder: string; accountIdentifier: string }): Promise<PayoutConfiguration>;
+  verifyPayoutConfiguration(ctx: ExecutionContext, code: string): Promise<PayoutConfiguration>;
+  listTeamMembers(ctx: ExecutionContext): Promise<TeamMember[]>;
+  inviteAccountant(ctx: ExecutionContext, input: { fullName: string; phone: string }): Promise<TeamMember>;
+  updateTeamMemberStatus(ctx: ExecutionContext, memberId: EntityId, status: TeamMember['status']): Promise<TeamMember>;
+}
+
+/** Gestion privée des annonces, toujours limitée au tenant du contexte. */
+export interface ListingManagementPort {
+  listListings(ctx: ExecutionContext): Promise<Listing[]>;
+  getListing(ctx: ExecutionContext, listingId: EntityId): Promise<Listing | null>;
+  saveListing(
+    ctx: ExecutionContext,
+    listing: Omit<Listing, 'id' | 'tenant_id' | 'updatedAt'> & { id?: EntityId }
+  ): Promise<Listing>;
+  publishListing(ctx: ExecutionContext, listingId: EntityId): Promise<Listing>;
+  withdrawListing(ctx: ExecutionContext, listingId: EntityId): Promise<Listing>;
+}
+
+/** Lecture publique en liste blanche : les méthodes ne renvoient jamais le modèle privé Listing. */
+export interface PublicListingPort {
+  listPublishedListings(filters?: {
+    query?: string;
+    city?: string;
+    propertyCategory?: string;
+  }): Promise<PublicListing[]>;
+  getPublishedListingBySlug(slug: string): Promise<PublicListing | null>;
 }
 
 export interface OccupantLeasePort {
@@ -79,6 +155,7 @@ export interface OccupantLeasePort {
 }
 
 export interface PaymentPort {
+  canInitiatePayments(ctx: ExecutionContext): Promise<boolean>;
   initiatePayment(
     ctx: ExecutionContext,
     input: {

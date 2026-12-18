@@ -5,6 +5,7 @@ import type {
   IncidentPort,
   OccupantLeasePort,
   PaymentPort,
+  PublicListingPort,
   SetupPort,
   TenantPort,
 } from '@core/contracts/ports';
@@ -16,6 +17,7 @@ import { localOccupantLeaseAdapter } from '@modules/occupants-leases/infrastruct
 import { localPaymentAdapter } from '@modules/payments-receipts/infrastructure/local-payment.adapter';
 import { localFieldAgentAdapter } from '@modules/field-agent/infrastructure/local-field-agent.adapter';
 import { localIncidentAdapter } from '@modules/arrears-incidents/infrastructure/local-incident.adapter';
+import { localPublicListingAdapter } from '@modules/public-listings/infrastructure/local-public-listing.adapter';
 
 export interface AppPortsContainer {
   auth: AuthPort;
@@ -23,6 +25,7 @@ export interface AppPortsContainer {
   setup: SetupPort;
   occupantsLeases: OccupantLeasePort;
   payments: PaymentPort;
+  publicListings: PublicListingPort;
   fieldAgent: FieldAgentPort;
   incidents: IncidentPort;
   audit: AuditPort;
@@ -38,6 +41,7 @@ export const appPorts: AppPortsContainer = {
   setup: localSetupAdapter,
   occupantsLeases: localOccupantLeaseAdapter,
   payments: localPaymentAdapter,
+  publicListings: localPublicListingAdapter,
   fieldAgent: localFieldAgentAdapter,
   incidents: localIncidentAdapter,
   audit: auditService,

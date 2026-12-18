@@ -24,6 +24,76 @@
       "category": "Kiosque numérique",
       "monthlyRentFcfa": 30000,
       "occupancyStatus": "OCCUPIED"
+    },
+    {
+      "id": "spc_ucad_02",
+      "tenant_id": "ten_ucad",
+      "zoneId": "zone_ucad_1",
+      "code": "K-02",
+      "category": "Local commercial",
+      "monthlyRentFcfa": 35000,
+      "occupancyStatus": "AVAILABLE"
+    },
+    {
+      "id": "spc_ucad_03",
+      "tenant_id": "ten_ucad",
+      "zoneId": "zone_ucad_1",
+      "code": "K-03",
+      "category": "Kiosque",
+      "monthlyRentFcfa": 30000,
+      "occupancyStatus": "AVAILABLE"
+    }
+  ],
+  "spacePriceHistory": [
+    {
+      "id": "price_ucad_02_2026",
+      "tenant_id": "ten_ucad",
+      "spaceId": "spc_ucad_02",
+      "monthlyRentFcfa": 35000,
+      "effectiveAt": "2026-12-01T00:00:00.000Z",
+      "recordedAt": "2026-12-01T08:00:00.000Z"
+    }
+  ],
+  "listings": [
+    {
+      "id": "listing_ucad_k02",
+      "tenant_id": "ten_ucad",
+      "propertyId": "spc_ucad_02",
+      "slug": "local-commercial-campus-ucad-k02",
+      "title": "Local commercial au Campus Social",
+      "description": "Local disponible dans l’allée commerciale du campus.",
+      "propertyCategory": "Local commercial",
+      "monthlyRentFcfa": 35000,
+      "publicCity": "Dakar",
+      "publicArea": "Campus Social",
+      "features": ["Proche des services du campus"],
+      "photos": [],
+      "contactMethod": "PHONE",
+      "publicContact": "0000000000",
+      "availability": "AVAILABLE",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-12-12T08:00:00.000Z",
+      "updatedAt": "2026-12-12T08:00:00.000Z"
+    },
+    {
+      "id": "listing_ucad_k03_draft",
+      "tenant_id": "ten_ucad",
+      "propertyId": "spc_ucad_03",
+      "slug": "brouillon-kiosque-ucad-k03",
+      "title": "Brouillon de démonstration",
+      "description": "Annonce enregistrée sans publication.",
+      "propertyCategory": "Local commercial",
+      "monthlyRentFcfa": 35000,
+      "publicCity": "Dakar",
+      "publicArea": "Campus Social",
+      "features": [],
+      "photos": [],
+      "contactMethod": "PHONE",
+      "publicContact": "0000000000",
+      "availability": "AVAILABLE",
+      "status": "DRAFT",
+      "publishedAt": null,
+      "updatedAt": "2026-12-12T08:00:00.000Z"
     }
   ],
   "billingRules": [
