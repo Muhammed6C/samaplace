@@ -3,7 +3,7 @@ import type { AuthSession, SupportedLocale } from '@core/contracts/domain-types'
 const KEYS = {
   SESSION: 'samaplace:l1:session',
   LOCALE: 'samaplace:l1:locale',
-  SEEDED: 'samaplace:l1:seeded_v1',
+  SEEDED: 'samaplace:l1:seeded_v2',
   NETWORK_PROFILE: 'samaplace:l1:network_profile',
 } as const;
 

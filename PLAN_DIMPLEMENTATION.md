@@ -224,9 +224,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Publier les ports de gestion des abonnements, d’inscription autonome et de gestion/lecture publique des annonces dans `src/core/contracts/ports/`. L’inscription est un cas d’usage unique qui renvoie le propriétaire, son espace et sa souscription ; la vitrine ne reçoit que `PublicListing`, jamais le modèle privé `Listing`.
   **Terminé quand :** les contrats sont publiés dans `src/core/contracts/`, les frontières inter-modules sont explicites et les adaptateurs peuvent être branchés sans import direct entre modules métier.
 
-- [ ] **ISSUE-04 — Préparer persistance locale et jeux de démonstration**  
-  Étendre les adaptateurs locaux et les seeds pour les offres, espaces, configuration des biens et annonces. Ajouter des exemples couvrant les statuts et cas vides.  
-  **Terminé quand :** les données sont isolées par espace et l’application peut démarrer avec un jeu de démo reproductible.
+- [x] **ISSUE-04 — Préparer persistance locale et jeux de démonstration**
+  Ajouter les tables IndexedDB pour plans, politique d’essai, souscriptions, historique des prix et annonces ; faire évoluer le seed marker pour initialiser les nouvelles données sans effacer les anciennes ; ajouter des exemples d’offres, d’essai, d’espace disponible et d’annonce publiée/brouillon.
+  **Terminé quand :** les nouveaux modèles ont des tables indexées par espace lorsque nécessaire et les seeds sont rejouables sans doublons.
 
 ### Étape 1 — Administration des offres et de l’essai
 
