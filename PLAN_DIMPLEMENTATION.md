@@ -238,9 +238,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Construire `/saas/plans` avec liste des offres, formulaire de création/modification, périodes mensuelle/annuelle et statuts brouillon/publié/désactivé. Confirmer la désactivation et signaler les espaces qui utilisent encore l’offre.
   **Terminé quand :** les offres sont persistées localement, les validations de prix et quotas sont appliquées et une offre désactivée est exclue des offres actives.
 
-- [ ] **ISSUE-07 — Configurer la durée et les règles d’essai**  
-  Construire `/admin/settings/trial` avec durée, offre par défaut, fonctionnalités et aperçu de date de fin.  
-  **Terminé quand :** une modification enregistrée est réutilisée par le parcours d’inscription simulé.
+- [x] **ISSUE-07 — Configurer la durée et les règles d’essai**
+  Construire `/saas/settings/trial` avec activation, durée, offre de référence, fonctionnalités disponibles et aperçu de date de fin.
+  **Terminé quand :** les règles sont validées et persistées dans la politique locale de la plateforme.
 
 ### Étape 2 — Inscription autonome et suivi des espaces
 

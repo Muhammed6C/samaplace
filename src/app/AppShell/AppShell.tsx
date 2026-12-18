@@ -51,6 +51,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link to="/saas/plans" className="text-encre-douce hover:text-primaire no-underline">
                   Offres
                 </Link>
+                <Link to="/saas/settings/trial" className="text-encre-douce hover:text-primaire no-underline">
+                  Essai gratuit
+                </Link>
               </>
             )}
             {(session?.user.role === 'INSTITUTION_ADMIN' || session?.user.role === 'DECIDER') && (
