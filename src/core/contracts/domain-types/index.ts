@@ -142,6 +142,7 @@ export interface Site {
   tenant_id: TenantId;
   name: string;
   city: string;
+  archivedAt?: string | null;
 }
 
 export interface Zone {
@@ -149,6 +150,7 @@ export interface Zone {
   tenant_id: TenantId;
   siteId: EntityId;
   name: string;
+  archivedAt?: string | null;
 }
 
 export interface Space {
@@ -159,6 +161,7 @@ export interface Space {
   category: string;
   monthlyRentFcfa: FcfaAmount;
   occupancyStatus: 'AVAILABLE' | 'OCCUPIED' | 'MAINTENANCE';
+  archivedAt?: string | null;
 }
 
 /** Historique immuable des changements du loyer de référence d'un local. */

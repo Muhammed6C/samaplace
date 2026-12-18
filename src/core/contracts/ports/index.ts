@@ -21,6 +21,7 @@ import type {
   Listing,
   Site,
   Space,
+  SpacePriceHistoryEntry,
   SubscriptionPlan,
   SupportGrant,
   Tenant,
@@ -98,7 +99,16 @@ export interface SetupPort {
   listSites(ctx: ExecutionContext): Promise<Site[]>;
   listZones(ctx: ExecutionContext): Promise<Zone[]>;
   listSpaces(ctx: ExecutionContext): Promise<Space[]>;
+  listSpacePriceHistory(ctx: ExecutionContext, spaceId?: EntityId): Promise<SpacePriceHistoryEntry[]>;
+  createSite(ctx: ExecutionContext, input: Omit<Site, 'id' | 'tenant_id' | 'archivedAt'>): Promise<Site>;
+  updateSite(ctx: ExecutionContext, siteId: EntityId, input: Pick<Site, 'name' | 'city'>): Promise<Site>;
+  archiveSite(ctx: ExecutionContext, siteId: EntityId): Promise<Site>;
+  createZone(ctx: ExecutionContext, input: Omit<Zone, 'id' | 'tenant_id' | 'archivedAt'>): Promise<Zone>;
+  updateZone(ctx: ExecutionContext, zoneId: EntityId, input: Pick<Zone, 'siteId' | 'name'>): Promise<Zone>;
+  archiveZone(ctx: ExecutionContext, zoneId: EntityId): Promise<Zone>;
   createSpace(ctx: ExecutionContext, input: Omit<Space, 'id' | 'tenant_id'>): Promise<Space>;
+  updateSpace(ctx: ExecutionContext, spaceId: EntityId, input: Pick<Space, 'zoneId' | 'code' | 'category' | 'monthlyRentFcfa' | 'occupancyStatus'>): Promise<Space>;
+  archiveSpace(ctx: ExecutionContext, spaceId: EntityId): Promise<Space>;
   importSpacesBatch(ctx: ExecutionContext, rows: Array<Omit<Space, 'id' | 'tenant_id'>>): Promise<{ importedCount: number }>;
   getBillingRule(ctx: ExecutionContext): Promise<BillingRule | null>;
   saveBillingRule(ctx: ExecutionContext, rule: Omit<BillingRule, 'id' | 'tenant_id'>): Promise<BillingRule>;

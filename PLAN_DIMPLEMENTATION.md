@@ -270,9 +270,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Construire `/app/:tenant/properties` avec la hiérarchie des biens, les compteurs par statut, la recherche et les filtres par site/statut.
   **Terminé quand :** les données de démonstration sont présentées dans la hiérarchie et filtrables, avec des états vides explicites.
 
-- [ ] **ISSUE-14 — Créer et modifier sites, zones et locaux**  
-  Ajouter les formulaires, validations, statuts et archivage avec confirmation. Enregistrer l’historique des prix d’un local.  
-  **Terminé quand :** les éléments créés/modifiés persistent localement et les doublons de référence sont signalés dans l’espace concerné.
+- [x] **ISSUE-14 — Créer et modifier sites, zones et locaux**
+  Ajouter les formulaires et validations, archivage confirmé des éléments sans enfants actifs, validation des références locales et enregistrement de chaque changement de loyer dans l’historique.
+  **Terminé quand :** les éléments créés/modifiés sont persistés sous le tenant courant, les références dupliquées sont signalées et l’historique des prix est visible sur chaque local.
 
 - [ ] **ISSUE-15 — Importer des locaux depuis CSV/Excel**  
   Construire le parcours fichier, correspondance des colonnes, aperçu, signalement des doublons/erreurs et validation.  
