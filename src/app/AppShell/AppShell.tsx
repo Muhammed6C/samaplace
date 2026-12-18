@@ -43,6 +43,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link to="/design-system" className="text-encre-douce hover:text-primaire no-underline">
               Design system
             </Link>
+            {!session && (
+              <Link to="/register" className="text-encre-douce hover:text-primaire no-underline">
+                Créer mon espace
+              </Link>
+            )}
             {session?.user.role === 'SAMAPLACE_ADMIN' && (
               <>
                 <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">

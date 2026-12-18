@@ -22,6 +22,9 @@ const SaasPlansPage = lazy(() =>
 const SaasTrialSettingsPage = lazy(() =>
   import('@modules/saas-console/ui/SaasTrialSettingsPage').then((m) => ({ default: m.SaasTrialSettingsPage }))
 );
+const OwnerRegistrationPage = lazy(() =>
+  import('@modules/saas-console/ui/OwnerRegistrationPage').then((m) => ({ default: m.OwnerRegistrationPage }))
+);
 const InstitutionSetupPage = lazy(() =>
   import('@modules/institution-setup/ui/InstitutionSetupPage').then((m) => ({
     default: m.InstitutionSetupPage,
@@ -98,6 +101,7 @@ export function AppRouter() {
             <Route path="/" element={<RoleHomeRedirect />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
+            <Route path="/register" element={<OwnerRegistrationPage />} />
 
             <Route
               path="/saas/tenants"

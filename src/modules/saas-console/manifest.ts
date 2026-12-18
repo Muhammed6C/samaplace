@@ -5,6 +5,13 @@ export const saasConsoleManifest: ModuleManifest = {
   ownerDev: 'Dev 2',
   routes: [
     {
+      path: '/register',
+      space: 'public',
+      isPublic: true,
+      requiredModule: 'saas-console',
+      labelKey: 'saas-console:title',
+    },
+    {
       path: '/saas/tenants',
       space: 'saas',
       requiredModule: 'saas-console',

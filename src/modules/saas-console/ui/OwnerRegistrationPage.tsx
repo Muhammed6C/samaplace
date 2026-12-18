@@ -1,0 +1,205 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import type { SubscriptionPlan, Tenant, TrialPolicy } from '@core/contracts/domain-types';
+import { formatFcfa } from '@core/domain-engines/fcfa-money';
+import { isValidSenegalMobile, normalizeSenegalPhone } from '@shared/utils/sn-phone';
+import { Button, Card, Field, Message, SelectField } from '@shared/design-system';
+import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
+
+type RegistrationForm = {
+  fullName: string;
+  phone: string;
+  tenantName: string;
+  tenantType: Tenant['type'];
+  preferredLocale: 'fr' | 'wo';
+  planId: string;
+};
+
+const INITIAL_FORM: RegistrationForm = {
+  fullName: '',
+  phone: '',
+  tenantName: '',
+  tenantType: 'MARKET',
+  preferredLocale: 'fr',
+  planId: '',
+};
+
+export function OwnerRegistrationPage() {
+  const { listPlans, getTrialPolicy } = useSaasTenants();
+  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [trialPolicy, setTrialPolicy] = useState<TrialPolicy | null>(null);
+  const [form, setForm] = useState<RegistrationForm>(INITIAL_FORM);
+  const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [readyToRegister, setReadyToRegister] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([listPlans(), getTrialPolicy()])
+      .then(([activePlans, policy]) => {
+        if (!active) return;
+        setPlans(activePlans);
+        setTrialPolicy(policy);
+        const defaultPlanIsActive = activePlans.some((plan) => plan.id === policy.defaultPlanId);
+        setForm((current) => ({ ...current, planId: defaultPlanIsActive ? policy.defaultPlanId! : activePlans[0]?.id ?? '' }));
+      })
+      .catch(() => {
+        if (active) setError('Les offres sont momentanément indisponibles. Réessayez plus tard.');
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [listPlans, getTrialPolicy]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nextErrors: typeof errors = {};
+    if (!form.fullName.trim()) nextErrors.fullName = 'Renseignez votre nom complet.';
+    if (!isValidSenegalMobile(form.phone)) nextErrors.phone = 'Saisissez un numéro mobile sénégalais valide.';
+    if (!form.tenantName.trim()) nextErrors.tenantName = 'Donnez un nom à votre espace.';
+    if (!form.planId || !plans.some((plan) => plan.id === form.planId)) nextErrors.planId = 'Choisissez une offre active.';
+    setErrors(nextErrors);
+    setError(null);
+    if (Object.keys(nextErrors).length > 0) {
+      setReadyToRegister(false);
+      return;
+    }
+    setReadyToRegister(true);
+  }
+
+  const selectedPlan = plans.find((plan) => plan.id === form.planId);
+
+  return (
+    <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
+      <header>
+        <Link to="/login" className="text-sm font-semibold text-lien">← Déjà membre ? Se connecter</Link>
+        <p className="mt-5 text-sm font-semibold text-primaire">Bienvenue sur SamaPlace</p>
+        <h1 className="mt-1 text-2xl font-bold text-encre">Créez votre espace de gestion</h1>
+        <p className="mt-2 text-sm text-encre-douce">Choisissez une offre et renseignez les informations de votre espace.</p>
+      </header>
+
+      {error && <Message ton="erreur" titre="Inscription indisponible">{error}</Message>}
+      {readyToRegister && (
+        <Message ton="succes" titre="Vos informations sont prêtes">
+          Le formulaire est valide. L’espace de démonstration sera créé à la prochaine étape.
+        </Message>
+      )}
+
+      {isLoading ? (
+        <Card className="p-5"><p className="text-sm text-encre-douce">Chargement des offres…</p></Card>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <Card as="section" className="space-y-4 p-4 sm:p-6">
+            <h2 className="font-bold text-encre">Votre offre</h2>
+            {plans.length === 0 ? (
+              <p className="text-sm text-encre-douce">Aucune offre n’est disponible pour le moment.</p>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {plans.map((plan) => (
+                  <label
+                    key={plan.id}
+                    className={`block cursor-pointer rounded-xl border p-4 ${form.planId === plan.id ? 'border-primaire bg-accent-doux' : 'border-bordure bg-carte'}`}
+                  >
+                    <span className="flex items-start gap-3">
+                      <input
+                        type="radio"
+                        name="plan"
+                        value={plan.id}
+                        checked={form.planId === plan.id}
+                        onChange={() => {
+                          setForm({ ...form, planId: plan.id });
+                          setReadyToRegister(false);
+                        }}
+                        className="mt-1 size-5 accent-primaire"
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-bold text-encre">{plan.name}</span>
+                        <span className="mt-1 block text-sm text-encre-douce">{plan.description}</span>
+                        <span className="mt-3 block font-semibold text-primaire">{formatFcfa(plan.priceFcfa)} / {plan.billingPeriod === 'MONTHLY' ? 'mois' : 'an'}</span>
+                        <span className="mt-1 block text-xs text-encre-douce">{plan.limits.maxSpaces} locaux · {plan.limits.maxUsers} membres</span>
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {errors.planId && <p className="text-sm text-alerte" role="alert">{errors.planId}</p>}
+            {trialPolicy?.enabled && (
+              <Message ton="info" titre="Essai gratuit">
+                {trialPolicy.durationDays} jours d’essai sont prévus après la création de votre espace.
+              </Message>
+            )}
+          </Card>
+
+          <Card as="section" className="grid gap-4 p-4 sm:grid-cols-2 sm:p-6">
+            <h2 className="font-bold text-encre sm:col-span-2">Vos informations</h2>
+            <Field
+              libelle="Nom complet"
+              autoComplete="name"
+              value={form.fullName}
+              onChange={(event) => { setForm({ ...form, fullName: event.target.value }); setReadyToRegister(false); }}
+              erreur={errors.fullName}
+              required
+            />
+            <Field
+              libelle="Téléphone mobile sénégalais"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+221 77 123 45 67"
+              value={form.phone}
+              onChange={(event) => { setForm({ ...form, phone: normalizeSenegalPhone(event.target.value) }); setReadyToRegister(false); }}
+              erreur={errors.phone}
+              required
+            />
+            <Field
+              libelle="Nom de votre espace"
+              autoComplete="organization"
+              value={form.tenantName}
+              onChange={(event) => { setForm({ ...form, tenantName: event.target.value }); setReadyToRegister(false); }}
+              erreur={errors.tenantName}
+              required
+            />
+            <SelectField
+              libelle="Type d’organisation"
+              value={form.tenantType}
+              onChange={(event) => setForm({ ...form, tenantType: event.target.value as Tenant['type'] })}
+              options={[
+                { valeur: 'MARKET', libelle: 'Marché' },
+                { valeur: 'CAMPUS', libelle: 'Campus' },
+                { valeur: 'MALL', libelle: 'Centre commercial' },
+                { valeur: 'AGENCY', libelle: 'Agence' },
+                { valeur: 'MUNICIPALITY', libelle: 'Collectivité' },
+              ]}
+            />
+            <SelectField
+              libelle="Langue préférée"
+              value={form.preferredLocale}
+              onChange={(event) => setForm({ ...form, preferredLocale: event.target.value as RegistrationForm['preferredLocale'] })}
+              options={[
+                { valeur: 'fr', libelle: 'Français' },
+                { valeur: 'wo', libelle: 'Wolof' },
+              ]}
+            />
+          </Card>
+
+          {selectedPlan && trialPolicy?.enabled && (
+            <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div>
+                <p className="text-sm font-semibold text-encre">Récapitulatif</p>
+                <p className="mt-1 text-sm text-encre-douce">{selectedPlan.name} · {trialPolicy.durationDays} jours d’essai gratuit</p>
+              </div>
+              <span className="font-bold text-primaire">{formatFcfa(selectedPlan.priceFcfa)} / {selectedPlan.billingPeriod === 'MONTHLY' ? 'mois' : 'an'}</span>
+            </Card>
+          )}
+
+          <Button type="submit" disabled={plans.length === 0}>Continuer l’inscription</Button>
+        </form>
+      )}
+    </main>
+  );
+}

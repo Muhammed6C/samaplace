@@ -244,9 +244,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
 
 ### Étape 2 — Inscription autonome et suivi des espaces
 
-- [ ] **ISSUE-08 — Construire le choix d’offre et le formulaire d’inscription** *(coordination auth/app)*  
-  Présenter les offres actives, recueillir les informations du propriétaire et valider les champs.  
-  **Terminé quand :** l’inscription ne propose que les offres actives et affiche les erreurs de saisie près des champs.
+- [x] **ISSUE-08 — Construire le choix d’offre et le formulaire d’inscription** *(coordination auth/app)*
+  Construire `/register` avec les offres actives, les informations du propriétaire et de l’espace, la langue, le type d’organisation et la durée d’essai configurée.
+  **Terminé quand :** seules les offres actives sont proposées et les erreurs de nom, espace, téléphone sénégalais ou offre choisie sont affichées près du champ.
 
 - [ ] **ISSUE-09 — Simuler la création automatique de l’espace** *(coordination auth/app)*  
   À la soumission, créer localement l’espace, le propriétaire et son état d’essai/abonnement, puis diriger vers le démarrage de configuration.  

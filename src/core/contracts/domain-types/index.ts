@@ -27,7 +27,7 @@ export type ModuleCode =
   | 'arrears-incidents'
   | 'analytics-reconciliation';
 
-export type RouteSpace = 'public-lite' | 'saas' | 'backoffice' | 'field' | 'portal';
+export type RouteSpace = 'public' | 'public-lite' | 'saas' | 'backoffice' | 'field' | 'portal';
 
 export type PermissionAction =
   | 'tenant:manage'
