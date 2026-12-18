@@ -13,5 +13,14 @@ export const saasConsoleManifest: ModuleManifest = {
       offlineCapable: false,
       labelKey: 'saas-console:title',
     },
+    {
+      path: '/saas/plans',
+      space: 'saas',
+      requiredModule: 'saas-console',
+      allowedRoles: ['SAMAPLACE_ADMIN'],
+      requiredPermission: 'tenant:manage',
+      offlineCapable: false,
+      labelKey: 'saas-console:title',
+    },
   ],
 };

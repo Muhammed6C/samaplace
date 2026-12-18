@@ -16,6 +16,9 @@ const DesignSystemPage = lazy(() =>
 const SaasConsolePage = lazy(() =>
   import('@modules/saas-console/ui/SaasConsolePage').then((m) => ({ default: m.SaasConsolePage }))
 );
+const SaasPlansPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasPlansPage').then((m) => ({ default: m.SaasPlansPage }))
+);
 const InstitutionSetupPage = lazy(() =>
   import('@modules/institution-setup/ui/InstitutionSetupPage').then((m) => ({
     default: m.InstitutionSetupPage,
@@ -98,6 +101,14 @@ export function AppRouter() {
               element={
                 <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
                   <SaasConsolePage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/plans"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                  <SaasPlansPage />
                 </RouteGuard>
               }
             />

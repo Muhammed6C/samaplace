@@ -234,9 +234,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Construire `/saas/tenants` avec les compteurs d’espaces par statut, les inscriptions récentes, les échéances proches et les raccourcis vers les offres et l’essai.
   **Terminé quand :** les indicateurs s’appuient sur les souscriptions locales et les états vide/chargement/erreur sont prévus.
 
-- [ ] **ISSUE-06 — Lister et gérer les offres**  
-  Construire `/admin/plans` et les formulaires de création/modification, activation et désactivation des offres.  
-  **Terminé quand :** une offre publiée est identifiable, les validations sont affichées et les offres désactivées ne sont plus proposées à l’inscription.
+- [x] **ISSUE-06 — Lister et gérer les offres**
+  Construire `/saas/plans` avec liste des offres, formulaire de création/modification, périodes mensuelle/annuelle et statuts brouillon/publié/désactivé. Confirmer la désactivation et signaler les espaces qui utilisent encore l’offre.
+  **Terminé quand :** les offres sont persistées localement, les validations de prix et quotas sont appliquées et une offre désactivée est exclue des offres actives.
 
 - [ ] **ISSUE-07 — Configurer la durée et les règles d’essai**  
   Construire `/admin/settings/trial` avec durée, offre par défaut, fonctionnalités et aperçu de date de fin.  
