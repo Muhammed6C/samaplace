@@ -58,6 +58,44 @@ export interface Tenant {
   createdAt: string;
 }
 
+/** Offre proposée à la souscription. priceFcfa reste un montant entier, sans paiement en phase 1. */
+export interface SubscriptionPlan {
+  id: EntityId;
+  name: string;
+  description: string;
+  priceFcfa: FcfaAmount;
+  billingPeriod: 'MONTHLY' | 'YEARLY';
+  limits: {
+    maxSpaces: number;
+    maxUsers: number;
+  };
+  features: string[];
+  status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Politique globale de l'essai gratuit configurée par l'Administrateur SaaS. */
+export interface TrialPolicy {
+  id: 'platform-default';
+  enabled: boolean;
+  durationDays: number;
+  defaultPlanId: EntityId | null;
+  enabledFeatures: string[];
+  updatedAt: string;
+}
+
+/** État de souscription distinct de l'état opérationnel du tenant. */
+export interface TenantSubscription {
+  id: EntityId;
+  tenant_id: TenantId;
+  planId: EntityId;
+  status: 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'SUSPENDED';
+  startsAt: string;
+  endsAt: string | null;
+  createdAt: string;
+}
+
 export interface User {
   id: EntityId;
   phone: string;
@@ -110,6 +148,55 @@ export interface Space {
   category: string;
   monthlyRentFcfa: FcfaAmount;
   occupancyStatus: 'AVAILABLE' | 'OCCUPIED' | 'MAINTENANCE';
+}
+
+/** Historique immuable des changements du loyer de référence d'un local. */
+export interface SpacePriceHistoryEntry {
+  id: EntityId;
+  tenant_id: TenantId;
+  spaceId: EntityId;
+  monthlyRentFcfa: FcfaAmount;
+  effectiveAt: string;
+  recordedAt: string;
+}
+
+/** Annonce privée du propriétaire, rattachée à un local du même espace. */
+export interface Listing {
+  id: EntityId;
+  tenant_id: TenantId;
+  propertyId: EntityId;
+  slug: string;
+  title: string;
+  description: string;
+  propertyCategory: string;
+  monthlyRentFcfa: FcfaAmount;
+  publicCity: string;
+  publicArea: string;
+  features: string[];
+  photos: string[];
+  contactMethod: 'PHONE' | 'WHATSAPP';
+  publicContact: string;
+  availability: 'AVAILABLE' | 'UNAVAILABLE';
+  status: 'DRAFT' | 'PUBLISHED' | 'WITHDRAWN';
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+/** Projection explicitement publique : aucun identifiant tenant ou local n'est exposé. */
+export interface PublicListing {
+  slug: string;
+  title: string;
+  description: string;
+  propertyCategory: string;
+  monthlyRentFcfa: FcfaAmount;
+  publicCity: string;
+  publicArea: string;
+  features: string[];
+  photos: string[];
+  contactMethod: 'PHONE' | 'WHATSAPP';
+  publicContact: string;
+  availability: 'AVAILABLE' | 'UNAVAILABLE';
+  publishedAt: string;
 }
 
 export interface BillingRule {

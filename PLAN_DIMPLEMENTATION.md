@@ -216,9 +216,9 @@ Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses 
   Conserver `/saas/tenants` et `/app/:tenant/setup` pour les vues déjà présentes, utiliser les préfixes existants pour les nouveaux parcours Admin et propriétaire, et servir `/annonces` ainsi que `/annonces/:slug` depuis l’application principale. La vitrine ne partage pas l’entrée `public-lite.html` d’Express.
   **Terminé quand :** les routes existantes sont respectées, les nouveaux chemins sont documentés et la vitrine est séparée du bundle Express.
 
-- [ ] **ISSUE-02 — Définir les types métier et les statuts**  
-  Définir les types `Plan`, `TrialPolicy`, `Tenant/Space`, les entités site/zone/local et `Listing`, avec leurs statuts et validations.  
-  **Terminé quand :** les types n’ont pas de dépendance UI, les statuts sont documentés et les données privées/publiques d’une annonce sont distinguées.
+- [x] **ISSUE-02 — Définir les types métier et les statuts**
+  Définir `SubscriptionPlan`, `TrialPolicy`, `TenantSubscription`, `SpacePriceHistoryEntry`, `Listing` et sa projection `PublicListing` dans les contrats domaine partagés. Les types existants `Tenant`, `Site`, `Zone` et `Space` restent la base des espaces et des biens.
+  **Terminé quand :** les types n’ont pas de dépendance UI, les statuts sont documentés et la projection publique ne contient ni identifiant d’espace ni identifiant de local.
 
 - [ ] **ISSUE-03 — Définir les contrats et les frontières entre modules** *(coordination)*  
   Définir les ports nécessaires entre `saas-console`, `institution-setup`, `auth`, `app` et la vitrine ; éviter les imports directs entre modules métier.  
