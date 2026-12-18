@@ -22,5 +22,8 @@ export function useInstitutionSetup(ctx: ExecutionContext) {
     getPayoutConfiguration: () => localSetupAdapter.getPayoutConfiguration(ctx),
     savePayoutConfiguration: localSetupAdapter.savePayoutConfiguration.bind(localSetupAdapter, ctx),
     verifyPayoutConfiguration: localSetupAdapter.verifyPayoutConfiguration.bind(localSetupAdapter, ctx),
+    listTeamMembers: () => localSetupAdapter.listTeamMembers(ctx),
+    inviteAccountant: localSetupAdapter.inviteAccountant.bind(localSetupAdapter, ctx),
+    updateTeamMemberStatus: localSetupAdapter.updateTeamMemberStatus.bind(localSetupAdapter, ctx),
   };
 }

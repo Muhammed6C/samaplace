@@ -31,19 +31,21 @@ export async function ensureSeedsLoaded(): Promise<void> {
   }
 
   if (localPrefs.wasSeededBeforePayouts()) {
-    await db.transaction('rw', [db.payoutConfigurations], async () => {
-      for (const tenantId of ['ten_sandaga', 'ten_ucad']) {
-        const existing = await db.payoutConfigurations.where('tenant_id').equals(tenantId).first();
-        if (!existing) {
-          const verifiedAt = new Date().toISOString();
-          await db.payoutConfigurations.put({
-            id: `payout_${tenantId}`, tenant_id: tenantId, provider: 'WAVE',
-            accountHolder: 'Compte de démonstration', accountLast4: tenantId === 'ten_ucad' ? '5678' : '1234',
-            status: 'VERIFIED', updatedAt: verifiedAt, verifiedAt,
-          });
+    if (!localPrefs.hadPayoutSeed()) {
+      await db.transaction('rw', [db.payoutConfigurations], async () => {
+        for (const tenantId of ['ten_sandaga', 'ten_ucad']) {
+          const existing = await db.payoutConfigurations.where('tenant_id').equals(tenantId).first();
+          if (!existing) {
+            const verifiedAt = new Date().toISOString();
+            await db.payoutConfigurations.put({
+              id: `payout_${tenantId}`, tenant_id: tenantId, provider: 'WAVE',
+              accountHolder: 'Compte de démonstration', accountLast4: tenantId === 'ten_ucad' ? '5678' : '1234',
+              status: 'VERIFIED', updatedAt: verifiedAt, verifiedAt,
+            });
+          }
         }
-      }
-    });
+      });
+    }
     localPrefs.markSeeded();
     return;
   }

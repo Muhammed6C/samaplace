@@ -25,6 +25,7 @@ import type {
   SpacePriceHistoryEntry,
   SubscriptionPlan,
   SupportGrant,
+  TeamMember,
   Tenant,
   TenantId,
   TenantSubscription,
@@ -116,6 +117,9 @@ export interface SetupPort {
   getPayoutConfiguration(ctx: ExecutionContext): Promise<PayoutConfiguration | null>;
   savePayoutConfiguration(ctx: ExecutionContext, input: { provider: PayoutConfiguration['provider']; accountHolder: string; accountIdentifier: string }): Promise<PayoutConfiguration>;
   verifyPayoutConfiguration(ctx: ExecutionContext, code: string): Promise<PayoutConfiguration>;
+  listTeamMembers(ctx: ExecutionContext): Promise<TeamMember[]>;
+  inviteAccountant(ctx: ExecutionContext, input: { fullName: string; phone: string }): Promise<TeamMember>;
+  updateTeamMemberStatus(ctx: ExecutionContext, memberId: EntityId, status: TeamMember['status']): Promise<TeamMember>;
 }
 
 /** Gestion privée des annonces, toujours limitée au tenant du contexte. */

@@ -24,6 +24,7 @@ import type {
   TenantSubscription,
   SubscriptionPlan,
   TrialPolicy,
+  TeamMember,
   User,
   Zone,
 } from '@core/contracts/domain-types';
@@ -49,6 +50,7 @@ export class SamaPlaceDatabase extends Dexie {
   listings!: Table<Listing, string>;
   billingRules!: Table<BillingRule, string>;
   payoutConfigurations!: Table<PayoutConfiguration, string>;
+  teamMembers!: Table<TeamMember, string>;
   occupants!: Table<Occupant, string>;
   leases!: Table<Lease, string>;
   installments!: Table<Installment, string>;
@@ -121,6 +123,20 @@ export class SamaPlaceDatabase extends Dexie {
       tenants: 'id, slug, status', users: 'id, phone, role, tenantId', otpChallenges: 'challengeId, phone',
       sites: 'id, tenant_id', zones: 'id, tenant_id, siteId', spaces: 'id, tenant_id, zoneId, code, occupancyStatus',
       billingRules: 'id, tenant_id', payoutConfigurations: 'id, tenant_id, status',
+      occupants: 'id, tenant_id, phone', leases: 'id, tenant_id, occupantId, spaceId, status',
+      installments: 'id, tenant_id, leaseId, status, dueDate', adjustments: 'id, tenant_id, installmentId',
+      paymentIntents: 'id, tenant_id, installmentId, idempotencyKey, status', receipts: 'id, tenant_id, receiptNumber, paymentIntentId',
+      publicLinks: 'token, tenant_id, installmentId', fieldTours: 'id, tenant_id, agentUserId, tourDate',
+      fieldVisits: 'id, tenant_id, agentUserId, occupantId', promisesToPay: 'id, tenant_id, installmentId, status',
+      incidents: 'id, tenant_id, spaceId, status', mediaBlobs: 'id, tenant_id',
+      offlineSyncQueue: 'id, tenant_id, agentUserId, status, createdAt', auditLogs: 'id, sequence, tenant_id, timestamp',
+      subscriptionPlans: 'id, status', trialPolicies: 'id', subscriptions: 'id, tenant_id, planId, status, endsAt',
+      spacePriceHistory: 'id, tenant_id, spaceId, effectiveAt', listings: 'id, tenant_id, slug, status, propertyId',
+    });
+    this.version(4).stores({
+      tenants: 'id, slug, status', users: 'id, phone, role, tenantId', otpChallenges: 'challengeId, phone',
+      sites: 'id, tenant_id', zones: 'id, tenant_id, siteId', spaces: 'id, tenant_id, zoneId, code, occupancyStatus',
+      billingRules: 'id, tenant_id', payoutConfigurations: 'id, tenant_id, status', teamMembers: 'id, tenant_id, phone, status',
       occupants: 'id, tenant_id, phone', leases: 'id, tenant_id, occupantId, spaceId, status',
       installments: 'id, tenant_id, leaseId, status, dueDate', adjustments: 'id, tenant_id, installmentId',
       paymentIntents: 'id, tenant_id, installmentId, idempotencyKey, status', receipts: 'id, tenant_id, receiptNumber, paymentIntentId',

@@ -1,4 +1,4 @@
-import type { BillingRule, PayoutConfiguration, Site, Space, SpacePriceHistoryEntry, TenantId, Zone } from '@core/contracts/domain-types';
+import type { BillingRule, PayoutConfiguration, Site, Space, SpacePriceHistoryEntry, TeamMember, TenantId, Zone } from '@core/contracts/domain-types';
 import type { ExecutionContext, SetupPort } from '@core/contracts/ports';
 import { assertIntegerFcfa } from '@core/domain-engines/fcfa-money';
 import { db } from '@core/persistence/indexeddb/schema';
@@ -314,6 +314,46 @@ export class LocalSetupAdapter implements SetupPort {
     const verified: PayoutConfiguration = { ...current, status: 'VERIFIED', verifiedAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     await db.payoutConfigurations.put(verified);
     return verified;
+  }
+
+  async listTeamMembers(ctx: ExecutionContext): Promise<TeamMember[]> {
+    const tenantId = requireTenantId(ctx);
+    return (await db.teamMembers.where('tenant_id').equals(tenantId).toArray())
+      .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  }
+
+  async inviteAccountant(ctx: ExecutionContext, input: { fullName: string; phone: string }): Promise<TeamMember> {
+    await simulateNetworkLatency();
+    const tenantId = assertWritableContext(ctx, 'invitation membre équipe');
+    const fullName = input.fullName.trim();
+    const phone = input.phone.trim();
+    if (!fullName) throw new Error('Le nom du membre est obligatoire.');
+    if (!/^\+?221(?:[ .-]?)?(?:7[05678])(?:[ .-]?\d){7}$/.test(phone)) {
+      throw new Error('Saisissez un numéro mobile sénégalais valide.');
+    }
+    const members = await db.teamMembers.where('tenant_id').equals(tenantId).toArray();
+    if (members.some((member) => member.status !== 'REVOKED' && member.phone.replace(/[ .-]/g, '') === phone.replace(/[ .-]/g, ''))) {
+      throw new Error('Ce numéro possède déjà une invitation ou un accès dans cet espace.');
+    }
+    const now = new Date().toISOString();
+    const member: TeamMember = {
+      id: makeId('team'), tenant_id: tenantId, fullName, phone, role: 'ACCOUNTANT',
+      status: 'INVITED', createdAt: now, updatedAt: now,
+    };
+    await db.teamMembers.add(member);
+    return member;
+  }
+
+  async updateTeamMemberStatus(ctx: ExecutionContext, memberId: string, status: TeamMember['status']): Promise<TeamMember> {
+    await simulateNetworkLatency();
+    const tenantId = assertWritableContext(ctx, 'mise à jour membre équipe');
+    const member = await db.teamMembers.get(memberId);
+    if (!member || member.tenant_id !== tenantId) throw new Error('Membre introuvable dans cet espace.');
+    if (member.status === 'REVOKED') throw new Error('Cet accès a déjà été révoqué.');
+    if (status === 'INVITED') throw new Error('Un membre actif ou révoqué ne peut pas redevenir une invitation.');
+    const updated: TeamMember = { ...member, status, updatedAt: new Date().toISOString() };
+    await db.teamMembers.put(updated);
+    return updated;
   }
 }
 

@@ -50,6 +50,9 @@ const RentRulesPage = lazy(() =>
 const PayoutSettingsPage = lazy(() =>
   import('@modules/institution-setup/ui/PayoutSettingsPage').then((m) => ({ default: m.PayoutSettingsPage }))
 );
+const TeamSettingsPage = lazy(() =>
+  import('@modules/institution-setup/ui/TeamSettingsPage').then((m) => ({ default: m.TeamSettingsPage }))
+);
 const OccupantBalancePage = lazy(() =>
   import('@modules/occupants-leases/ui/OccupantBalancePage').then((m) => ({
     default: m.OccupantBalancePage,
@@ -247,6 +250,14 @@ export function AppRouter() {
               element={
                 <RouteGuard allowedRoles={['INSTITUTION_ADMIN']} requiredModule="institution-setup" requiredPermission="setup:write" activeTenant={activeTenant}>
                   <PayoutSettingsPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/settings/team"
+              element={
+                <RouteGuard allowedRoles={['INSTITUTION_ADMIN']} requiredModule="institution-setup" requiredPermission="setup:write" activeTenant={activeTenant}>
+                  <TeamSettingsPage ctx={ctx} />
                 </RouteGuard>
               }
             />

@@ -236,6 +236,18 @@ export interface PayoutConfiguration {
   verifiedAt: string | null;
 }
 
+/** Invitation d’équipe prototype, sans ouverture de session avant activation. */
+export interface TeamMember {
+  id: EntityId;
+  tenant_id: TenantId;
+  fullName: string;
+  phone: string;
+  role: 'ACCOUNTANT';
+  status: 'INVITED' | 'ACTIVE' | 'REVOKED';
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Occupant {
   id: EntityId;
   tenant_id: TenantId;
