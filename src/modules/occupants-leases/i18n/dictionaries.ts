@@ -1,2 +1,45 @@
-export const leasesFr = { title: 'Occupants & Échéances', portalBalance: 'Mon Solde' };
-export const leasesWo = { title: 'Jëfandikukat yi & Waxtu fey yi', portalBalance: 'Sama Bor' };
+export const leasesFr = {
+  title: 'Occupants & Échéances',
+  portalTitle: 'Mon loyer du mois',
+  portalSubtitle: 'Consultez votre loyer à payer, sa date limite et le détail de votre local.',
+  rentDueLabel: 'Loyer à payer',
+  dueDateLabel: 'Date limite',
+  spaceDetailTitle: 'Détail du local',
+  spacePeriodLabel: 'Période',
+  spacePaidLabel: 'Déjà versé',
+  statusUpcoming: 'À venir',
+  statusDue: 'À payer',
+  statusOverdue: 'En retard',
+  statusPaid: 'Payé',
+  payRentAction: 'Payer mon loyer',
+  privacyTitle: 'Vos données sont protégées',
+  privacyNotice:
+    'Cet espace affiche uniquement votre loyer à payer et vos reçus. Aucun solde bancaire ou Mobile Money n’est conservé ici.',
+  historyTitle: 'Échéances du local',
+  emptyTitle: 'Aucun loyer enregistré',
+  emptyDescription: 'Votre propriétaire n’a pas encore généré d’échéance pour ce local.',
+  loading: 'Chargement de votre loyer…',
+};
+
+export const leasesWo = {
+  title: 'Jëfandikukat yi & Waxtu fey yi',
+  portalTitle: 'Sama luwaay weer wi',
+  portalSubtitle: 'Xoolal sa luwaay bi nga war a fey, bés bi mu yam ak xibaar yi ci sa palaas.',
+  rentDueLabel: 'Luwaay bi war a fey',
+  dueDateLabel: 'Bés bi mu yam',
+  spaceDetailTitle: 'Xibaar ci palaas bi',
+  spacePeriodLabel: 'Weer wi',
+  spacePaidLabel: 'Li nga fey ba noppi',
+  statusUpcoming: 'Bi di ñëw',
+  statusDue: 'War a fey',
+  statusOverdue: 'Mu ngi ci gannaaw',
+  statusPaid: 'Fey na',
+  payRentAction: 'Fey sama luwaay',
+  privacyTitle: 'Sa xibaar yi dañu sutura',
+  privacyNotice:
+    'Bii bérab dafay wone rekk sa luwaay bi nga war a fey ak sa kayit yi. Benn xaalis walla kontu Mobile Money dencuñu ko fi.',
+  historyTitle: 'Waxtu fey yi',
+  emptyTitle: 'Amul luwaay bu bindu',
+  emptyDescription: 'Boroom palaas bi bindagul benn waxtu fey ngir sa palaas.',
+  loading: 'Mi ngi yeb sa luwaay…',
+};
