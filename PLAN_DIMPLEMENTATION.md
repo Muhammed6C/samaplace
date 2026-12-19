@@ -135,6 +135,34 @@ Les autres routes de la navigation cible sont des évolutions planifiées ; elle
 - Les contrats domaine restent sans dépendance UI. Les vues consomment les ports de `src/core/contracts/` et les adaptateurs configurés par le projet.
 - Les données de démonstration doivent couvrir plusieurs mois, différents statuts et cas limites afin de rendre les comparaisons utiles.
 
+### Définitions des KPI (ISSUE-03)
+
+- **Convention temporelle :** utiliser `Africa/Dakar` comme fuseau par défaut et stocker les instants en ISO 8601. Toutes les périodes sont semi-ouvertes `[début, fin)` : l’instant de début est inclus et celui de fin exclu. Les intervalles personnalisés suivent la même règle.
+- **Comparaison :** comparer par défaut à l’intervalle immédiatement précédent de même durée. Pour une période en cours, comparer la partie écoulée à la même durée précédente et afficher le caractère partiel. Un taux de variation est indisponible si la valeur précédente vaut zéro ; ne pas afficher l’infini ni fabriquer un pourcentage.
+- **Facturé :** somme des montants dus dont la date d’émission tombe dans la période. **Encaissé brut :** somme des transactions `SUCCEEDED` selon `settledAt`. **Remboursé :** somme des remboursements selon `refundedAt`. **Encaissé net :** encaissé brut moins remboursements. Les transactions `PENDING` sont affichées à part ; `FAILED` et `DISPUTED` ne sont pas des encaissements. Devise de calcul XOF, affichage FCFA.
+- **Clients actifs :** nombre de comptes client au statut actif à la date `asOf` ; **nouveaux clients :** comptes dont `createdAt` tombe dans l’intervalle. Ces métriques décrivent les comptes et ne sont pas déduites de l’état d’abonnement.
+- **Abonnements actifs :** souscriptions actives à `asOf` dont `startsAt <= asOf` et dont `endsAt` est nul ou postérieur à `asOf`. Les essais sont comptés séparément. **Offres populaires :** répartition des souscriptions actives par offre à `asOf` ; afficher les essais séparément si la vue les inclut.
+- **Renouvellements et résiliations :** compter les événements métier horodatés dans l’intervalle, une fois chacun. Un état courant seul ne permet pas de reconstruire ces événements historiques ; tant que leur source n’existe pas, la valeur doit être indisponible ou partielle, jamais zéro par défaut.
+- **Disponibilité :** `AVAILABLE` indique une mesure complète, `PARTIAL` une couverture incomplète et `UNAVAILABLE` l’absence de source fiable. Une valeur nulle signifie inconnue/indisponible ; zéro signifie une mesure disponible sans occurrence. Propager cette distinction aux KPI, séries et comparaisons.
+
+### Contrats et ports d’administration (ISSUE-02)
+
+Les contrats de domaine sont regroupés dans `src/core/contracts/domain-types/` et les ports dans `src/core/contracts/ports/`. Les adaptateurs sont à raccorder dans les issues de réalisation ; la présence d’un port ne signifie pas qu’une source réelle existe.
+
+| Vue / domaine | Contrat réutilisé ou port dédié | État |
+|---|---|---|
+| Clients | `TenantPort` | Port existant réutilisé |
+| Offres, essais, souscriptions | `SubscriptionAdminPort` | Port existant réutilisé |
+| Pilotage et graphiques | `PlatformAnalyticsPort` | Port défini ; adapter dans les issues dashboard |
+| Promotions et codes | `PlatformPromotionAdminPort` | Port défini ; adapter dans ISSUE-10 |
+| Transactions et règles de paiement plateforme | `PlatformPaymentAdminPort` | Port défini ; adapter dans ISSUE-11/12 |
+| Comptes administrateurs | `PlatformAccountAdminPort` | Port défini ; adapter dans ISSUE-13 |
+| Rôles, permissions, affectations | `PlatformAccessControlPort` | Port défini ; adapter dans ISSUE-14 |
+| Paramètres dynamiques | `PlatformSettingsPort` | Port défini ; adapter dans ISSUE-15 |
+| Audit plateforme | `PlatformAuditPort` | Port append-only défini ; adapter dans ISSUE-16/17 |
+
+Les unions de statuts et la disponibilité des métriques sont définies avec les modèles associés. Le modèle de paiement plateforme est une projection sans secret de fournisseur ; `PaymentPort` reste réservé aux paiements métier tenant-scoped. Les clients et souscriptions administrés conservent ainsi leurs contrats déjà existants.
+
 ## 6. Découpage technique suggéré
 
 1. Inventorier les routes, contrats, adaptateurs et vues d’administration déjà présentes ; conserver les éléments réutilisables et retirer de ce périmètre les parcours propriétaires et annonces.
@@ -178,11 +206,11 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Relever les routes et fonctionnalités existantes de la console, puis documenter celles qui restent dans le backoffice.  
   **Terminé quand :** les routes existantes sont distinguées des routes planifiées, la navigation Admin est définie et les parcours propriétaire/vitrine restent explicitement hors du périmètre Admin.
 
-- [ ] **ISSUE-02 — Définir les contrats d’administration**  
+- [x] **ISSUE-02 — Définir les contrats d’administration**
   Définir les contrats sans dépendance UI pour KPI, clients, souscriptions, promotions, paiements, comptes, rôles, permissions, paramètres et audit.  
   **Terminé quand :** chaque vue prévue dispose d’un port/adaptateur identifié et les statuts métier sont documentés.
 
-- [ ] **ISSUE-03 — Définir les formules et périodes des KPI**  
+- [x] **ISSUE-03 — Définir les formules et périodes des KPI**
   Documenter les définitions de chiffre d’affaires, clients, souscriptions, renouvellements, résiliations et comparaisons.  
   **Terminé quand :** unités, périodes, fuseau, règles d’inclusion et états de données manquantes sont spécifiés.
 

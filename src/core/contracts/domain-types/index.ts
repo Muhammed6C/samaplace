@@ -120,6 +120,230 @@ export interface User {
   status: 'ACTIVE' | 'DISABLED';
 }
 
+/** Portée des droits d'administration de la plateforme, distincte des droits tenant. */
+export type PlatformPermissionCode =
+  | 'dashboard:read'
+  | 'clients:read' | 'clients:manage'
+  | 'subscriptions:read' | 'subscriptions:manage'
+  | 'promotions:read' | 'promotions:manage'
+  | 'payments:read' | 'payments:manage'
+  | 'accounts:read' | 'accounts:manage'
+  | 'roles:read' | 'roles:manage'
+  | 'audit:read'
+  | 'settings:read' | 'settings:manage';
+
+/** Projection non sensible d'un compte opérateur du backoffice plateforme. */
+export interface PlatformAdminAccount {
+  id: EntityId;
+  userId: EntityId;
+  fullName: string;
+  phone: string;
+  email?: string;
+  roleIds: EntityId[];
+  /** INVITED attend l'activation ; DISABLED bloque la connexion ; ACTIVE est autorisé par ses rôles. */
+  status: 'INVITED' | 'ACTIVE' | 'DISABLED';
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Rôle plateforme réutilisable ; SYSTEM ne peut pas être supprimé ni privé de ses droits critiques. */
+export interface PlatformAdminRole {
+  id: EntityId;
+  name: string;
+  description: string;
+  permissionCodes: PlatformPermissionCode[];
+  status: 'ACTIVE' | 'ARCHIVED';
+  systemProtected: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformPermissionDefinition {
+  code: PlatformPermissionCode;
+  domain: 'dashboard' | 'clients' | 'subscriptions' | 'promotions' | 'payments' | 'accounts' | 'roles' | 'audit' | 'settings';
+  risk: 'READ' | 'WRITE' | 'SENSITIVE';
+}
+
+export type PlatformPromotionStatus = 'DRAFT' | 'SCHEDULED' | 'ACTIVE' | 'PAUSED' | 'EXPIRED' | 'ARCHIVED';
+export type PlatformPromoCodeStatus = 'ACTIVE' | 'PAUSED' | 'EXPIRED' | 'ARCHIVED';
+
+export type PlatformPromotionDiscount =
+  | { type: 'PERCENTAGE'; valueBasisPoints: number }
+  | { type: 'FIXED_AMOUNT'; valueFcfa: FcfaAmount };
+
+/** Promotion: DRAFT/SCHEDULED/ACTIVE/PAUSED/EXPIRED/ARCHIVED décrivent son cycle de vie. */
+export interface PlatformPromotion {
+  id: EntityId;
+  name: string;
+  description: string;
+  discount: PlatformPromotionDiscount;
+  planIds: EntityId[];
+  startsAt: string;
+  endsAt: string | null;
+  maxRedemptions: number | null;
+  perClientLimit: number | null;
+  redemptionCount: number;
+  status: PlatformPromotionStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Code de réduction lié à une promotion ; le code est normalisé en majuscules. */
+export interface PlatformPromoCode {
+  id: EntityId;
+  promotionId: EntityId;
+  code: string;
+  status: PlatformPromoCodeStatus;
+  maxRedemptions: number | null;
+  redemptionCount: number;
+  startsAt: string;
+  endsAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PlatformPaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED' | 'DISPUTED';
+export type PlatformPaymentProvider = MobileMoneyProvider | 'BANK' | 'CARD';
+
+/** Projection d'un règlement d'abonnement, sans identifiant de compte ni secret fournisseur. */
+export interface PlatformPaymentTransaction {
+  id: EntityId;
+  tenantId: TenantId;
+  subscriptionId: EntityId | null;
+  amountFcfa: FcfaAmount;
+  feeFcfa: FcfaAmount;
+  currencyCode: 'XOF';
+  provider: PlatformPaymentProvider;
+  status: PlatformPaymentStatus;
+  occurredAt: string;
+  settledAt: string | null;
+  refundedAt: string | null;
+  failureCode: string | null;
+}
+
+export interface PlatformPaymentSettings {
+  enabledProviders: PlatformPaymentProvider[];
+  gracePeriodDays: number;
+  feePercentBasisPoints: number;
+  updatedByUserId: EntityId;
+  updatedAt: string;
+}
+
+export type PlatformSettingValue = string | number | boolean | string[] | null;
+export type PlatformSettingCategory = 'IDENTITY' | 'BILLING' | 'NOTIFICATIONS' | 'SECURITY' | 'INTEGRATIONS';
+
+/** Les secrets ne sont jamais renvoyés en valeur ; seule leur présence est exposée. */
+export interface PlatformSetting {
+  key: string;
+  category: PlatformSettingCategory;
+  value: PlatformSettingValue;
+  secretConfigured?: boolean;
+  updatedByUserId: EntityId;
+  updatedAt: string;
+}
+
+export type PlatformAuditDomain = 'CLIENTS' | 'SUBSCRIPTIONS' | 'PROMOTIONS' | 'PAYMENTS' | 'ACCOUNTS' | 'ROLES' | 'SETTINGS' | 'AUTH';
+
+/** Entrée append-only d'audit plateforme. Les résumés sont préalablement expurgés des secrets. */
+export interface PlatformAuditEvent {
+  id: EntityId;
+  actorUserId: EntityId;
+  actorRole: UserRole;
+  domain: PlatformAuditDomain;
+  action: string;
+  targetId: EntityId | null;
+  result: 'SUCCESS' | 'FAILURE';
+  reason: string | null;
+  beforeSummary: string | null;
+  afterSummary: string | null;
+  occurredAt: string;
+}
+
+export interface PlatformAuditFilter {
+  from?: string;
+  to?: string;
+  actorUserId?: EntityId;
+  domain?: PlatformAuditDomain;
+  action?: string;
+  targetId?: EntityId;
+  result?: PlatformAuditEvent['result'];
+  page?: number;
+  pageSize?: number;
+}
+
+/** Période semi-ouverte [from, to), dans le fuseau IANA indiqué. */
+export interface PlatformAnalyticsPeriod {
+  from: string;
+  to: string;
+  timeZone: string;
+}
+
+export interface PlatformAnalyticsQuery {
+  period: PlatformAnalyticsPeriod;
+  comparisonPeriod?: PlatformAnalyticsPeriod;
+  asOf?: string;
+}
+
+export type PlatformMetricUnit = 'XOF' | 'COUNT' | 'RATE';
+export type PlatformMetricAvailability = 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE';
+
+/** Valeurs nulles signalent une donnée indisponible ; elles ne doivent pas être ramenées à zéro. */
+export interface PlatformMetricValue {
+  value: number | null;
+  previousValue: number | null;
+  absoluteChange: number | null;
+  percentChange: number | null;
+  unit: PlatformMetricUnit;
+  availability: PlatformMetricAvailability;
+}
+
+export interface PlatformDashboardSummary {
+  period: PlatformAnalyticsPeriod;
+  comparisonPeriod: PlatformAnalyticsPeriod | null;
+  asOf: string;
+  metrics: {
+    invoicedFcfa: PlatformMetricValue;
+    collectedFcfa: PlatformMetricValue;
+    refundedFcfa: PlatformMetricValue;
+    netCollectedFcfa: PlatformMetricValue;
+    pendingFcfa: PlatformMetricValue;
+    activeClientCount: PlatformMetricValue;
+    newClientCount: PlatformMetricValue;
+    activeSubscriptionCount: PlatformMetricValue;
+    trialSubscriptionCount: PlatformMetricValue;
+    renewalCount: PlatformMetricValue;
+    cancellationCount: PlatformMetricValue;
+    failedPaymentCount: PlatformMetricValue;
+  };
+}
+
+export interface PlatformRevenueSeriesPoint {
+  periodFrom: string;
+  periodTo: string;
+  invoicedFcfa: number | null;
+  collectedFcfa: number | null;
+  refundedFcfa: number | null;
+  netCollectedFcfa: number | null;
+  pendingFcfa: number | null;
+  availability: PlatformMetricAvailability;
+}
+
+export interface PlatformActivitySeriesPoint {
+  periodFrom: string;
+  periodTo: string;
+  newClientCount: number | null;
+  activeSubscriptionCount: number | null;
+  failedPaymentCount: number | null;
+  availability: PlatformMetricAvailability;
+}
+
+export interface PlatformPlanPopularity {
+  planId: EntityId;
+  subscriptionCount: number;
+  shareBasisPoints: number | null;
+}
+
 export interface SupportGrant {
   grantId: string;
   superAdminUserId: EntityId;
