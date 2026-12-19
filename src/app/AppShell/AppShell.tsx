@@ -23,6 +23,7 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
     { label: 'Promotions et codes', to: '/saas/promotions', icon: BadgePercent },
     { label: 'Paiements', to: '/saas/payments', icon: CreditCard },
     { label: 'Règles de paiement', to: '/saas/settings/payments', icon: CreditCard },
+    { label: 'Comptes administrateurs', to: '/saas/accounts', icon: UsersRound },
     { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Clock3 },
   ] },
 ];

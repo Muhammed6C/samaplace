@@ -3,6 +3,7 @@ import { localSubscriptionAdminAdapter } from '@modules/saas-console/infrastruct
 import { localOwnerRegistrationAdapter } from '@modules/saas-console/infrastructure/local-owner-registration.adapter';
 import { localPromotionAdminAdapter } from '@modules/saas-console/infrastructure/local-promotion-admin.adapter';
 import { localPaymentAdminAdapter } from '@modules/saas-console/infrastructure/local-payment-admin.adapter';
+import { localPlatformAccountAdapter } from '@modules/saas-console/infrastructure/local-platform-account.adapter';
 
 const saasTenantOperations = {
   listTenants: () => localTenantAdapter.listTenants(),
@@ -27,6 +28,9 @@ const saasTenantOperations = {
   getPlatformPayment: localPaymentAdminAdapter.getPlatformPayment.bind(localPaymentAdminAdapter),
   getPaymentSettings: localPaymentAdminAdapter.getPaymentSettings.bind(localPaymentAdminAdapter),
   savePaymentSettings: localPaymentAdminAdapter.savePaymentSettings.bind(localPaymentAdminAdapter),
+  listPlatformAccounts: localPlatformAccountAdapter.listPlatformAccounts.bind(localPlatformAccountAdapter),
+  getPlatformAccount: localPlatformAccountAdapter.getPlatformAccount.bind(localPlatformAccountAdapter),
+  updatePlatformAccountStatus: localPlatformAccountAdapter.updatePlatformAccountStatus.bind(localPlatformAccountAdapter),
 };
 
 export function useSaasTenants() {

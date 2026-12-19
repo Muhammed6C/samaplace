@@ -1,9 +1,20 @@
-import type { AuthSession, EntityId, SupportGrant, TenantId } from '@core/contracts/domain-types';
+import type { AuthSession, EntityId, PlatformAdminAccount, SupportGrant, TenantId } from '@core/contracts/domain-types';
 import type { AuthPort } from '@core/contracts/ports';
 import { db } from '@core/persistence/indexeddb/schema';
 import { localPrefs } from '@core/persistence/local-storage';
 import { auditService } from '@core/audit';
 import { simulateNetworkLatency } from '@core/sandbox';
+
+async function updatePlatformLastLogin(user: { id: string; fullName: string; phone: string; role: string; status: string }) {
+  if (user.role !== 'SAMAPLACE_ADMIN') return;
+  const now = new Date().toISOString();
+  const id = `acct_${user.id}`;
+  const account = await db.platformAdminAccounts.get(id);
+  const record: PlatformAdminAccount = account
+    ? { ...account, lastLoginAt: now, updatedAt: now }
+    : { id, userId: user.id, fullName: user.fullName, phone: user.phone, roleIds: [], status: user.status === 'ACTIVE' ? 'ACTIVE' : 'DISABLED', lastLoginAt: now, createdAt: now, updatedAt: now };
+  await db.platformAdminAccounts.put(record);
+}
 
 export class LocalAuthAdapter implements AuthPort {
   async loginWithCredentials(phone: string, _secret: string): Promise<AuthSession> {
@@ -13,6 +24,7 @@ export class LocalAuthAdapter implements AuthPort {
       throw new Error('Compte introuvable ou désactivé.');
     }
 
+    await updatePlatformLastLogin(user);
     const session: AuthSession = {
       sessionId: `sess_${Date.now()}`,
       user,
@@ -46,9 +58,10 @@ export class LocalAuthAdapter implements AuthPort {
       throw new Error('Code OTP invalide ou expiré.');
     }
     const user = await db.users.where('phone').equals(challenge.phone).first();
-    if (!user) {
+    if (!user || user.status !== 'ACTIVE') {
       throw new Error('Aucun occupant associé à ce numéro.');
     }
+    await updatePlatformLastLogin(user);
     const session: AuthSession = {
       sessionId: `sess_${Date.now()}`,
       user,
