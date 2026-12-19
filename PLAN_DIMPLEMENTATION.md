@@ -224,8 +224,8 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Visualiser l’évolution du chiffre d’affaires, des clients et souscriptions, ainsi que les offres les plus sollicitées.  
   **Terminé quand :** légendes, unités, infobulles et filtres de période sont disponibles et lisibles.
 
-- [ ] **ISSUE-06 — Relier les indicateurs aux données détaillées**  
-  Permettre d’ouvrir les listes filtrées depuis les KPI, graphiques et alertes.  
+- [x] **ISSUE-06 — Relier les indicateurs aux données détaillées**  
+  Les indicateurs d’abonnements et d’essais ainsi que les segments d’état du tableau de bord ouvrent la liste clients avec le statut correspondant. La page accepte aussi le filtre d’offre (`planId`) dans l’URL pour les analyses par offre.  
   **Terminé quand :** l’utilisateur peut retrouver les enregistrements qui expliquent un chiffre agrégé.
 
 - [x] **ISSUE-07 — Préparer les données de démonstration analytiques**

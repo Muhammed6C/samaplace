@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import type { SubscriptionPlan, Tenant, TenantSubscription, User } from '@core/contracts/domain-types';
 import { Card, Field, Message, SelectField } from '@shared/design-system';
@@ -38,11 +38,13 @@ function formatDate(value: string) {
 }
 
 export function SaasTenantsPage() {
+  const [searchParams] = useSearchParams();
   const { listTenants, listSubscriptions, listPlans, listUsers } = useSaasTenants();
   const [data, setData] = useState<TenantListData | null>(null);
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<StateFilter>('ALL');
-  const [planId, setPlanId] = useState('ALL');
+  const requestedStatus = searchParams.get('status');
+  const [status, setStatus] = useState<StateFilter>(['TRIAL', 'ACTIVE', 'EXPIRED', 'SUSPENDED'].includes(requestedStatus ?? '') ? requestedStatus as StateFilter : 'ALL');
+  const [planId, setPlanId] = useState(searchParams.get('planId') || 'ALL');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
