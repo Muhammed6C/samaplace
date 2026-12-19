@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import type { SubscriptionPlan, Tenant, TenantSubscription, User } from '@core/contracts/domain-types';
 import { Card, Field, Message, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
@@ -163,9 +164,11 @@ export function SaasTenantsPage() {
                 </div>
                 <Link
                   to={`/saas/tenants/${tenant.id}`}
-                  className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-bouton border border-bordure-champ px-4 text-sm font-semibold text-primaire no-underline hover:bg-accent-doux"
+                  aria-label={`Ouvrir ${tenant.name}`}
+                  title="Ouvrir la fiche client"
+                  className="grid size-11 shrink-0 place-items-center rounded-xl border border-bordure-champ text-primaire no-underline transition hover:bg-accent-doux"
                 >
-                  Consulter
+                  <ArrowUpRight size={18} aria-hidden="true" />
                 </Link>
               </Card>
             );

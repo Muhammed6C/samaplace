@@ -101,7 +101,7 @@ function ChangePill({ value }: { value: number }) {
 function RevenueChart({ points }: { points: MonthPoint[] }) {
   return (
     <div className="mt-5">
-      <div className="flex items-center gap-2 text-xs font-medium text-encre-douce"><span className="size-2.5 rounded-full bg-primaire" aria-hidden="true" /> Chiffre d’affaires encaissé</div>
+      <div className="flex items-center gap-2 text-xs font-medium text-encre-douce"><span className="size-2.5 rounded-full bg-primaire" aria-hidden="true" /> CA encaissé</div>
       <div className="mt-3 h-[260px] w-full" role="img" aria-label="Évolution mensuelle du chiffre d’affaires encaissé dans les données de démonstration">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={points} margin={{ top: 12, right: 12, bottom: 2, left: 0 }}>
@@ -206,7 +206,7 @@ export function SaasConsolePage() {
           <div>
             <p className="text-sm font-semibold text-primaire">Administration SamaPlace</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-encre sm:text-3xl">Vue d’ensemble</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-encre-douce">Les indicateurs de la plateforme, enrichis avec des comptes de démonstration répartis dans les régions du Sénégal.</p>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-encre-douce">Vue globale de l’activité SamaPlace.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="dashboard-period">Période d’analyse</label>
@@ -221,17 +221,17 @@ export function SaasConsolePage() {
 
       {data && analytics && <>
         <section aria-label="Indicateurs clés" className="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-          <StatCard label="CA encaissé" value={`${formatMoney(analytics.currentRevenue)} FCFA`} change={analytics.revenueChange} caption={`${analytics.currentPayments} paiements démo · vs mois passé`} icon={<CreditCard size={20} />} />
-          <StatCard label="Nouveaux clients" value={String(analytics.currentClients)} change={analytics.clientChange} caption={`sur la période · ${data.tenants.length} au total`} icon={<Users size={20} />} tone="text-succes-texte" />
-          <StatCard label="Abonnements actifs" value={String(analytics.activeSubscriptions)} caption={`${analytics.counts.TRIAL} compte${analytics.counts.TRIAL > 1 ? 's' : ''} en période d’essai`} icon={<CheckCircle2 size={20} />} tone="text-succes-texte" />
-          <StatCard label="En période d’essai" value={String(analytics.counts.TRIAL)} caption={`${analytics.expiring.length} échéance${analytics.expiring.length === 1 ? '' : 's'} dans les 30 jours`} icon={<Clock3 size={20} />} tone="text-attente" />
+          <StatCard label="CA encaissé" value={`${formatMoney(analytics.currentRevenue)} FCFA`} change={analytics.revenueChange} caption={`${analytics.currentPayments} paiements démo · M-1`} icon={<CreditCard size={20} />} />
+          <StatCard label="Nouveaux clients" value={String(analytics.currentClients)} change={analytics.clientChange} caption={`Période · ${data.tenants.length} total`} icon={<Users size={20} />} tone="text-succes-texte" />
+          <StatCard label="Abonnements actifs" value={String(analytics.activeSubscriptions)} caption={`${analytics.counts.TRIAL} essais en cours`} icon={<CheckCircle2 size={20} />} tone="text-succes-texte" />
+          <StatCard label="Essais gratuits" value={String(analytics.counts.TRIAL)} caption={`${analytics.expiring.length} échéances · 30 j`} icon={<Clock3 size={20} />} tone="text-attente" />
         </section>
 
         <section aria-label="Graphiques de performance" className="grid min-w-0 gap-5 xl:grid-cols-2">
           <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="revenue-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Performance financière</p><h2 id="revenue-title" className="mt-1 text-lg font-bold text-encre sm:text-xl">Chiffre d’affaires encaissé</h2><p className="mt-1 text-sm text-encre-douce">Évolution des encaissements mensuels en FCFA · données fictives</p></div>
-              <Link to="/saas/tenants" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-bordure px-3 text-xs font-semibold text-encre no-underline transition hover:bg-fond">Voir les clients <ArrowRight size={14} aria-hidden="true" /></Link>
+              <div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Finance</p><h2 id="revenue-title" className="mt-1 text-lg font-bold text-encre sm:text-xl">CA encaissé</h2><p className="mt-1 text-sm text-encre-douce">Tendance mensuelle · FCFA · démo</p></div>
+              <Link to="/saas/tenants" aria-label="Voir les clients" title="Voir les clients" className="grid size-10 shrink-0 place-items-center rounded-xl border border-bordure text-encre-douce transition hover:bg-fond hover:text-primaire"><ArrowUpRight size={17} aria-hidden="true" /></Link>
             </div>
             <RevenueChart points={analytics.points} />
           </Card>
@@ -261,7 +261,7 @@ export function SaasConsolePage() {
                 return <li key={plan.id}><div className="flex items-center justify-between gap-3 text-sm"><span className="flex min-w-0 items-center gap-2.5"><span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: PLAN_COLORS[index % PLAN_COLORS.length] }} /><span className="truncate font-semibold text-encre">{plan.name}</span></span><span className="shrink-0 text-xs text-encre-douce">{count} · {share} %</span></div><p className="ml-5 mt-1 text-xs text-encre-douce">{formatMoney(plan.priceFcfa)} FCFA / {plan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}</p></li>;
               })}</ol>
               </> : <p className="mt-5 rounded-xl bg-fond p-4 text-sm text-encre-douce">Aucun abonnement enregistré pour le moment.</p>}
-              <Link to="/saas/plans" className="mt-5 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primaire no-underline hover:underline">Gérer les offres <ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link to="/saas/plans" aria-label="Gérer les offres" title="Gérer les offres" className="mt-5 grid size-10 place-items-center rounded-xl text-primaire transition hover:bg-accent-doux"><ArrowUpRight size={17} aria-hidden="true" /></Link>
             </Card>
 
             <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="health-title">
@@ -274,14 +274,14 @@ export function SaasConsolePage() {
                 const tenant = data.tenants.find((item) => item.id === subscription.tenant_id);
                 return <li key={subscription.id} className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-amber-950">{tenant?.name ?? 'Client'}</span><time className="shrink-0 text-amber-800" dateTime={subscription.endsAt ?? undefined}>{subscription.endsAt ? formatDate(subscription.endsAt) : ''}</time></li>;
               })}</ul></div>}
-              <Link to="/saas/tenants" className="mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primaire no-underline hover:underline">Explorer les clients <ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link to="/saas/tenants" aria-label="Explorer les clients" title="Explorer les clients" className="mt-4 grid size-10 place-items-center rounded-xl text-primaire transition hover:bg-accent-doux"><ArrowUpRight size={17} aria-hidden="true" /></Link>
             </Card>
         </section>
 
         <Card as="section" className="overflow-hidden" aria-labelledby="recent-clients-title">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bordure px-5 py-4 sm:px-6">
             <div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Activité récente</p><h2 id="recent-clients-title" className="mt-1 text-lg font-bold text-encre">Derniers clients</h2></div>
-            <Link to="/saas/tenants" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-bordure px-3 text-sm font-semibold text-encre no-underline transition hover:bg-fond">Tous les clients <ArrowRight size={15} aria-hidden="true" /></Link>
+            <Link to="/saas/tenants" aria-label="Tous les clients" title="Tous les clients" className="grid size-10 place-items-center rounded-xl border border-bordure text-encre-douce transition hover:bg-fond hover:text-primaire"><ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
           {analytics.recentTenants.length === 0 ? <div className="p-6 text-sm text-encre-douce">Aucun client n’est encore enregistré.</div> : <div className="overflow-x-auto"><table className="w-full min-w-[640px] border-collapse text-left text-sm"><thead className="bg-fond/70 text-xs uppercase tracking-wide text-encre-douce"><tr><th className="px-5 py-3 font-semibold sm:px-6">Client</th><th className="px-4 py-3 font-semibold">Localité</th><th className="px-4 py-3 font-semibold">Offre</th><th className="px-4 py-3 font-semibold">Inscription</th><th className="px-5 py-3 text-right font-semibold sm:px-6">Statut</th></tr></thead><tbody className="divide-y divide-bordure">{analytics.recentTenants.map((tenant) => {
             const subscription = analytics.subscriptionByTenant.get(tenant.id);
@@ -291,7 +291,7 @@ export function SaasConsolePage() {
           })}</tbody></table></div>}
         </Card>
 
-        <p className="flex items-start gap-2 px-1 text-xs leading-5 text-encre-douce"><Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" /> Les comptes suffixés « Démo » et les encaissements affichés sont fictifs. Le revenu récurrent est estimé à partir des abonnements actifs et du tarif courant des offres ; il ne représente pas les paiements réellement encaissés.</p>
+        <p className="flex items-center gap-2 px-1 text-xs text-encre-douce"><Info size={14} className="shrink-0" aria-hidden="true" /><span title="Les comptes suffixés Démo et les encaissements sont fictifs. Le CA affiché ne représente pas les paiements réellement encaissés.">Données de démo</span></p>
       </>}
     </main>
   );
