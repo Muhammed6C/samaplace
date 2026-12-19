@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, Building2, Check, EyeOff, Globe2, Pencil, Plus, UsersRound } from 'lucide-react';
 import type { SubscriptionPlan, TenantSubscription } from '@core/contracts/domain-types';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
-import { Button, Card, ConfirmDialog, EmptyState, Field, Message, SelectField } from '@shared/design-system';
+import { Button, Card, ConfirmDialog, EmptyState, Field, Message, Modal, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
 type PlanForm = {
@@ -157,16 +157,15 @@ export function SaasPlansPage() {
       {error && <Message ton="erreur" titre="Une action a échoué">{error}</Message>}
       {notice && <Message ton="succes" titre="C’est enregistré">{notice}</Message>}
 
-      {form && (
-        <Card as="section" className="p-4 sm:p-6" aria-labelledby="plan-form-title">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div>
-              <h2 id="plan-form-title" className="text-lg font-bold text-encre">{form.id ? 'Modifier l’offre' : 'Nouvelle offre'}</h2>
-              <p className="mt-1 text-sm text-encre-douce">Les changements s’appliquent aux prochaines inscriptions.</p>
-            </div>
-            <Button variante="discret" taille="compact" onClick={() => setForm(null)}>Fermer</Button>
-          </div>
-          <form onSubmit={(event) => void handleSave(event)} className="grid gap-4 md:grid-cols-2">
+      <Modal
+        open={form !== null}
+        titre={form?.id ? 'Modifier l’offre' : 'Créer une offre'}
+        onClose={() => setForm(null)}
+        className="max-w-2xl"
+      >
+        {form && <>
+          <p className="text-sm text-encre-douce">Les changements s’appliquent aux prochaines souscriptions.</p>
+          <form onSubmit={(event) => void handleSave(event)} className="grid gap-4 sm:grid-cols-2">
             <Field libelle="Nom de l’offre" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required maxLength={60} />
             <SelectField
               libelle="Statut"
@@ -177,7 +176,7 @@ export function SaasPlansPage() {
                 { valeur: 'ACTIVE', libelle: 'Publiée' },
               ]}
             />
-            <div className="md:col-span-2">
+            <div className="sm:col-span-2">
               <Field libelle="Description" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={240} />
             </div>
             <Field libelle={`Prix de l’abonnement en FCFA · ${form.billingPeriod === 'MONTHLY' ? 'par mois' : 'par an'}`} type="number" min="0" step="1" value={form.priceFcfa} onChange={(event) => setForm({ ...form, priceFcfa: event.target.value })} required />
@@ -192,16 +191,16 @@ export function SaasPlansPage() {
             />
             <Field libelle="Nombre maximal de locaux" type="number" min="1" step="1" value={form.maxSpaces} onChange={(event) => setForm({ ...form, maxSpaces: event.target.value })} required />
             <Field libelle="Nombre maximal de membres" type="number" min="1" step="1" value={form.maxUsers} onChange={(event) => setForm({ ...form, maxUsers: event.target.value })} required />
-            <div className="md:col-span-2">
+            <div className="sm:col-span-2">
               <Field libelle="Fonctionnalités (séparées par des virgules)" value={form.features} onChange={(event) => setForm({ ...form, features: event.target.value })} aide="Exemple : Gestion multi-sites, Import de locaux" />
             </div>
-            <div className="flex flex-wrap gap-3 md:col-span-2">
+            <div className="flex flex-wrap gap-3 sm:col-span-2">
               <Button type="submit" chargement={isSaving} texteChargement="Enregistrement…">Enregistrer l’offre</Button>
-              <Button type="button" variante="secondaire" onClick={() => setForm(null)}>Annuler</Button>
+              <Button type="button" variante="secondaire" disabled={isSaving} onClick={() => setForm(null)}>Annuler</Button>
             </div>
           </form>
-        </Card>
-      )}
+        </>}
+      </Modal>
 
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Chargement des offres">
