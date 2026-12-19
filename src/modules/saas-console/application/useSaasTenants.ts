@@ -1,6 +1,7 @@
 import { localTenantAdapter } from '@modules/saas-console/infrastructure/local-tenant.adapter';
 import { localSubscriptionAdminAdapter } from '@modules/saas-console/infrastructure/local-subscription-admin.adapter';
 import { localOwnerRegistrationAdapter } from '@modules/saas-console/infrastructure/local-owner-registration.adapter';
+import { localPromotionAdminAdapter } from '@modules/saas-console/infrastructure/local-promotion-admin.adapter';
 
 const saasTenantOperations = {
   listTenants: () => localTenantAdapter.listTenants(),
@@ -16,6 +17,11 @@ const saasTenantOperations = {
   registerOwner: localOwnerRegistrationAdapter.registerOwner.bind(localOwnerRegistrationAdapter),
   createTenant: localTenantAdapter.createTenant.bind(localTenantAdapter),
   updateModules: localTenantAdapter.updateTenantModules.bind(localTenantAdapter),
+  listPromotions: () => localPromotionAdminAdapter.listPromotions(),
+  getPromotion: (id: string) => localPromotionAdminAdapter.getPromotion(id),
+  savePromotion: localPromotionAdminAdapter.savePromotion.bind(localPromotionAdminAdapter),
+  listPromoCodes: (promotionId?: string) => localPromotionAdminAdapter.listPromoCodes(promotionId),
+  savePromoCode: localPromotionAdminAdapter.savePromoCode.bind(localPromotionAdminAdapter),
 };
 
 export function useSaasTenants() {

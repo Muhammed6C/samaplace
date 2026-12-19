@@ -20,6 +20,7 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
   { label: 'Gestion de la plateforme', items: [
     { label: 'Clients', to: '/saas/tenants', icon: UsersRound },
     { label: 'Offres et abonnements', to: '/saas/plans', icon: BadgePercent },
+    { label: 'Promotions et codes', to: '/saas/promotions', icon: BadgePercent },
     { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Clock3 },
   ] },
 ];
