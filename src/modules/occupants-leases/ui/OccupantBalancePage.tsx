@@ -10,7 +10,12 @@ import {
   computePaymentReminders,
   type PaymentReminder,
 } from '@modules/occupants-leases/domain/payment-reminders';
+import {
+  listJoinedSpaces,
+  type JoinedSpace,
+} from '@modules/occupants-leases/infrastructure/local-space-invite.adapter';
 import { leasesFr, leasesWo } from '@modules/occupants-leases/i18n/dictionaries';
+import { JoinSpaceForm } from '@modules/occupants-leases/ui/JoinSpaceForm';
 import {
   Badge,
   Button,
@@ -33,10 +38,10 @@ function mapStatusToBadge(
   if (status === 'PAID') {
     return { statut: 'paye', label: t.statusPaid };
   }
-  if (status === 'OVERDUE') {
+  const today = new Date().toISOString().slice(0, 10);
+  if (status === 'OVERDUE' || dueDate < today) {
     return { statut: 'retard', label: t.statusOverdue };
   }
-  const today = new Date().toISOString().slice(0, 10);
   if (status === 'PENDING' && dueDate > today) {
     return { statut: 'nouveau', label: t.statusUpcoming };
   }
@@ -73,6 +78,10 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   const { listInstallments, listLeases, listSpaces } = useOccupantsLeases(ctx);
   const [items, setItems] = useState<Installment[]>([]);
   const [spaceLabelByLeaseId, setSpaceLabelByLeaseId] = useState<Map<string, string>>(() => new Map());
+  const [joinedSpaces, setJoinedSpaces] = useState<JoinedSpace[]>(() =>
+    listJoinedSpaces(ctx.actorUserId),
+  );
+  const [showJoinForm, setShowJoinForm] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const t = i18n.language === 'wo' ? leasesWo : leasesFr;
@@ -124,6 +133,12 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
     return (
       <div className="mx-auto max-w-lg space-y-6 p-4">
         <EmptyState icone="biens" titre={t.emptyTitle} texte={t.emptyDescription} />
+        {isOccupantView && (
+          <JoinSpaceForm
+            actorUserId={ctx.actorUserId}
+            onJoined={(space) => setJoinedSpaces((prev) => [...prev, space])}
+          />
+        )}
       </div>
     );
   }
@@ -205,7 +220,7 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
           </span>
         </div>
 
-        {canPay && (
+        {isOccupantView && canPay && (
           <Button
             variante="primaire"
             icone="payer"
@@ -219,6 +234,40 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
       <Message ton="info" titre={t.privacyTitle}>
         {t.privacyNotice}
       </Message>
+
+      {isOccupantView && (
+        <div className="space-y-3">
+          {joinedSpaces.length === 0 || showJoinForm ? (
+            <>
+              <JoinSpaceForm
+                actorUserId={ctx.actorUserId}
+                onJoined={(space) => {
+                  setJoinedSpaces((prev) => [...prev, space]);
+                  setShowJoinForm(false);
+                }}
+              />
+              {joinedSpaces.length > 0 && (
+                <Button
+                  variante="discret"
+                  taille="compact"
+                  onClick={() => setShowJoinForm(false)}
+                >
+                  {t.hideAddSpaceAction}
+                </Button>
+              )}
+            </>
+          ) : (
+            <Button
+              variante="secondaire"
+              taille="compact"
+              icone="plus"
+              onClick={() => setShowJoinForm(true)}
+            >
+              {t.addSpaceAction}
+            </Button>
+          )}
+        </div>
+      )}
 
       {items.length > 1 && (
         <List titre={t.historyTitle}>

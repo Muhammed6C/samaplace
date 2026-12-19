@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {session?.user.role === 'OCCUPANT' && (
               <>
                 <Link to="/portal/balance" className="text-encre-douce hover:text-primaire no-underline">
-                  Mon Solde
+                  Mon loyer
                 </Link>
                 <Link to="/portal/pay" className="text-encre-douce hover:text-primaire no-underline">
                   Payer

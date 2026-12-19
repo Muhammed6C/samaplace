@@ -24,6 +24,17 @@ export const leasesFr = {
   reminderDueSoonBody: 'Votre loyer de {{period}} ({{amount}}) est attendu dans {{days}} jour(s), le {{date}}. Pensez à le régler à temps.',
   reminderOverdueTitle: 'Loyer en retard',
   reminderOverdueBody: 'Votre loyer de {{period}} ({{amount}}) a {{days}} jour(s) de retard. Réglez-le dès que possible ci-dessous.',
+  joinSpaceTitle: 'Rejoindre un espace',
+  joinSpaceSubtitle: 'Saisissez le code reçu de votre propriétaire pour accéder à votre local.',
+  joinSpaceCodeLabel: 'Code d’invitation',
+  joinSpaceCodeHelp: 'Exemple : SAMA-4F7K',
+  joinSpaceSubmit: 'Rejoindre cet espace',
+  joinSpaceSubmitting: 'Vérification…',
+  joinSpaceInvalidError: 'Ce code n’est pas valide. Demandez-en un nouveau à votre propriétaire.',
+  joinSpaceAlreadyJoinedError: 'Vous avez déjà rejoint cet espace.',
+  joinSpaceSuccess: 'Espace {{space}} ajouté avec succès.',
+  addSpaceAction: 'Ajouter un espace',
+  hideAddSpaceAction: 'Fermer',
 };
 
 export const leasesWo = {
@@ -52,4 +63,15 @@ export const leasesWo = {
   reminderDueSoonBody: 'Sa luwaay bu {{period}} ({{amount}}) dafa war a feyu ci {{days}} fan, ci {{date}}. Fexeel fey ko ci waxtu.',
   reminderOverdueTitle: 'Luwaay bi weesu na waxtu',
   reminderOverdueBody: 'Sa luwaay bu {{period}} ({{amount}}) weesu na waxtu {{days}} fan. Fey ko léegi ci suuf.',
+  joinSpaceTitle: 'Dugg ci benn bérab',
+  joinSpaceSubtitle: 'Bindal kod bi la boroom palaas bi jox ngir gis sa palaas.',
+  joinSpaceCodeLabel: 'Kod bu duggu',
+  joinSpaceCodeHelp: 'Misaal : SAMA-4F7K',
+  joinSpaceSubmit: 'Dugg ci bii bérab',
+  joinSpaceSubmitting: 'Mi ngi seet…',
+  joinSpaceInvalidError: 'Bii kod baaxul. Laajal beneen bu bees sa boroom palaas.',
+  joinSpaceAlreadyJoinedError: 'Dugg nga ci bii bérab ba noppi.',
+  joinSpaceSuccess: 'Bérab bi {{space}} yokk nañu ko.',
+  addSpaceAction: 'Yokk benn bérab',
+  hideAddSpaceAction: 'Tëj',
 };
