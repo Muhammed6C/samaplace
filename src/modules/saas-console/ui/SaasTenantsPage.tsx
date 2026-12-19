@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import type { SubscriptionPlan, Tenant, TenantSubscription, User } from '@core/contracts/domain-types';
 import { Card, Field, Message, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
@@ -82,7 +83,7 @@ export function SaasTenantsPage() {
         if (status !== 'ALL' && currentStatus !== status) return false;
         if (planId !== 'ALL' && subscription?.planId !== planId) return false;
         if (!search) return true;
-        return [tenant.name, tenant.slug, owner?.fullName, owner?.phone].some((value) =>
+        return [tenant.name, tenant.slug, tenant.region, owner?.fullName, owner?.phone].some((value) =>
           value?.toLocaleLowerCase('fr').includes(search)
         );
       })
@@ -94,14 +95,14 @@ export function SaasTenantsPage() {
       <header>
         <Link to="/saas" className="text-sm font-semibold text-lien">← Tableau de bord</Link>
         <h1 className="mt-2 text-2xl font-bold text-encre">Espaces clients</h1>
-        <p className="mt-1 text-sm text-encre-douce">Les propriétaires créent leur espace en libre-service. Vous pouvez suivre ici leur offre et leur statut.</p>
+        <p className="mt-1 text-sm text-encre-douce">Recherchez les comptes clients, leurs localités, leurs offres et leur statut.</p>
       </header>
 
       {error && <Message ton="erreur" titre="Chargement impossible">{error}</Message>}
 
       <Card as="section" className="grid gap-4 p-4 md:grid-cols-[minmax(16rem,1fr)_minmax(12rem,0.6fr)_minmax(12rem,0.6fr)]">
         <Field
-          libelle="Rechercher un espace ou son propriétaire"
+          libelle="Rechercher par nom, localité ou propriétaire"
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -154,7 +155,7 @@ export function SaasTenantsPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-encre-douce">
-                    {owner ? `${owner.fullName} · ${owner.phone}` : 'Propriétaire non renseigné'}
+                    {[tenant.region, owner ? `${owner.fullName} · ${owner.phone}` : 'Propriétaire non renseigné'].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-1 text-xs text-encre-douce">
                     {plan?.name ?? tenant.plan} · Créé le {formatDate(tenant.createdAt)}
@@ -163,9 +164,11 @@ export function SaasTenantsPage() {
                 </div>
                 <Link
                   to={`/saas/tenants/${tenant.id}`}
-                  className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-bouton border border-bordure-champ px-4 text-sm font-semibold text-primaire no-underline hover:bg-accent-doux"
+                  aria-label={`Ouvrir ${tenant.name}`}
+                  title="Ouvrir la fiche client"
+                  className="grid size-11 shrink-0 place-items-center rounded-xl border border-bordure-champ text-primaire no-underline transition hover:bg-accent-doux"
                 >
-                  Consulter
+                  <ArrowUpRight size={18} aria-hidden="true" />
                 </Link>
               </Card>
             );

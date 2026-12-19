@@ -172,6 +172,7 @@ export function SaasTenantDetailPage() {
                 <div><dt className="text-encre-douce">Propriétaire</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.fullName ?? 'Non renseigné'}</dd></div>
                 <div><dt className="text-encre-douce">Téléphone</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.phone ?? 'Non renseigné'}</dd></div>
                 <div><dt className="text-encre-douce">Type d’organisation</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.type}</dd></div>
+                <div><dt className="text-encre-douce">Localité</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.region ?? 'Non renseignée'}</dd></div>
                 <div><dt className="text-encre-douce">Statut du compte</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.status === 'ACTIVE' ? 'Ouvert' : 'Suspendu'}</dd></div>
               </dl>
             </Card>
