@@ -250,7 +250,7 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Construire la liste filtrable et le détail des transactions disponibles.  
   **Terminé quand :** statuts, montants, devise et liens client/abonnement sont présentés sans données sensibles.
 
-- [ ] **ISSUE-12 — Configurer les règles de paiement**  
+- [x] **ISSUE-12 — Configurer les règles de paiement**  
   Gérer les options et paramètres supportés par le prototype.  
   **Terminé quand :** les réglages sont validés, leur état simulé/réel est explicite et les changements sensibles sont audités.
 

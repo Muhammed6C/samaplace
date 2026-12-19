@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
-  BadgePercent, Clock3, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose,
+  BadgePercent, Clock3, CreditCard, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, UsersRound, X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,8 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
     { label: 'Clients', to: '/saas/tenants', icon: UsersRound },
     { label: 'Offres et abonnements', to: '/saas/plans', icon: BadgePercent },
     { label: 'Promotions et codes', to: '/saas/promotions', icon: BadgePercent },
+    { label: 'Paiements', to: '/saas/payments', icon: CreditCard },
+    { label: 'Règles de paiement', to: '/saas/settings/payments', icon: CreditCard },
     { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Clock3 },
   ] },
 ];
