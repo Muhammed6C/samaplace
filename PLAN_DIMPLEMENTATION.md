@@ -234,12 +234,12 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 ### Étape 2 — Clients, abonnements et revenus
 
-- [ ] **ISSUE-08 — Administrer les clients**  
-  Construire recherche, filtres, liste, fiche client et actions autorisées.  
+- [x] **ISSUE-08 — Administrer les clients**  
+  Recherche, filtres par statut et offre, liste et fiche client disponibles. Suspension/réactivation confirmée, motif obligatoire pour suspendre, données conservées et historique de souscription consultable.  
   **Terminé quand :** les actions sont confirmées, motivées si nécessaire et journalisées.
 
-- [ ] **ISSUE-09 — Gérer les abonnements et le catalogue d’offres**  
-  Configurer prix, périodicité, limites, essais, statuts et changements d’offre.  
+- [x] **ISSUE-09 — Gérer les abonnements et le catalogue d’offres**  
+  Le catalogue valide les prix et limites, gère les statuts et la période d’essai. Un aperçu confirmé présente les valeurs avant enregistrement et précise l’impact sur les souscriptions existantes ; l’archivage et le changement d’offre affichent aussi leurs conséquences.  
   **Terminé quand :** les validations, aperçus et conséquences sur les clients existants sont visibles.
 
 - [ ] **ISSUE-10 — Gérer réductions et codes promotionnels**  

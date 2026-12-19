@@ -105,6 +105,10 @@ export function SaasTenantDetailPage() {
   async function confirmStatusChange() {
     if (!data) return;
     const nextStatus = data.tenant.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED';
+    if (nextStatus === 'SUSPENDED' && !suspensionReason.trim()) {
+      setError('Un motif est obligatoire pour suspendre un espace client.');
+      return;
+    }
     setIsSaving(true);
     setError(null);
     setNotice(null);
@@ -260,10 +264,11 @@ export function SaasTenantDetailPage() {
       >
         {data?.tenant.status !== 'SUSPENDED' && (
           <Field
-            libelle="Motif (facultatif)"
+            libelle="Motif de suspension (obligatoire)"
             value={suspensionReason}
             onChange={(event) => setSuspensionReason(event.target.value)}
             maxLength={200}
+            required
           />
         )}
       </ConfirmDialog>

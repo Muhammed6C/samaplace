@@ -40,6 +40,7 @@ export function SaasPlansPage() {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [subscriptions, setSubscriptions] = useState<TenantSubscription[]>([]);
   const [form, setForm] = useState<PlanForm | null>(null);
+  const [planPreview, setPlanPreview] = useState<PlanForm | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,22 +91,29 @@ export function SaasPlansPage() {
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form) return;
+    setError(null);
+    setPlanPreview(form);
+  }
+
+  async function confirmSavePlan() {
+    if (!planPreview) return;
     setIsSaving(true);
     setError(null);
     setNotice(null);
     try {
       await savePlan({
-        id: form.id,
-        name: form.name.trim(),
-        description: form.description.trim(),
-        priceFcfa: Number(form.priceFcfa),
-        billingPeriod: form.billingPeriod,
-        limits: { maxSpaces: Number(form.maxSpaces), maxUsers: Number(form.maxUsers) },
-        features: form.features.split(',').map((feature) => feature.trim()).filter(Boolean),
-        status: form.status,
+        id: planPreview.id,
+        name: planPreview.name.trim(),
+        description: planPreview.description.trim(),
+        priceFcfa: Number(planPreview.priceFcfa),
+        billingPeriod: planPreview.billingPeriod,
+        limits: { maxSpaces: Number(planPreview.maxSpaces), maxUsers: Number(planPreview.maxUsers) },
+        features: planPreview.features.split(',').map((feature) => feature.trim()).filter(Boolean),
+        status: planPreview.status,
       });
       await refresh();
       setForm(null);
+      setPlanPreview(null);
       setNotice('L’offre a été enregistrée.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'L’offre n’a pas pu être enregistrée.');
@@ -201,6 +209,20 @@ export function SaasPlansPage() {
           </form>
         </>}
       </Modal>
+
+      <ConfirmDialog
+        open={planPreview !== null}
+        titre={planPreview?.id ? 'Confirmer les changements de l’offre ?' : 'Confirmer la création de l’offre ?'}
+        message={planPreview
+          ? `${planPreview.name.trim() || 'Offre sans nom'} · ${Number(planPreview.priceFcfa).toLocaleString('fr-SN')} FCFA / ${planPreview.billingPeriod === 'MONTHLY' ? 'mois' : 'an'} · ${planPreview.maxSpaces} locaux · ${planPreview.maxUsers} membres. Les changements du catalogue ne modifient pas automatiquement les abonnements déjà souscrits.`
+          : ''}
+        confirmation="Confirmer et enregistrer"
+        chargement={isSaving}
+        onClose={() => setPlanPreview(null)}
+        onConfirm={() => void confirmSavePlan()}
+      >
+        {planPreview?.id && <p className="text-sm text-encre-douce">Cette offre est actuellement associée à {subscriptions.filter((subscription) => subscription.planId === planPreview.id).length} abonnement(s). Leurs quotas et leur cycle ne changeront pas automatiquement.</p>}
+      </ConfirmDialog>
 
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Chargement des offres">
