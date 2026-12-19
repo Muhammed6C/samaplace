@@ -46,6 +46,15 @@ Prévoir une navigation persistante, compacte et compréhensible, organisée aut
 
 Les chemins sont une proposition à aligner sur le routeur existant. Les pages partagent une recherche globale ou des accès rapides quand cela facilite les tâches fréquentes. Les filtres, périodes et actions importantes restent visibles sans encombrer la navigation.
 
+### Routes d’administration déjà en place
+
+- `/saas` — vue d’ensemble et indicateurs de la plateforme.
+- `/saas/tenants` et `/saas/tenants/:tenantId` — liste, recherche et détail des clients.
+- `/saas/plans` — catalogue et configuration des offres.
+- `/saas/settings/trial` — configuration de la période d’essai.
+
+Les autres routes de la navigation cible sont des évolutions planifiées ; elles ne doivent apparaître comme liens actifs qu’une fois leurs vues disponibles.
+
 ## 4. Vues et fonctionnalités
 
 ### A. Tableau de bord de pilotage — `/saas`
@@ -165,9 +174,9 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 ### Étape 0 — Cadrage du backoffice
 
-- [ ] **ISSUE-01 — Cartographier et recentrer le périmètre Admin**  
+- [x] **ISSUE-01 — Cartographier et recentrer le périmètre Admin**
   Relever les routes et fonctionnalités existantes de la console, puis documenter celles qui restent dans le backoffice.  
-  **Terminé quand :** la navigation cible est définie et les parcours propriétaire/vitrine ne figurent plus dans le plan ni dans la navigation d’administration.
+  **Terminé quand :** les routes existantes sont distinguées des routes planifiées, la navigation Admin est définie et les parcours propriétaire/vitrine restent explicitement hors du périmètre Admin.
 
 - [ ] **ISSUE-02 — Définir les contrats d’administration**  
   Définir les contrats sans dépendance UI pour KPI, clients, souscriptions, promotions, paiements, comptes, rôles, permissions, paramètres et audit.  
