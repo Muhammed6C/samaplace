@@ -15,7 +15,7 @@ import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants
 
 type DashboardData = { tenants: Tenant[]; subscriptions: TenantSubscription[]; plans: SubscriptionPlan[] };
 type Range = 6 | 12;
-type MonthPoint = { key: string; label: string; revenue: number; mrr: number; clients: number; subscriptions: number; failedPayments: number; successfulPayments: number };
+type MonthPoint = { key: string; label: string; revenue: number; clients: number; subscriptions: number; failedPayments: number; successfulPayments: number };
 type SubscriptionState = 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'SUSPENDED';
 
 const STATES: SubscriptionState[] = ['ACTIVE', 'TRIAL', 'EXPIRED', 'SUSPENDED'];
@@ -51,28 +51,14 @@ function monthKey(date: Date) {
 }
 
 function makeMonthPoints(data: DashboardData, range: Range, now: Date): MonthPoint[] {
-  const planById = new Map(data.plans.map((plan) => [plan.id, plan]));
   const revenueByMonth = new Map(adminDashboardDemoRevenue.map((entry) => [entry.monthKey, entry]));
-  const activeTenantIds = new Set(data.tenants.filter((tenant) => tenant.status === 'ACTIVE').map((tenant) => tenant.id));
   return Array.from({ length: range }, (_, index) => {
     const date = new Date(now.getFullYear(), now.getMonth() - range + index + 1, 1);
     const key = monthKey(date);
-    const nextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1);
-    const subscriptions = data.subscriptions.filter((subscription) => {
-      const started = new Date(subscription.startsAt) < nextMonth;
-      const notEnded = !subscription.endsAt || new Date(subscription.endsAt) >= date;
-      return subscription.status === 'ACTIVE' && activeTenantIds.has(subscription.tenant_id) && started && notEnded;
-    });
-    const mrr = subscriptions.reduce((total, subscription) => {
-      const plan = planById.get(subscription.planId);
-      if (!plan) return total;
-      return total + (plan.billingPeriod === 'YEARLY' ? plan.priceFcfa / 12 : plan.priceFcfa);
-    }, 0);
     return {
       key,
       label: new Intl.DateTimeFormat('fr-SN', { month: 'short', year: '2-digit' }).format(date).replace('.', ''),
       revenue: revenueByMonth.get(key)?.collectedFcfa ?? 0,
-      mrr,
       clients: data.tenants.filter((tenant) => monthKey(new Date(tenant.createdAt)) === key).length,
       subscriptions: data.subscriptions.filter((subscription) => monthKey(new Date(subscription.createdAt)) === key).length,
       failedPayments: revenueByMonth.get(key)?.failedPayments ?? 0,
@@ -192,9 +178,6 @@ export function SaasConsolePage() {
     const currentRevenue = points[points.length - 1]?.revenue ?? 0;
     const previousRevenue = points[points.length - 2]?.revenue ?? 0;
     const revenueChange = previousRevenue ? Math.round(((currentRevenue - previousRevenue) / previousRevenue) * 100) : undefined;
-    const currentMrr = points[points.length - 1]?.mrr ?? 0;
-    const previousMrr = points[points.length - 2]?.mrr ?? 0;
-    const mrrChange = previousMrr ? Math.round(((currentMrr - previousMrr) / previousMrr) * 100) : undefined;
     const currentPayments = points[points.length - 1]?.successfulPayments ?? 0;
     const activeSubscriptions = data.subscriptions.filter((subscription) => subscription.status === 'ACTIVE' && activeTenantIds.has(subscription.tenant_id)).length;
     const topPlans = data.subscriptions.reduce<Record<string, number>>((totals, subscription) => {
@@ -213,7 +196,7 @@ export function SaasConsolePage() {
     }).sort((a, b) => (a.endsAt ?? '').localeCompare(b.endsAt ?? ''));
     const recentTenants = [...data.tenants].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
 
-    return { points, counts, clientChange, revenueChange, currentRevenue, currentPayments, mrrChange, currentMrr, activeSubscriptions, currentClients, popularPlans, expiring, recentTenants, subscriptionByTenant, planById };
+    return { points, counts, clientChange, revenueChange, currentRevenue, currentPayments, activeSubscriptions, currentClients, popularPlans, expiring, recentTenants, subscriptionByTenant, planById };
   }, [data, range]);
 
   return (
@@ -237,9 +220,8 @@ export function SaasConsolePage() {
       {!data && !error && <section aria-label="Chargement des indicateurs" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} forme="carte" className="h-36" />)}</section>}
 
       {data && analytics && <>
-        <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Chiffre d’affaires encaissé" value={`${formatMoney(analytics.currentRevenue)} FCFA`} change={analytics.revenueChange} caption={`${analytics.currentPayments} paiements démo · vs mois passé`} icon={<CreditCard size={20} />} />
-          <StatCard label="Revenu récurrent estimé" value={`${formatMoney(analytics.currentMrr)} FCFA`} change={analytics.mrrChange} caption="selon les tarifs des offres" icon={<CreditCard size={20} />} />
           <StatCard label="Nouveaux clients" value={String(analytics.currentClients)} change={analytics.clientChange} caption={`sur la période · ${data.tenants.length} au total`} icon={<Users size={20} />} tone="text-succes-texte" />
           <StatCard label="Abonnements actifs" value={String(analytics.activeSubscriptions)} caption={`${analytics.counts.TRIAL} compte${analytics.counts.TRIAL > 1 ? 's' : ''} en période d’essai`} icon={<CheckCircle2 size={20} />} tone="text-succes-texte" />
           <StatCard label="En période d’essai" value={String(analytics.counts.TRIAL)} caption={`${analytics.expiring.length} échéance${analytics.expiring.length === 1 ? '' : 's'} dans les 30 jours`} icon={<Clock3 size={20} />} tone="text-attente" />
