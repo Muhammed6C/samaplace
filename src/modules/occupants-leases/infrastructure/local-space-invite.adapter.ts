@@ -51,9 +51,14 @@ const INVITE_CATALOG: Record<string, InviteCatalogEntry> = {
 };
 
 const STORAGE_PREFIX = 'samaplace_joined_spaces_v1_';
+const ACTIVE_SPACE_PREFIX = 'samaplace_active_space_v1_';
 
 function getStorageKey(actorUserId: string): string {
   return `${STORAGE_PREFIX}${actorUserId || 'anonymous'}`;
+}
+
+function getActiveStorageKey(actorUserId: string): string {
+  return `${ACTIVE_SPACE_PREFIX}${actorUserId || 'anonymous'}`;
 }
 
 export function listJoinedSpaces(actorUserId: string): JoinedSpace[] {
@@ -61,9 +66,40 @@ export function listJoinedSpaces(actorUserId: string): JoinedSpace[] {
     const raw = window.localStorage.getItem(getStorageKey(actorUserId));
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as JoinedSpace[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const unique: JoinedSpace[] = [];
+    for (const item of parsed as JoinedSpace[]) {
+      if (item && typeof item.tenantId === 'string' && !seen.has(item.tenantId)) {
+        seen.add(item.tenantId);
+        unique.push(item);
+      }
+    }
+    return unique;
   } catch {
     return [];
+  }
+}
+
+export function getActiveJoinedSpaceId(actorUserId: string): string | null {
+  const spaces = listJoinedSpaces(actorUserId);
+  if (spaces.length === 0) return null;
+  try {
+    const saved = window.localStorage.getItem(getActiveStorageKey(actorUserId));
+    if (saved && spaces.some((s) => s.tenantId === saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return spaces[0]?.tenantId ?? null;
+}
+
+export function setActiveJoinedSpaceId(actorUserId: string, tenantId: string): void {
+  try {
+    window.localStorage.setItem(getActiveStorageKey(actorUserId), tenantId);
+  } catch {
+    // Ignore storage quota errors in prototype mode
   }
 }
 

@@ -11,11 +11,18 @@ import {
   type PaymentReminder,
 } from '@modules/occupants-leases/domain/payment-reminders';
 import {
+  getActiveJoinedSpaceId,
   listJoinedSpaces,
+  setActiveJoinedSpaceId,
   type JoinedSpace,
 } from '@modules/occupants-leases/infrastructure/local-space-invite.adapter';
+import {
+  getClaimedInstallmentIds,
+} from '@modules/occupants-leases/infrastructure/local-payment-claim.adapter';
 import { leasesFr, leasesWo } from '@modules/occupants-leases/i18n/dictionaries';
 import { JoinSpaceForm } from '@modules/occupants-leases/ui/JoinSpaceForm';
+import { PaymentClaimForm } from '@modules/occupants-leases/ui/PaymentClaimForm';
+import { SpaceSwitcher } from '@modules/occupants-leases/ui/SpaceSwitcher';
 import {
   Badge,
   Button,
@@ -75,13 +82,25 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   const { i18n } = useTranslation();
   const navigate = useNavigate();
   const isOccupantView = useAuthStore((s) => s.session?.user.role === 'OCCUPANT');
-  const { listInstallments, listLeases, listSpaces } = useOccupantsLeases(ctx);
-  const [items, setItems] = useState<Installment[]>([]);
-  const [spaceLabelByLeaseId, setSpaceLabelByLeaseId] = useState<Map<string, string>>(() => new Map());
   const [joinedSpaces, setJoinedSpaces] = useState<JoinedSpace[]>(() =>
     listJoinedSpaces(ctx.actorUserId),
   );
+  const [activeSpaceId, setActiveSpaceId] = useState<string | null>(() =>
+    getActiveJoinedSpaceId(ctx.actorUserId),
+  );
+  const effectiveTenantId = isOccupantView ? (activeSpaceId ?? ctx.tenantId) : ctx.tenantId;
+  const effectiveCtx = useMemo(
+    () => ({ ...ctx, tenantId: effectiveTenantId }),
+    [ctx, effectiveTenantId],
+  );
+  const { listInstallments, listLeases, listSpaces } = useOccupantsLeases(effectiveCtx);
+  const [items, setItems] = useState<Installment[]>([]);
+  const [spaceLabelByLeaseId, setSpaceLabelByLeaseId] = useState<Map<string, string>>(() => new Map());
+  const [claimedIds, setClaimedIds] = useState<Set<string>>(() =>
+    getClaimedInstallmentIds(ctx.actorUserId, effectiveTenantId),
+  );
   const [showJoinForm, setShowJoinForm] = useState(false);
+  const [showClaimForm, setShowClaimForm] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const t = i18n.language === 'wo' ? leasesWo : leasesFr;
@@ -89,6 +108,10 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setItems([]);
+    setSpaceLabelByLeaseId(new Map());
+    setClaimedIds(getClaimedInstallmentIds(ctx.actorUserId, effectiveTenantId));
+    setShowClaimForm(false);
     void Promise.all([listInstallments(), listLeases(), listSpaces()]).then(
       ([installmentsData, leasesData, spacesData]) => {
         if (!active) return;
@@ -108,7 +131,19 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
     return () => {
       active = false;
     };
-  }, [ctx.tenantId]);
+  }, [effectiveTenantId]);
+
+  function handleSelectSpace(tenantId: string) {
+    setActiveJoinedSpaceId(ctx.actorUserId, tenantId);
+    setActiveSpaceId(tenantId);
+  }
+
+  function handleSpaceJoined(space: JoinedSpace) {
+    setJoinedSpaces(listJoinedSpaces(ctx.actorUserId));
+    setActiveJoinedSpaceId(ctx.actorUserId, space.tenantId);
+    setActiveSpaceId(space.tenantId);
+    setShowJoinForm(false);
+  }
 
   const currentInstallment = useMemo(() => {
     if (items.length === 0) return null;
@@ -117,8 +152,8 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   }, [items]);
 
   const reminders = useMemo(
-    () => computePaymentReminders(items, new Date(), new Set<string>(), spaceLabelByLeaseId),
-    [items, spaceLabelByLeaseId],
+    () => computePaymentReminders(items, new Date(), claimedIds, spaceLabelByLeaseId),
+    [items, claimedIds, spaceLabelByLeaseId],
   );
 
   if (loading) {
@@ -132,12 +167,17 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   if (!currentInstallment) {
     return (
       <div className="mx-auto max-w-lg space-y-6 p-4">
-        <EmptyState icone="biens" titre={t.emptyTitle} texte={t.emptyDescription} />
         {isOccupantView && (
-          <JoinSpaceForm
-            actorUserId={ctx.actorUserId}
-            onJoined={(space) => setJoinedSpaces((prev) => [...prev, space])}
+          <SpaceSwitcher
+            spaces={joinedSpaces}
+            activeTenantId={effectiveTenantId}
+            onSelectSpace={handleSelectSpace}
+            onAddSpace={() => setShowJoinForm((prev) => !prev)}
           />
+        )}
+        <EmptyState icone="biens" titre={t.emptyTitle} texte={t.emptyDescription} />
+        {isOccupantView && (joinedSpaces.length === 0 || showJoinForm) && (
+          <JoinSpaceForm actorUserId={ctx.actorUserId} onJoined={handleSpaceJoined} />
         )}
       </div>
     );
@@ -146,6 +186,7 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   const remainingAmount = computeRemainingInstallmentFcfa(currentInstallment);
   const currentBadge = mapStatusToBadge(currentInstallment.status, currentInstallment.dueDate, t);
   const currentSpaceLabel = spaceLabelByLeaseId.get(currentInstallment.leaseId);
+  const isCurrentClaimed = claimedIds.has(currentInstallment.id);
   const canPay = currentInstallment.status !== 'PAID' && remainingAmount > 0;
 
   return (
@@ -154,6 +195,26 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
         <h1 className="text-[28px] leading-[34px] font-bold text-primaire">{t.portalTitle}</h1>
         <p className="text-[16px] leading-[24px] text-encre-douce">{t.portalSubtitle}</p>
       </header>
+
+      {isOccupantView && (
+        <SpaceSwitcher
+          spaces={joinedSpaces}
+          activeTenantId={effectiveTenantId}
+          onSelectSpace={handleSelectSpace}
+          onAddSpace={() => setShowJoinForm(true)}
+        />
+      )}
+
+      {isOccupantView && (joinedSpaces.length === 0 || showJoinForm) && (
+        <div className="space-y-3">
+          <JoinSpaceForm actorUserId={ctx.actorUserId} onJoined={handleSpaceJoined} />
+          {joinedSpaces.length > 0 && (
+            <Button variante="discret" taille="compact" onClick={() => setShowJoinForm(false)}>
+              {t.hideAddSpaceAction}
+            </Button>
+          )}
+        </div>
+      )}
 
       {isOccupantView && reminders.length > 0 && (
         <div className="space-y-3">
@@ -194,7 +255,12 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
               {formatMontant(remainingAmount)}
             </p>
           </div>
-          <Badge statut={currentBadge.statut}>{currentBadge.label}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge statut={currentBadge.statut}>{currentBadge.label}</Badge>
+            {isOccupantView && isCurrentClaimed && (
+              <Badge statut="attente">{t.claimPendingBadge}</Badge>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 rounded-[16px] bg-fond p-4">
@@ -221,53 +287,43 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
         </div>
 
         {isOccupantView && canPay && (
-          <Button
-            variante="primaire"
-            icone="payer"
-            onClick={() => navigate('/portal/pay')}
-          >
-            {t.payRentAction}
-          </Button>
+          <div className="space-y-3">
+            <Button
+              variante="primaire"
+              icone="payer"
+              onClick={() => navigate('/portal/pay')}
+            >
+              {t.payRentAction}
+            </Button>
+            {!isCurrentClaimed && (
+              <Button
+                variante="secondaire"
+                taille="compact"
+                icone="securite"
+                onClick={() => setShowClaimForm((prev) => !prev)}
+              >
+                {showClaimForm ? t.claimCloseAction : t.claimOpenAction}
+              </Button>
+            )}
+          </div>
         )}
       </Card>
+
+      {isOccupantView && showClaimForm && effectiveTenantId && canPay && !isCurrentClaimed && (
+        <PaymentClaimForm
+          actorUserId={ctx.actorUserId}
+          tenantId={effectiveTenantId}
+          installmentId={currentInstallment.id}
+          onSubmitted={() => {
+            setClaimedIds(getClaimedInstallmentIds(ctx.actorUserId, effectiveTenantId));
+            setShowClaimForm(false);
+          }}
+        />
+      )}
 
       <Message ton="info" titre={t.privacyTitle}>
         {t.privacyNotice}
       </Message>
-
-      {isOccupantView && (
-        <div className="space-y-3">
-          {joinedSpaces.length === 0 || showJoinForm ? (
-            <>
-              <JoinSpaceForm
-                actorUserId={ctx.actorUserId}
-                onJoined={(space) => {
-                  setJoinedSpaces((prev) => [...prev, space]);
-                  setShowJoinForm(false);
-                }}
-              />
-              {joinedSpaces.length > 0 && (
-                <Button
-                  variante="discret"
-                  taille="compact"
-                  onClick={() => setShowJoinForm(false)}
-                >
-                  {t.hideAddSpaceAction}
-                </Button>
-              )}
-            </>
-          ) : (
-            <Button
-              variante="secondaire"
-              taille="compact"
-              icone="plus"
-              onClick={() => setShowJoinForm(true)}
-            >
-              {t.addSpaceAction}
-            </Button>
-          )}
-        </div>
-      )}
 
       {items.length > 1 && (
         <List titre={t.historyTitle}>
