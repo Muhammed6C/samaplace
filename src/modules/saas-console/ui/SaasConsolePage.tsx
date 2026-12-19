@@ -71,19 +71,19 @@ function StatCard({ label, value, change, caption, icon, tone = 'text-primaire' 
   label: string; value: string; change?: number; caption: string; icon: ReactNode; tone?: string;
 }) {
   return (
-    <Card as="section" className="relative overflow-hidden p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
+    <Card as="section" className="relative min-w-0 overflow-hidden p-4 sm:p-4">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-encre-douce">{label}</p>
-          <p className="mt-3 truncate text-2xl font-bold tracking-tight text-encre sm:text-3xl">{value}</p>
+          <p className="text-xs font-medium text-encre-douce sm:text-sm">{label}</p>
+          <p className="mt-2 truncate text-xl font-bold tracking-tight text-encre sm:text-2xl">{value}</p>
         </div>
-        <span className={`rounded-2xl bg-accent-doux p-3 ${tone}`} aria-hidden="true">{icon}</span>
+        <span className={`rounded-xl bg-accent-doux p-2.5 ${tone}`} aria-hidden="true">{icon}</span>
       </div>
-      <div className="mt-4 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
         {change !== undefined && <ChangePill value={change} />}
         <span className="text-xs text-encre-douce">{caption}</span>
       </div>
-      <span className="absolute inset-x-0 bottom-0 h-1 bg-primaire/10" aria-hidden="true" />
+      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primaire/10" aria-hidden="true" />
     </Card>
   );
 }
@@ -200,7 +200,7 @@ export function SaasConsolePage() {
   }, [data, range]);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 pb-10" aria-busy={!data && !error}>
+    <main className="mx-auto w-full max-w-7xl min-w-0 space-y-6 overflow-x-clip pb-10" aria-busy={!data && !error}>
       <header className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
@@ -220,15 +220,15 @@ export function SaasConsolePage() {
       {!data && !error && <section aria-label="Chargement des indicateurs" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} forme="carte" className="h-36" />)}</section>}
 
       {data && analytics && <>
-        <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Chiffre d’affaires encaissé" value={`${formatMoney(analytics.currentRevenue)} FCFA`} change={analytics.revenueChange} caption={`${analytics.currentPayments} paiements démo · vs mois passé`} icon={<CreditCard size={20} />} />
+        <section aria-label="Indicateurs clés" className="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+          <StatCard label="CA encaissé" value={`${formatMoney(analytics.currentRevenue)} FCFA`} change={analytics.revenueChange} caption={`${analytics.currentPayments} paiements démo · vs mois passé`} icon={<CreditCard size={20} />} />
           <StatCard label="Nouveaux clients" value={String(analytics.currentClients)} change={analytics.clientChange} caption={`sur la période · ${data.tenants.length} au total`} icon={<Users size={20} />} tone="text-succes-texte" />
           <StatCard label="Abonnements actifs" value={String(analytics.activeSubscriptions)} caption={`${analytics.counts.TRIAL} compte${analytics.counts.TRIAL > 1 ? 's' : ''} en période d’essai`} icon={<CheckCircle2 size={20} />} tone="text-succes-texte" />
           <StatCard label="En période d’essai" value={String(analytics.counts.TRIAL)} caption={`${analytics.expiring.length} échéance${analytics.expiring.length === 1 ? '' : 's'} dans les 30 jours`} icon={<Clock3 size={20} />} tone="text-attente" />
         </section>
 
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(19rem,.8fr)]">
-          <Card as="section" className="p-5 sm:p-6" aria-labelledby="revenue-title">
+        <div className="grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1.7fr)_minmax(20rem,.8fr)]">
+          <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="revenue-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Performance financière</p><h2 id="revenue-title" className="mt-1 text-lg font-bold text-encre sm:text-xl">Chiffre d’affaires encaissé</h2><p className="mt-1 text-sm text-encre-douce">Évolution des encaissements mensuels en FCFA · données fictives</p></div>
               <Link to="/saas/tenants" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-bordure px-3 text-xs font-semibold text-encre no-underline transition hover:bg-fond">Voir les clients <ArrowRight size={14} aria-hidden="true" /></Link>
@@ -237,8 +237,8 @@ export function SaasConsolePage() {
             <ActivityChart points={analytics.points} />
           </Card>
 
-          <div className="grid content-start gap-5">
-            <Card as="section" className="p-5 sm:p-6" aria-labelledby="plans-title">
+          <div className="grid min-w-0 content-start gap-5">
+            <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="plans-title">
               <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Offres populaires</p><h2 id="plans-title" className="mt-1 text-lg font-bold text-encre">Répartition des abonnements</h2></div><BarChart3 size={19} className="text-primaire" aria-hidden="true" /></div>
               {analytics.popularPlans.length ? <>
                 <div className="mt-3 h-[190px] w-full" role="img" aria-label="Répartition des clients par offre d’abonnement">
@@ -260,7 +260,7 @@ export function SaasConsolePage() {
               <Link to="/saas/plans" className="mt-5 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primaire no-underline hover:underline">Gérer les offres <ArrowRight size={15} aria-hidden="true" /></Link>
             </Card>
 
-            <Card as="section" className="p-5 sm:p-6" aria-labelledby="health-title">
+            <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="health-title">
               <div className="flex items-start justify-between"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Santé des comptes</p><h2 id="health-title" className="mt-1 text-lg font-bold text-encre">État des clients</h2></div><Building2 size={19} className="text-primaire" aria-hidden="true" /></div>
               <div className="mt-5 flex h-2.5 overflow-hidden rounded-full bg-fond" role="img" aria-label={STATES.map((state) => `${analytics.counts[state]} ${STATE_LABELS[state].toLowerCase()}`).join(', ')}>
                 {STATES.map((state) => <span key={state} className="transition-[width] duration-500" style={{ width: `${data.tenants.length ? analytics.counts[state] / data.tenants.length * 100 : 0}%`, backgroundColor: STATE_COLORS[state] }} />)}

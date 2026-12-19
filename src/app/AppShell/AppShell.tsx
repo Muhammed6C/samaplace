@@ -42,10 +42,10 @@ function AdminConsoleLayout({
   const toggleLabel = collapsed ? 'Développer le menu' : 'Rétracter le menu';
 
   return (
-    <div className="min-h-screen bg-fond">
-      <SandboxBanner />
-      <div className="flex min-h-[calc(100vh-2rem)]">
-        <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-bordure bg-carte transition-[width] duration-200 md:flex ${collapsed ? 'w-[5.5rem]' : 'w-64'}`}>
+    <div className="flex h-dvh flex-col overflow-hidden bg-fond">
+      <div className="shrink-0"><SandboxBanner /></div>
+      <div className="flex min-h-0 flex-1">
+        <aside className={`hidden h-full shrink-0 flex-col border-r border-bordure bg-carte transition-[width] duration-200 md:flex ${collapsed ? 'w-[5.5rem]' : 'w-64'}`}>
           <div className={`relative flex min-h-[76px] items-center border-b border-bordure ${collapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
             <Link to="/saas" className="flex min-w-0 items-center gap-2.5 text-primaire no-underline" aria-label="SamaPlace administration">
               <img src="/apple-touch-icon.png" alt="" width="34" height="34" className="shrink-0 rounded-xl" />
@@ -105,8 +105,8 @@ function AdminConsoleLayout({
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="z-30 shrink-0 border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
             <div className="flex min-h-10 items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <Link to="/saas" className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden"><img src="/apple-touch-icon.png" alt="" width="28" height="28" />SamaPlace</Link>
@@ -132,7 +132,7 @@ function AdminConsoleLayout({
               </div>
             </div>}
           </header>
-          <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6 xl:p-8">{children}</main>
+          <main className="mx-auto min-h-0 w-full max-w-[1600px] min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-6 xl:p-8">{children}</main>
         </div>
       </div>
     </div>
