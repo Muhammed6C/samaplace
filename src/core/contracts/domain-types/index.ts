@@ -50,6 +50,8 @@ export interface Tenant {
   id: TenantId;
   slug: string;
   name: string;
+  /** Région ou localité du client, lorsqu’elle est connue. */
+  region?: string;
   type: 'MARKET' | 'CAMPUS' | 'MALL' | 'AGENCY' | 'MUNICIPALITY';
   status: 'ACTIVE' | 'SUSPENDED';
   plan: 'STARTER' | 'PRO' | 'ENTERPRISE';

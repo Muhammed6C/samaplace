@@ -179,11 +179,11 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 ### Étape 1 — Pilotage et analyse
 
-- [ ] **ISSUE-04 — Construire le tableau de bord exécutif**  
+- [x] **ISSUE-04 — Construire le tableau de bord exécutif**
   Présenter les KPI principaux, périodes, comparaisons, fraîcheur des données et états de page.  
   **Terminé quand :** l’administrateur peut comprendre la performance globale et la variation de chaque indicateur.
 
-- [ ] **ISSUE-05 — Ajouter graphiques et analyses d’abonnement**  
+- [x] **ISSUE-05 — Ajouter graphiques et analyses d’abonnement**
   Visualiser l’évolution du chiffre d’affaires, des clients et souscriptions, ainsi que les offres les plus sollicitées.  
   **Terminé quand :** légendes, unités, infobulles et filtres de période sont disponibles et lisibles.
 
@@ -191,7 +191,7 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Permettre d’ouvrir les listes filtrées depuis les KPI, graphiques et alertes.  
   **Terminé quand :** l’utilisateur peut retrouver les enregistrements qui expliquent un chiffre agrégé.
 
-- [ ] **ISSUE-07 — Préparer les données de démonstration analytiques**  
+- [x] **ISSUE-07 — Préparer les données de démonstration analytiques**
   Fournir plusieurs périodes et des scénarios de hausse, baisse, échec et échéance.  
   **Terminé quand :** les comparaisons montrent des tendances cohérentes et les données simulées sont identifiées.
 
