@@ -21,6 +21,7 @@ import {
 } from '@modules/occupants-leases/infrastructure/local-payment-claim.adapter';
 import { leasesFr, leasesWo } from '@modules/occupants-leases/i18n/dictionaries';
 import { JoinSpaceForm } from '@modules/occupants-leases/ui/JoinSpaceForm';
+import { OccupantIncidentPanel } from '@modules/occupants-leases/ui/OccupantIncidentPanel';
 import { PaymentClaimForm } from '@modules/occupants-leases/ui/PaymentClaimForm';
 import { SpaceSwitcher } from '@modules/occupants-leases/ui/SpaceSwitcher';
 import {
@@ -96,11 +97,13 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   const { listInstallments, listLeases, listSpaces } = useOccupantsLeases(effectiveCtx);
   const [items, setItems] = useState<Installment[]>([]);
   const [spaceLabelByLeaseId, setSpaceLabelByLeaseId] = useState<Map<string, string>>(() => new Map());
+  const [spaceIdByLeaseId, setSpaceIdByLeaseId] = useState<Map<string, string>>(() => new Map());
   const [claimedIds, setClaimedIds] = useState<Set<string>>(() =>
     getClaimedInstallmentIds(ctx.actorUserId, effectiveTenantId),
   );
   const [showJoinForm, setShowJoinForm] = useState(false);
   const [showClaimForm, setShowClaimForm] = useState(false);
+  const [showIncidentPanel, setShowIncidentPanel] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const t = i18n.language === 'wo' ? leasesWo : leasesFr;
@@ -110,20 +113,25 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
     setLoading(true);
     setItems([]);
     setSpaceLabelByLeaseId(new Map());
+    setSpaceIdByLeaseId(new Map());
     setClaimedIds(getClaimedInstallmentIds(ctx.actorUserId, effectiveTenantId));
     setShowClaimForm(false);
+    setShowIncidentPanel(false);
     void Promise.all([listInstallments(), listLeases(), listSpaces()]).then(
       ([installmentsData, leasesData, spacesData]) => {
         if (!active) return;
         const spaceById = new Map(spacesData.map((s) => [s.id, s]));
         const leaseMap = new Map<string, string>();
+        const leaseSpaceIdMap = new Map<string, string>();
         for (const lease of leasesData) {
+          leaseSpaceIdMap.set(lease.id, lease.spaceId);
           const space = spaceById.get(lease.spaceId);
           if (space) {
             leaseMap.set(lease.id, `${space.code} (${space.category})`);
           }
         }
         setSpaceLabelByLeaseId(leaseMap);
+        setSpaceIdByLeaseId(leaseSpaceIdMap);
         setItems(installmentsData);
         setLoading(false);
       },
@@ -186,6 +194,7 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   const remainingAmount = computeRemainingInstallmentFcfa(currentInstallment);
   const currentBadge = mapStatusToBadge(currentInstallment.status, currentInstallment.dueDate, t);
   const currentSpaceLabel = spaceLabelByLeaseId.get(currentInstallment.leaseId);
+  const currentSpaceId = spaceIdByLeaseId.get(currentInstallment.leaseId) ?? effectiveTenantId ?? '';
   const isCurrentClaimed = claimedIds.has(currentInstallment.id);
   const canPay = currentInstallment.status !== 'PAID' && remainingAmount > 0;
 
@@ -324,6 +333,22 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
       <Message ton="info" titre={t.privacyTitle}>
         {t.privacyNotice}
       </Message>
+
+      {isOccupantView && effectiveTenantId && (
+        <div className="space-y-4">
+          <Button
+            variante="secondaire"
+            taille="compact"
+            icone="signaler"
+            onClick={() => setShowIncidentPanel((prev) => !prev)}
+          >
+            {showIncidentPanel ? t.incidentCloseAction : t.incidentOpenAction}
+          </Button>
+          {showIncidentPanel && (
+            <OccupantIncidentPanel ctx={effectiveCtx} spaceId={currentSpaceId} />
+          )}
+        </div>
+      )}
 
       {items.length > 1 && (
         <List titre={t.historyTitle}>
