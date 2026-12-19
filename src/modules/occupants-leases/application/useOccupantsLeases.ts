@@ -4,6 +4,8 @@ import { localOccupantLeaseAdapter } from '@modules/occupants-leases/infrastruct
 export function useOccupantsLeases(ctx: ExecutionContext) {
   return {
     listOccupants: () => localOccupantLeaseAdapter.listOccupants(ctx),
+    listLeases: () => localOccupantLeaseAdapter.listLeases(ctx),
+    listSpaces: () => localOccupantLeaseAdapter.listSpaces(ctx),
     listInstallments: () => localOccupantLeaseAdapter.listInstallments(ctx),
     createAdjustment: localOccupantLeaseAdapter.createAdjustment.bind(localOccupantLeaseAdapter, ctx),
   };

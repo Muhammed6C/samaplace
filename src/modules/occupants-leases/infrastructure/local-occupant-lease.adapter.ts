@@ -1,4 +1,4 @@
-import type { Adjustment, EntityId, FcfaAmount, Installment, Lease, Occupant } from '@core/contracts/domain-types';
+import type { Adjustment, EntityId, FcfaAmount, Installment, Lease, Occupant, Space } from '@core/contracts/domain-types';
 import type { ExecutionContext, OccupantLeasePort } from '@core/contracts/ports';
 import { db } from '@core/persistence/indexeddb/schema';
 import { assertWritableContext, requireTenantId } from '@core/persistence/tenant-guard';
@@ -15,6 +15,11 @@ export class LocalOccupantLeaseAdapter implements OccupantLeasePort {
   async listLeases(ctx: ExecutionContext): Promise<Lease[]> {
     const tenantId = requireTenantId(ctx);
     return db.leases.where('tenant_id').equals(tenantId).toArray();
+  }
+
+  async listSpaces(ctx: ExecutionContext): Promise<Space[]> {
+    const tenantId = requireTenantId(ctx);
+    return db.spaces.where('tenant_id').equals(tenantId).toArray();
   }
 
   async listInstallments(ctx: ExecutionContext, leaseId?: EntityId): Promise<Installment[]> {

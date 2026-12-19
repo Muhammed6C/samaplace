@@ -3,8 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Installment } from '@core/contracts/domain-types';
 import type { ExecutionContext } from '@core/contracts/ports';
+import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { useOccupantsLeases } from '@modules/occupants-leases/application/useOccupantsLeases';
 import { computeRemainingInstallmentFcfa } from '@modules/occupants-leases/domain/installment-balance';
+import {
+  computePaymentReminders,
+  type PaymentReminder,
+} from '@modules/occupants-leases/domain/payment-reminders';
 import { leasesFr, leasesWo } from '@modules/occupants-leases/i18n/dictionaries';
 import {
   Badge,
@@ -38,11 +43,36 @@ function mapStatusToBadge(
   return { statut: 'attente', label: t.statusDue };
 }
 
+function formatReminderText(reminder: PaymentReminder, t: typeof leasesFr): string {
+  const amount = formatMontant(reminder.remainingAmountFcfa);
+  const periodWithSpace = reminder.spaceLabel
+    ? `${reminder.periodLabel} · ${reminder.spaceLabel}`
+    : reminder.periodLabel;
+  if (reminder.kind === 'OVERDUE') {
+    return t.reminderOverdueBody
+      .replace('{{period}}', periodWithSpace)
+      .replace('{{amount}}', amount)
+      .replace('{{days}}', String(reminder.daysOverdue));
+  }
+  if (reminder.daysUntilDue === 0) {
+    return t.reminderDueTodayBody
+      .replace('{{period}}', periodWithSpace)
+      .replace('{{amount}}', amount);
+  }
+  return t.reminderDueSoonBody
+    .replace('{{period}}', periodWithSpace)
+    .replace('{{amount}}', amount)
+    .replace('{{days}}', String(reminder.daysUntilDue))
+    .replace('{{date}}', reminder.dueDate);
+}
+
 export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   const { i18n } = useTranslation();
   const navigate = useNavigate();
-  const { listInstallments } = useOccupantsLeases(ctx);
+  const isOccupantView = useAuthStore((s) => s.session?.user.role === 'OCCUPANT');
+  const { listInstallments, listLeases, listSpaces } = useOccupantsLeases(ctx);
   const [items, setItems] = useState<Installment[]>([]);
+  const [spaceLabelByLeaseId, setSpaceLabelByLeaseId] = useState<Map<string, string>>(() => new Map());
   const [loading, setLoading] = useState(true);
 
   const t = i18n.language === 'wo' ? leasesWo : leasesFr;
@@ -50,12 +80,22 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    void listInstallments().then((data) => {
-      if (active) {
-        setItems(data);
+    void Promise.all([listInstallments(), listLeases(), listSpaces()]).then(
+      ([installmentsData, leasesData, spacesData]) => {
+        if (!active) return;
+        const spaceById = new Map(spacesData.map((s) => [s.id, s]));
+        const leaseMap = new Map<string, string>();
+        for (const lease of leasesData) {
+          const space = spaceById.get(lease.spaceId);
+          if (space) {
+            leaseMap.set(lease.id, `${space.code} (${space.category})`);
+          }
+        }
+        setSpaceLabelByLeaseId(leaseMap);
+        setItems(installmentsData);
         setLoading(false);
-      }
-    });
+      },
+    );
     return () => {
       active = false;
     };
@@ -66,6 +106,11 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
     const unpaid = items.find((i) => i.status !== 'PAID');
     return unpaid ?? items[0];
   }, [items]);
+
+  const reminders = useMemo(
+    () => computePaymentReminders(items, new Date(), new Set<string>(), spaceLabelByLeaseId),
+    [items, spaceLabelByLeaseId],
+  );
 
   if (loading) {
     return (
@@ -85,6 +130,7 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
 
   const remainingAmount = computeRemainingInstallmentFcfa(currentInstallment);
   const currentBadge = mapStatusToBadge(currentInstallment.status, currentInstallment.dueDate, t);
+  const currentSpaceLabel = spaceLabelByLeaseId.get(currentInstallment.leaseId);
   const canPay = currentInstallment.status !== 'PAID' && remainingAmount > 0;
 
   return (
@@ -94,10 +140,41 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
         <p className="text-[16px] leading-[24px] text-encre-douce">{t.portalSubtitle}</p>
       </header>
 
+      {isOccupantView && reminders.length > 0 && (
+        <div className="space-y-3">
+          {reminders.map((reminder) => {
+            const isOverdue = reminder.kind === 'OVERDUE';
+            return (
+              <div
+                key={reminder.installmentId}
+                role={isOverdue ? 'alert' : 'status'}
+              >
+                <Message
+                  ton={isOverdue ? 'erreur' : 'attente'}
+                  titre={
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Icon nom="rappel" className="h-5 w-5 shrink-0" />
+                      <span>{isOverdue ? t.reminderOverdueTitle : t.reminderDueSoonTitle}</span>
+                      <Badge statut={isOverdue ? 'retard' : 'attente'}>
+                        {isOverdue ? t.statusOverdue : t.statusDue}
+                      </Badge>
+                    </span>
+                  }
+                >
+                  <span className="tabular-nums">{formatReminderText(reminder, t)}</span>
+                </Message>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <Card className="space-y-5 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[16px] font-medium text-encre-douce">{t.rentDueLabel}</p>
+            <p className="text-[16px] font-medium text-encre-douce">
+              {currentSpaceLabel ? `${t.rentDueLabel} · ${currentSpaceLabel}` : t.rentDueLabel}
+            </p>
             <p className="text-[40px] leading-[44px] font-extrabold tabular-nums text-primaire">
               {formatMontant(remainingAmount)}
             </p>
@@ -148,10 +225,11 @@ export function OccupantBalancePage({ ctx }: { ctx: ExecutionContext }) {
           {items.map((inst) => {
             const badge = mapStatusToBadge(inst.status, inst.dueDate, t);
             const rest = computeRemainingInstallmentFcfa(inst);
+            const itemSpace = spaceLabelByLeaseId.get(inst.leaseId);
             return (
               <ListItem
                 key={inst.id}
-                nom={inst.periodLabel}
+                nom={itemSpace ? `${inst.periodLabel} · ${itemSpace}` : inst.periodLabel}
                 sousTitre={`${t.dueDateLabel} : ${inst.dueDate}`}
                 debut={<Icon nom="recu" className="h-5 w-5 text-primaire" />}
                 montant={rest}

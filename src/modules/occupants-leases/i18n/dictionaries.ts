@@ -19,6 +19,11 @@ export const leasesFr = {
   emptyTitle: 'Aucun loyer enregistré',
   emptyDescription: 'Votre propriétaire n’a pas encore généré d’échéance pour ce local.',
   loading: 'Chargement de votre loyer…',
+  reminderDueSoonTitle: 'Échéance proche',
+  reminderDueTodayBody: 'Votre loyer de {{period}} ({{amount}}) arrive à échéance aujourd’hui. Vous pouvez le régler ci-dessous.',
+  reminderDueSoonBody: 'Votre loyer de {{period}} ({{amount}}) est attendu dans {{days}} jour(s), le {{date}}. Pensez à le régler à temps.',
+  reminderOverdueTitle: 'Loyer en retard',
+  reminderOverdueBody: 'Votre loyer de {{period}} ({{amount}}) a {{days}} jour(s) de retard. Réglez-le dès que possible ci-dessous.',
 };
 
 export const leasesWo = {
@@ -42,4 +47,9 @@ export const leasesWo = {
   emptyTitle: 'Amul luwaay bu bindu',
   emptyDescription: 'Boroom palaas bi bindagul benn waxtu fey ngir sa palaas.',
   loading: 'Mi ngi yeb sa luwaay…',
+  reminderDueSoonTitle: 'Waxtu fey bi jege na',
+  reminderDueTodayBody: 'Sa luwaay bu {{period}} ({{amount}}) dafa war a feyu tey. Mën nga ko fey ci suuf.',
+  reminderDueSoonBody: 'Sa luwaay bu {{period}} ({{amount}}) dafa war a feyu ci {{days}} fan, ci {{date}}. Fexeel fey ko ci waxtu.',
+  reminderOverdueTitle: 'Luwaay bi weesu na waxtu',
+  reminderOverdueBody: 'Sa luwaay bu {{period}} ({{amount}}) weesu na waxtu {{days}} fan. Fey ko léegi ci suuf.',
 };
