@@ -98,9 +98,6 @@ function AdminConsoleLayout({
               {!collapsed && <span className="min-w-0 truncate text-xs font-semibold text-encre">{adminName}</span>}
             </div>
             <div className={`flex ${collapsed ? 'flex-col' : 'items-center'} gap-1`}>
-              <button type="button" onClick={onToggleLang} aria-label={locale === 'fr' ? 'Changer la langue en wolof' : 'Changer la langue en français'} title={collapsed ? (locale === 'fr' ? 'Wolof' : 'Français') : undefined} className={`flex min-h-10 items-center rounded-xl text-xs font-semibold text-encre-douce transition hover:bg-fond hover:text-encre ${collapsed ? 'w-10 justify-center' : 'flex-1 justify-center gap-2 px-2'}`}>
-                <Languages size={17} aria-hidden="true" />{!collapsed && (locale === 'fr' ? 'Wolof' : 'Français')}
-              </button>
               <button type="button" onClick={onLogout} aria-label="Se déconnecter" title={collapsed ? 'Déconnexion' : undefined} className={`flex min-h-10 items-center rounded-xl text-xs font-semibold text-alerte transition hover:bg-alerte-doux ${collapsed ? 'w-10 justify-center' : 'flex-1 justify-center gap-2 px-2'}`}>
                 <LogOut size={17} aria-hidden="true" />{!collapsed && 'Déconnexion'}
               </button>
@@ -116,10 +113,10 @@ function AdminConsoleLayout({
                 <span className="hidden truncate text-sm font-semibold text-encre md:inline">Administration de la plateforme</span>
                 <NetworkStatusPill />
               </div>
-              <div className="hidden items-center gap-3 md:flex">
-                <span className="max-w-52 truncate text-xs font-medium text-encre-douce">{adminName}</span>
-                <button type="button" onClick={onToggleLang} className="rounded-lg border border-bordure px-2.5 py-2 text-xs font-semibold text-encre-douce transition hover:bg-fond hover:text-encre">{locale === 'fr' ? 'Wolof' : 'Français'}</button>
-                <button type="button" onClick={onLogout} aria-label="Se déconnecter" title="Se déconnecter" className="grid size-9 place-items-center rounded-lg text-alerte transition hover:bg-alerte-doux"><LogOut size={17} aria-hidden="true" /></button>
+              <div className="flex items-center gap-2">
+                <span className="hidden max-w-52 truncate text-xs font-medium text-encre-douce md:inline">{adminName}</span>
+                <button type="button" onClick={onToggleLang} aria-label={locale === 'fr' ? 'Changer la langue en wolof' : 'Changer la langue en français'} title={locale === 'fr' ? 'Wolof' : 'Français'} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-bordure px-2.5 text-xs font-semibold text-encre-douce transition hover:bg-fond hover:text-encre"><Languages size={16} aria-hidden="true" /><span className="hidden lg:inline">{locale === 'fr' ? 'Wolof' : 'Français'}</span></button>
+                <button type="button" onClick={onLogout} aria-label="Se déconnecter" title="Se déconnecter" className="hidden size-9 place-items-center rounded-lg text-alerte transition hover:bg-alerte-doux md:grid"><LogOut size={17} aria-hidden="true" /></button>
               </div>
               <button type="button" onClick={() => setMobileNavOpen((value) => !value)} aria-expanded={mobileNavOpen} aria-controls="admin-mobile-navigation" className="grid size-10 place-items-center rounded-xl border border-bordure text-encre md:hidden" aria-label={mobileNavOpen ? 'Fermer la navigation' : 'Ouvrir la navigation'}>
                 {mobileNavOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
@@ -130,8 +127,7 @@ function AdminConsoleLayout({
                 const Icon = item.icon;
                 return <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMobileNavOpen(false)} className={({ isActive }) => `inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-semibold no-underline ${isActive ? 'bg-accent-doux text-primaire' : 'text-encre-douce hover:bg-fond'}`}><Icon size={16} aria-hidden="true" />{item.label}</NavLink>;
               })}</nav>
-              <div className="mt-3 flex items-center justify-between border-t border-bordure pt-2">
-                <button type="button" onClick={onToggleLang} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-encre-douce hover:bg-fond"><Languages size={16} aria-hidden="true" />{locale === 'fr' ? 'Wolof' : 'Français'}</button>
+              <div className="mt-3 flex items-center justify-end border-t border-bordure pt-2">
                 <button type="button" onClick={onLogout} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-alerte hover:bg-alerte-doux"><LogOut size={16} aria-hidden="true" />Déconnexion</button>
               </div>
             </div>}
