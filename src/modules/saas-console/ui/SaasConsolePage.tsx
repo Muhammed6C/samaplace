@@ -227,17 +227,21 @@ export function SaasConsolePage() {
           <StatCard label="En période d’essai" value={String(analytics.counts.TRIAL)} caption={`${analytics.expiring.length} échéance${analytics.expiring.length === 1 ? '' : 's'} dans les 30 jours`} icon={<Clock3 size={20} />} tone="text-attente" />
         </section>
 
-        <div className="grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1.7fr)_minmax(20rem,.8fr)]">
+        <section aria-label="Graphiques de performance" className="grid min-w-0 gap-5 xl:grid-cols-2">
           <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="revenue-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Performance financière</p><h2 id="revenue-title" className="mt-1 text-lg font-bold text-encre sm:text-xl">Chiffre d’affaires encaissé</h2><p className="mt-1 text-sm text-encre-douce">Évolution des encaissements mensuels en FCFA · données fictives</p></div>
               <Link to="/saas/tenants" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-bordure px-3 text-xs font-semibold text-encre no-underline transition hover:bg-fond">Voir les clients <ArrowRight size={14} aria-hidden="true" /></Link>
             </div>
             <RevenueChart points={analytics.points} />
-            <ActivityChart points={analytics.points} />
           </Card>
 
-          <div className="grid min-w-0 content-start gap-5">
+          <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-label="Activité mensuelle de la plateforme">
+            <ActivityChart points={analytics.points} />
+          </Card>
+        </section>
+
+        <section aria-label="Analyses complémentaires" className="grid min-w-0 gap-5 xl:grid-cols-2">
             <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="plans-title">
               <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Offres populaires</p><h2 id="plans-title" className="mt-1 text-lg font-bold text-encre">Répartition des abonnements</h2></div><BarChart3 size={19} className="text-primaire" aria-hidden="true" /></div>
               {analytics.popularPlans.length ? <>
@@ -272,8 +276,7 @@ export function SaasConsolePage() {
               })}</ul></div>}
               <Link to="/saas/tenants" className="mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primaire no-underline hover:underline">Explorer les clients <ArrowRight size={15} aria-hidden="true" /></Link>
             </Card>
-          </div>
-        </div>
+        </section>
 
         <Card as="section" className="overflow-hidden" aria-labelledby="recent-clients-title">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bordure px-5 py-4 sm:px-6">
