@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { BadgeCheck, Building2, Check, EyeOff, Globe2, Pencil, Plus, UsersRound } from 'lucide-react';
 import type { SubscriptionPlan, TenantSubscription } from '@core/contracts/domain-types';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { Button, Card, ConfirmDialog, EmptyState, Field, Message, SelectField } from '@shared/design-system';
@@ -30,8 +31,8 @@ const EMPTY_FORM: PlanForm = {
 
 const STATUS_LABELS: Record<SubscriptionPlan['status'], string> = {
   DRAFT: 'Brouillon',
-  ACTIVE: 'Publié',
-  ARCHIVED: 'Désactivé',
+  ACTIVE: 'Active',
+  ARCHIVED: 'Désactivée',
 };
 
 export function SaasPlansPage() {
@@ -147,7 +148,7 @@ export function SaasPlansPage() {
           <Link to="/saas" className="text-sm font-semibold text-lien">← Console SaaS</Link>
           <h1 className="mt-2 text-2xl font-bold text-encre">Offres d’abonnement</h1>
           <p className="mt-1 max-w-2xl text-sm text-encre-douce">
-            Gérez les offres visibles lors de l’inscription des propriétaires. Les tarifs sont simulés dans ce prototype.
+            Gérez les tarifs, les capacités et les fonctionnalités incluses dans les offres de la plateforme.
           </p>
         </div>
         {!form && <Button taille="compact" icone="plus" onClick={() => startEdit()}>Créer une offre</Button>}
@@ -179,7 +180,7 @@ export function SaasPlansPage() {
             <div className="md:col-span-2">
               <Field libelle="Description" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={240} />
             </div>
-            <Field libelle="Prix mensuel (FCFA)" type="number" min="0" step="1" value={form.priceFcfa} onChange={(event) => setForm({ ...form, priceFcfa: event.target.value })} required />
+            <Field libelle={`Prix de l’abonnement en FCFA · ${form.billingPeriod === 'MONTHLY' ? 'par mois' : 'par an'}`} type="number" min="0" step="1" value={form.priceFcfa} onChange={(event) => setForm({ ...form, priceFcfa: event.target.value })} required />
             <SelectField
               libelle="Périodicité"
               value={form.billingPeriod}
@@ -208,40 +209,64 @@ export function SaasPlansPage() {
         </div>
       ) : plans.length === 0 ? (
         <Card className="p-6">
-          <EmptyState titre="Aucune offre configurée" texte="Créez une offre pour la proposer aux propriétaires lors de leur inscription." />
+          <EmptyState titre="Aucune offre configurée" texte="Créez une offre pour définir une première formule de la plateforme." />
         </Card>
       ) : (
-        <section aria-label="Offres configurées" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <section aria-label="Offres configurées" className="grid items-stretch gap-5 md:grid-cols-2 2xl:grid-cols-3">
           {plans.map((plan) => {
             const assignedCount = subscriptions.filter((subscription) => subscription.planId === plan.id).length;
+            const isActive = plan.status === 'ACTIVE';
             return (
-              <Card as="article" key={plan.id} className="flex flex-col p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-bold text-encre">{plan.name}</h2>
-                    <p className="mt-1 text-sm text-encre-douce">{plan.description || 'Aucune description.'}</p>
+              <article key={plan.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-bordure bg-carte shadow-sm transition-shadow hover:shadow-carte">
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-bold tracking-tight text-encre">{plan.name}</h2>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${isActive ? 'bg-succes-doux text-succes-texte' : plan.status === 'DRAFT' ? 'bg-attente-doux text-attente' : 'bg-ardoise-100 text-encre-douce'}`}>
+                          <BadgeCheck size={13} aria-hidden="true" />{STATUS_LABELS[plan.status]}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] font-medium tracking-wide text-encre-douce">PLAN-{plan.id.replace(/^plan_/, '').toUpperCase()}</p>
+                    </div>
+                    <button type="button" onClick={() => startEdit(plan)} aria-label={`Modifier l’offre ${plan.name}`} title={`Modifier ${plan.name}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-encre-douce transition hover:bg-fond hover:text-primaire focus-visible:outline-2 focus-visible:outline-primaire">
+                      <Pencil size={16} aria-hidden="true" />
+                    </button>
                   </div>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${plan.status === 'ACTIVE' ? 'bg-succes-doux text-succes-texte' : 'bg-ardoise-100 text-encre-douce'}`}>
-                    {STATUS_LABELS[plan.status]}
-                  </span>
-                </div>
-                <p className="mt-5 text-2xl font-bold text-primaire">{formatFcfa(plan.priceFcfa)}</p>
-                <p className="text-sm text-encre-douce">{plan.billingPeriod === 'MONTHLY' ? 'par mois' : 'par an'}</p>
-                <div className="mt-4 space-y-1 text-sm text-encre-douce">
-                  <p>Jusqu’à {plan.limits.maxSpaces} locaux</p>
-                  <p>Jusqu’à {plan.limits.maxUsers} membres</p>
-                  {plan.features.map((feature) => <p key={feature}>• {feature}</p>)}
-                </div>
-                <div className="mt-auto flex items-center justify-between gap-3 border-t border-bordure pt-4">
-                  <span className="text-xs text-encre-douce">{assignedCount} espace(s) associé(s)</span>
-                  <div className="flex gap-2">
-                    <Button variante="secondaire" taille="compact" onClick={() => startEdit(plan)}>Modifier</Button>
-                    {plan.status !== 'ARCHIVED' && (
-                      <Button variante="discret" taille="compact" onClick={() => setArchiveTarget(plan)}>Désactiver</Button>
-                    )}
+                  <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-encre-douce">{plan.description || 'Aucune description renseignée.'}</p>
+
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="text-3xl font-bold tracking-tight text-encre">{formatFcfa(plan.priceFcfa)}</span>
+                    <span className="text-sm text-encre-douce">par {plan.billingPeriod === 'MONTHLY' ? 'mois' : 'an'}</span>
                   </div>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-bordure py-3 text-xs text-encre-douce">
+                    <span className="inline-flex items-center gap-1.5"><Globe2 size={14} aria-hidden="true" />{isActive ? 'Visible sur la plateforme' : 'Non publiée'}</span>
+                    <span className="inline-flex items-center gap-1.5"><UsersRound size={14} aria-hidden="true" />{assignedCount} abonnement{assignedCount === 1 ? '' : 's'}</span>
+                  </div>
+
+                  <div className="mt-4">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-[.12em] text-encre-douce">Capacités et fonctionnalités</p>
+                    <ul className="divide-y divide-bordure/80 text-sm">
+                      <li className="flex min-h-10 items-center justify-between gap-3 py-2"><span className="inline-flex items-center gap-2 font-medium text-encre"><UsersRound size={15} className="text-encre-douce" aria-hidden="true" />Membres</span><span className="text-encre-douce">{plan.limits.maxUsers} inclus</span></li>
+                      <li className="flex min-h-10 items-center justify-between gap-3 py-2"><span className="inline-flex items-center gap-2 font-medium text-encre"><Building2 size={15} className="text-encre-douce" aria-hidden="true" />Locaux</span><span className="text-encre-douce">{plan.limits.maxSpaces.toLocaleString('fr-SN')} inclus</span></li>
+                      {plan.features.map((feature) => <li key={feature} className="flex min-h-10 items-center gap-2 py-2 text-encre"><Check size={15} className="shrink-0 text-succes" aria-hidden="true" /><span>{feature}</span></li>)}
+                      {plan.features.length === 0 && <li className="py-3 text-xs text-encre-douce">Aucune fonctionnalité supplémentaire définie.</li>}
+                    </ul>
+                  </div>
+
+                  <button type="button" onClick={() => startEdit(plan)} className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-bordure text-xs font-semibold text-encre transition hover:border-primaire/40 hover:bg-accent-doux hover:text-primaire">
+                    <Plus size={15} aria-hidden="true" /> Gérer les fonctionnalités
+                  </button>
+
+                  <p className="mt-3 text-[11px] text-encre-douce">{plan.features.length + 2} capacités · {assignedCount} abonnement{assignedCount === 1 ? '' : 's'} associé{assignedCount === 1 ? '' : 's'}</p>
                 </div>
-              </Card>
+
+                <footer className="flex items-center justify-between gap-3 border-t border-bordure bg-fond/60 px-5 py-3 sm:px-6">
+                  <span className={`inline-flex items-center gap-2 text-xs font-semibold ${isActive ? 'text-succes-texte' : 'text-encre-douce'}`}><span className={`size-2 rounded-full ${isActive ? 'bg-succes' : 'bg-ardoise-400'}`} />{STATUS_LABELS[plan.status]}</span>
+                  {plan.status !== 'ARCHIVED' && <button type="button" onClick={() => setArchiveTarget(plan)} aria-label={`Désactiver l’offre ${plan.name}`} title="Ne plus proposer cette offre" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-encre-douce transition hover:bg-white hover:text-alerte"><EyeOff size={15} aria-hidden="true" />Désactiver</button>}
+                </footer>
+              </article>
             );
           })}
         </section>
