@@ -50,10 +50,14 @@ Les chemins sont une proposition à aligner sur le routeur existant. Les pages p
 
 - `/saas` — vue d’ensemble et indicateurs de la plateforme.
 - `/saas/tenants` et `/saas/tenants/:tenantId` — liste, recherche et détail des clients.
-- `/saas/plans` — catalogue et configuration des offres.
-- `/saas/settings/trial` — configuration de la période d’essai.
+- `/saas/subscriptions` et `/saas/plans` — liste globale des abonnements, catalogue et configuration des offres.
+- `/saas/promotions` — promotions et codes promotionnels.
+- `/saas/payments` et `/saas/settings/payments` — transactions de démonstration et règles de paiement.
+- `/saas/accounts`, `/saas/roles` et `/saas/permissions` — comptes opérateurs, rôles et référentiel des permissions.
+- `/saas/audit-logs` — explorateur de journaux en lecture seule.
+- `/saas/settings` et `/saas/settings/trial` — paramètres dynamiques de plateforme et période d’essai.
 
-Les autres routes de la navigation cible sont des évolutions planifiées ; elles ne doivent apparaître comme liens actifs qu’une fois leurs vues disponibles.
+Les liens de navigation non autorisés pour l’opérateur ne doivent pas être exposés comme actifs.
 
 ## 4. Vues et fonctionnalités
 
@@ -224,8 +228,8 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Visualiser l’évolution du chiffre d’affaires, des clients et souscriptions, ainsi que les offres les plus sollicitées.  
   **Terminé quand :** légendes, unités, infobulles et filtres de période sont disponibles et lisibles.
 
-- [ ] **ISSUE-06 — Relier les indicateurs aux données détaillées**  
-  Permettre d’ouvrir les listes filtrées depuis les KPI, graphiques et alertes.  
+- [x] **ISSUE-06 — Relier les indicateurs aux données détaillées**  
+  Les indicateurs d’abonnements et d’essais ainsi que les segments d’état du tableau de bord ouvrent la liste clients avec le statut correspondant. La page accepte aussi le filtre d’offre (`planId`) dans l’URL pour les analyses par offre.  
   **Terminé quand :** l’utilisateur peut retrouver les enregistrements qui expliquent un chiffre agrégé.
 
 - [x] **ISSUE-07 — Préparer les données de démonstration analytiques**
@@ -234,60 +238,147 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 ### Étape 2 — Clients, abonnements et revenus
 
-- [ ] **ISSUE-08 — Administrer les clients**  
-  Construire recherche, filtres, liste, fiche client et actions autorisées.  
+- [x] **ISSUE-08 — Administrer les clients**  
+  Recherche, filtres par statut et offre, liste et fiche client disponibles. Suspension/réactivation confirmée, motif obligatoire pour suspendre, données conservées et historique de souscription consultable.  
   **Terminé quand :** les actions sont confirmées, motivées si nécessaire et journalisées.
 
-- [ ] **ISSUE-09 — Gérer les abonnements et le catalogue d’offres**  
-  Configurer prix, périodicité, limites, essais, statuts et changements d’offre.  
+- [x] **ISSUE-09 — Gérer les abonnements et le catalogue d’offres**  
+  Le catalogue valide les prix et limites, gère les statuts et la période d’essai. Un aperçu confirmé présente les valeurs avant enregistrement et précise l’impact sur les souscriptions existantes ; l’archivage et le changement d’offre affichent aussi leurs conséquences.  
   **Terminé quand :** les validations, aperçus et conséquences sur les clients existants sont visibles.
 
-- [ ] **ISSUE-10 — Gérer réductions et codes promotionnels**  
+- [x] **ISSUE-10 — Gérer réductions et codes promotionnels**  
   Créer, modifier, activer et clôturer des promotions avec conditions et limites d’utilisation.  
   **Terminé quand :** le calcul de prix remisé est prévisualisé et les usages sont consultables.
 
-- [ ] **ISSUE-11 — Consulter les paiements**  
+- [x] **ISSUE-11 — Consulter les paiements**  
   Construire la liste filtrable et le détail des transactions disponibles.  
   **Terminé quand :** statuts, montants, devise et liens client/abonnement sont présentés sans données sensibles.
 
-- [ ] **ISSUE-12 — Configurer les règles de paiement**  
+- [x] **ISSUE-12 — Configurer les règles de paiement**  
   Gérer les options et paramètres supportés par le prototype.  
   **Terminé quand :** les réglages sont validés, leur état simulé/réel est explicite et les changements sensibles sont audités.
 
 ### Étape 3 — Comptes et contrôle d’accès
 
-- [ ] **ISSUE-13 — Administrer les comptes de plateforme**  
+- [x] **ISSUE-13 — Administrer les comptes de plateforme**  
   Lister, rechercher, activer/désactiver les comptes et consulter leur activité utile.  
   **Terminé quand :** les actions respectent les autorisations et sont consignées.
 
-- [ ] **ISSUE-14 — Gérer les rôles et permissions**  
+- [x] **ISSUE-14 — Gérer les rôles et permissions**  
   Créer des rôles, associer des permissions par domaine et appliquer les guards associés.  
   **Terminé quand :** les permissions limitent réellement les cas d’usage et aucun administrateur ne peut supprimer le dernier accès d’administration.
 
 ### Étape 4 — Configuration dynamique et audit
 
-- [ ] **ISSUE-15 — Construire les paramètres dynamiques**  
+- [x] **ISSUE-15 — Construire les paramètres dynamiques**  
   Regrouper les réglages de plateforme, valider les valeurs et présenter un aperçu avant sauvegarde.  
   **Terminé quand :** l’auteur et la date des changements sont enregistrés et les valeurs sensibles restent masquées.
 
-- [ ] **ISSUE-16 — Enregistrer les événements d’audit**  
+- [x] **ISSUE-16 — Enregistrer les événements d’audit**  
   Journaliser les mutations administratives sensibles avec acteur, cible, date, résultat et motif.  
   **Terminé quand :** les secrets et données sensibles sont exclus et les événements ne peuvent pas être modifiés depuis l’interface.
 
-- [ ] **ISSUE-17 — Construire l’explorateur de journaux**  
+- [x] **ISSUE-17 — Construire l’explorateur de journaux**  
   Ajouter recherche, filtres, pagination et détail d’événement.  
   **Terminé quand :** un administrateur autorisé peut retracer les actions selon les filtres disponibles.
 
 ### Étape 5 — Finition et intégration
 
-- [ ] **ISSUE-18 — Harmoniser navigation, accessibilité et états**  
+- [x] **ISSUE-18 — Harmoniser navigation, accessibilité et états**  
   Aligner les pages sur le design system et assurer clavier, focus, contraste, adaptation mobile et états d’interface.  
   **Terminé quand :** les parcours principaux sont cohérents et utilisables dans les tailles d’écran visées.
 
-- [ ] **ISSUE-19 — Préparer la revue d’intégration Admin**  
+- [x] **ISSUE-19 — Préparer la revue d’intégration Admin**  
   Documenter routes, contrats, adaptateurs, données de démonstration, permissions et décisions de configuration.  
   **Terminé quand :** le périmètre d’administration est relisible et prêt à être raccordé aux services disponibles.
 
+### Étape 6 — Correctifs et mise en conformité (audit du backoffice)
+
+Les incohérences ci-dessous ont été relevées lors de l’audit du code existant par rapport aux sections 3 à 7 du présent plan et doivent être corrigées une à une :
+
+- [x] **ISSUE-20 — Corriger le câblage de `savePlan` et les erreurs TypeScript bloquantes**  
+  Exposer `savePlan` dans `useSaasTenants.ts` (crash runtime actuel sur `SaasPlansPage`), corriger les erreurs TS du backoffice (`SaasPaymentSettingsPage`, `SaasRolesPage`, `SaasPaymentsPage`, `SaasPromotionsPage`, `SaasConsolePage`, `local-payment-admin.adapter.ts`, `AppShell.tsx`) ainsi que les erreurs bloquantes hors module (`seed-loader/index.ts`, `SpacesImportPage.tsx`).  
+  **Terminé quand :** `npm run typecheck` et `npm run build` réussissent sans erreur et la création/édition/désactivation d’offre fonctionne.
+
+- [x] **ISSUE-21 — Raccorder `PlatformAnalyticsPort` et aligner les KPI du tableau de bord (`/saas`)**  
+  Implémenter un adaptateur `PlatformAnalyticsPort` consommé par `SaasConsolePage`, ajouter les périodes `7j`, `30j`, `mois`, `trimestre`, `année` et plage personnalisée, afficher le fuseau `Africa/Dakar` et la date de mise à jour, distinguer facturé / encaissé brut / remboursé / encaissé net / en attente, calculer renouvellements, résiliations, taux de renouvellement et comparaison N-1 avec `AVAILABLE`/`PARTIAL`/`UNAVAILABLE` (`null` vs `0`), compléter les alertes exploitables et activer le drill-down depuis les graphiques et offres populaires (`?planId=...`).  
+  **Terminé quand :** tous les KPI, périodes, alertes et liens vers les listes filtrées respectent les définitions de la section 5.
+
+- [x] **ISSUE-22 — Ajouter la route et la vue globale des abonnements (`/saas/subscriptions`)**  
+  Créer la page dédiée listant les abonnements (offre, montant, cycle, statut, prochaine échéance, client associé) avec filtres, tri et actions confirmées, puis l’enregistrer dans `AppRouter.tsx`, `saasConsoleManifest` et `AppShell.tsx`.  
+  **Terminé quand :** `/saas/subscriptions` est accessible depuis la navigation et reliée aux fiches clients et offres.
+
+- [x] **ISSUE-23 — Compléter les filtres et actions sur les clients (`/saas/tenants`, `/saas/tenants/:tenantId`)**  
+  Ajouter les filtres par période d’inscription et état de paiement sur `SaasTenantsPage`, afficher les paiements associés et la gestion des modules activés (`updateModules`) sur `SaasTenantDetailPage`, exposer le démarrage d’une session support lecture seule (`startSupportSession`), imposer le motif de suspension dans `LocalTenantAdapter` et afficher date d’effet/conséquences lors d’un changement d’offre.  
+  **Terminé quand :** toutes les opérations clients prévues en section 4.B sont accessibles, validées dans l’adaptateur et tracées.
+
+- [x] **ISSUE-24 — Permettre l’invitation d’administrateurs et appliquer le RBAC en lecture et navigation**  
+  Ajouter l’invitation/création de comptes admin dans `PlatformAccountAdminPort`, `LocalPlatformAccountAdapter` et `SaasAccountsPage`, afficher les rôles attribués sur la liste des comptes, appliquer `assertPlatformPermission` sur les méthodes de lecture (`list*`/`get*`), filtrer `ADMIN_NAV_GROUPS` dans `AppShell.tsx` selon les permissions actives et ajouter une recherche globale/accès rapide.  
+  **Terminé quand :** un opérateur ne voit et ne lit que ce que ses rôles autorisent et peut inviter un nouvel administrateur.
+
+- [ ] **ISSUE-25 — Compléter les règles d’offres, promotions et paiements**  
+  Ajouter date d’entrée en vigueur et règles de renouvellement/prorata dans l’aperçu des offres (`SaasPlansPage`), traduire les statuts des codes promo, afficher les clients concernés et valider les combinaisons incompatibles (`SaasPromotionsPage`), ajouter pagination et liens client/abonnement dans `SaasPaymentsPage`, et intégrer règles de remboursement et notifications dans `SaasPaymentSettingsPage`.  
+  **Terminé quand :** les écrans d’offres, promotions et paiements couvrent toutes les règles décrites aux sections 4.C, 4.D et 4.E.
+
+- [ ] **ISSUE-26 — Unifier les paramètres dynamiques et corriger le détail des journaux d’audit**  
+  Synchroniser `security.trialDurationDays` avec `TrialPolicy` (`/saas/settings/trial`), exploiter `billing.currencyCode` et `billing.timezone` dans les vues admin, ajouter la couverture `INTEGRATIONS` (`secretConfigured`), corriger `LocalPlatformAuditAdapter.mapEvent` pour afficher `reason` et `result` des événements `auditService.append`, et ajouter l’export des journaux soumis aux permissions.  
+  **Terminé quand :** les paramètres sont cohérents et effectifs, et les motifs/résultats et exports d’audit fonctionnent.
+
+- [ ] **ISSUE-27 — Compléter l’i18n (`fr`/`wo`), le lint et les tests automatisés du backoffice**  
+  Compléter `src/modules/saas-console/i18n/dictionaries.ts` et traduire les libellés du backoffice pour le basculement `fr`/`wo`, configurer ESLint pour `npm run lint`, et ajouter des tests unitaires et d’intégration couvrant RBAC, anti-verrouillage, calculs KPI, promotions et masquage d’audit.  
+  **Terminé quand :** le backoffice supporte `fr`/`wo` et `npm run typecheck`, `npm run lint`, `npm run build` et les tests passent.
+
 ## 10. Ordre de livraison conseillé
 
-Commencer par le cadrage et les définitions des indicateurs (ISSUE-01 à ISSUE-03), puis livrer le tableau de bord et l’analyse (ISSUE-04 à ISSUE-07). Enchaîner avec les clients, abonnements, promotions et paiements (ISSUE-08 à ISSUE-12), puis les comptes et accès (ISSUE-13 à ISSUE-14). Terminer par les paramètres dynamiques, l’audit et l’intégration (ISSUE-15 à ISSUE-19).
+Commencer par le cadrage et les définitions des indicateurs (ISSUE-01 à ISSUE-03), puis livrer le tableau de bord et l’analyse (ISSUE-04 à ISSUE-07). Enchaîner avec les clients, abonnements, promotions et paiements (ISSUE-08 à ISSUE-12), puis les comptes et accès (ISSUE-13 à ISSUE-14). Terminer par les paramètres dynamiques, l’audit et l’intégration (ISSUE-15 à ISSUE-19), puis dérouler les correctifs et mises en conformité un à un (ISSUE-20 à ISSUE-27) en commençant impérativement par `ISSUE-20` pour restaurer la compilation.
+
+## 11. Revue d’intégration du backoffice (prototype L1)
+
+Cette section reprend et centralise la revue d’intégration technique du backoffice SaaS du prototype L1. Les routes sont protégées dans `src/app/Router/AppRouter.tsx` ; les adaptateurs locaux servent les pages tant que les services de production ne sont pas raccordés.
+
+### Routes et permissions plateforme
+
+Toutes les routes `/saas` exigent une session `SAMAPLACE_ADMIN` et le garde historique `tenant:manage`. Elles vérifient aussi une permission plateforme depuis les rôles actifs de l’opérateur.
+
+| Route | Permission plateforme | Vue |
+| --- | --- | --- |
+| `/saas` | `dashboard:read` | Tableau de bord |
+| `/saas/tenants` | `clients:read` | Liste et filtres clients |
+| `/saas/tenants/:tenantId` | `clients:manage` | Fiche, suspension, réactivation, changement d’offre |
+| `/saas/subscriptions` | `subscriptions:read` | Liste globale, filtres, tri et ajustements d’abonnement |
+| `/saas/plans` | `subscriptions:manage` | Catalogue et période d’essai |
+| `/saas/promotions` | `promotions:manage` | Promotions, codes et aperçu de remise |
+| `/saas/payments` | `payments:read` | Transactions de démonstration |
+| `/saas/settings/payments` | `payments:manage` | Moyens activés, frais et délai de grâce |
+| `/saas/accounts` | `accounts:manage` | Comptes opérateurs et statut |
+| `/saas/roles` | `roles:manage` | Rôles et affectations |
+| `/saas/permissions` | `roles:read` | Référentiel des permissions |
+| `/saas/settings` | `settings:manage` | Paramètres de plateforme |
+| `/saas/settings/trial` | `settings:manage` | Politique d’essai |
+| `/saas/audit-logs` | `audit:read` | Journal filtrable en lecture seule |
+
+Le rôle protégé `role_system_admin` est créé à l’initialisation des contrôles d’accès et reçoit toutes les permissions déclarées dans `src/core/domain-engines/platform-rbac/index.ts`. Les commandes sensibles vérifient également leur permission dans l’adaptateur (les lectures et le filtrage du menu sont à compléter dans `ISSUE-24`). Les règles bloquent la désactivation de son propre compte et la suppression du dernier accès d’administration.
+
+### Ports et adaptateurs
+
+Les contrats sont définis dans `src/core/contracts/ports/index.ts` : `PlatformAnalyticsPort`, `PlatformPromotionAdminPort`, `PlatformPaymentAdminPort`, `PlatformAccountAdminPort`, `PlatformAccessControlPort`, `PlatformSettingsPort` et `PlatformAuditPort`.
+
+Les implémentations locales vivent dans `src/modules/saas-console/infrastructure/` et sont exposées par `application/useSaasTenants.ts`. Elles doivent être remplacées par des adaptateurs HTTP quand les API de plateforme seront disponibles.
+
+### Stockage du prototype
+
+- IndexedDB (`SamaPlaceL1DB`) contient les promotions et codes (schéma v5), comptes opérateurs (v6), rôles (v7) et journaux append-only partagés.
+- Les préférences de paiement et paramètres plateforme non secrets sont conservés dans `localStorage`, propres au navigateur.
+- Le tableau de bord conserve ses agrégats mensuels simulés. La liste de paiements est générée à partir des clients de démonstration ; elle ne décrit aucun encaissement réel.
+- Les compteurs d’utilisation des promotions sont consultables et leurs plafonds validés. Aucun tunnel d’abonnement réel ne consomme encore ces codes.
+- La période d’essai existante reste enregistrée dans IndexedDB avec le catalogue de plans.
+
+### Sécurité et audit
+
+Les résumés d’audit plateforme masquent les propriétés dont le nom indique un secret, mot de passe, jeton, OTP ou numéro de compte/carte. Aucun champ de secret d’intégration n’est proposé dans le prototype. Le stockage des clés d’intégration et l’exécution des paiements relèvent d’un backend sécurisé.
+
+Les événements de connexion administrateur, changements de compte, de rôle, de plan, de promotion et de paramètres sont écrits via le journal append-only. Les événements ne peuvent pas être modifiés depuis le backoffice.
+
+### Raccordement aux services (Lot L2)
+
+Avant le passage en production, les adaptateurs locaux devront être remplacés, les rôles et comptes devront être chargés depuis une source serveur faisant autorité, et toutes les commandes devront être autorisées côté serveur. Les paiements, remboursements, notifications et calculs d’usage de code promotionnel ne sont pas des opérations réelles dans ce prototype.

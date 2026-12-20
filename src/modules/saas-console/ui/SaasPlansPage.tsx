@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Building2, Check, EyeOff, Globe2, Pencil, Plus, UsersRound } from 'lucide-react';
+import { BadgeCheck, Building2, Check, EyeOff, Globe2, Pencil, UsersRound } from 'lucide-react';
 import type { SubscriptionPlan, TenantSubscription } from '@core/contracts/domain-types';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { Button, Card, ConfirmDialog, EmptyState, Field, Message, Modal, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
+import { TooltipIconButton } from '@shared/ui-primitives/TooltipIconButton';
 
 type PlanForm = {
   id?: string;
@@ -40,6 +41,7 @@ export function SaasPlansPage() {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [subscriptions, setSubscriptions] = useState<TenantSubscription[]>([]);
   const [form, setForm] = useState<PlanForm | null>(null);
+  const [planPreview, setPlanPreview] = useState<PlanForm | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,22 +92,29 @@ export function SaasPlansPage() {
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form) return;
+    setError(null);
+    setPlanPreview(form);
+  }
+
+  async function confirmSavePlan() {
+    if (!planPreview) return;
     setIsSaving(true);
     setError(null);
     setNotice(null);
     try {
       await savePlan({
-        id: form.id,
-        name: form.name.trim(),
-        description: form.description.trim(),
-        priceFcfa: Number(form.priceFcfa),
-        billingPeriod: form.billingPeriod,
-        limits: { maxSpaces: Number(form.maxSpaces), maxUsers: Number(form.maxUsers) },
-        features: form.features.split(',').map((feature) => feature.trim()).filter(Boolean),
-        status: form.status,
+        id: planPreview.id,
+        name: planPreview.name.trim(),
+        description: planPreview.description.trim(),
+        priceFcfa: Number(planPreview.priceFcfa),
+        billingPeriod: planPreview.billingPeriod,
+        limits: { maxSpaces: Number(planPreview.maxSpaces), maxUsers: Number(planPreview.maxUsers) },
+        features: planPreview.features.split(',').map((feature) => feature.trim()).filter(Boolean),
+        status: planPreview.status,
       });
       await refresh();
       setForm(null);
+      setPlanPreview(null);
       setNotice('L’offre a été enregistrée.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'L’offre n’a pas pu être enregistrée.');
@@ -202,6 +211,20 @@ export function SaasPlansPage() {
         </>}
       </Modal>
 
+      <ConfirmDialog
+        open={planPreview !== null}
+        titre={planPreview?.id ? 'Confirmer les changements de l’offre ?' : 'Confirmer la création de l’offre ?'}
+        message={planPreview
+          ? `${planPreview.name.trim() || 'Offre sans nom'} · ${Number(planPreview.priceFcfa).toLocaleString('fr-SN')} FCFA / ${planPreview.billingPeriod === 'MONTHLY' ? 'mois' : 'an'} · ${planPreview.maxSpaces} locaux · ${planPreview.maxUsers} membres. Les changements du catalogue ne modifient pas automatiquement les abonnements déjà souscrits.`
+          : ''}
+        confirmation="Confirmer et enregistrer"
+        chargement={isSaving}
+        onClose={() => setPlanPreview(null)}
+        onConfirm={() => void confirmSavePlan()}
+      >
+        {planPreview?.id && <p className="text-sm text-encre-douce">Cette offre est actuellement associée à {subscriptions.filter((subscription) => subscription.planId === planPreview.id).length} abonnement(s). Leurs quotas et leur cycle ne changeront pas automatiquement.</p>}
+      </ConfirmDialog>
+
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Chargement des offres">
           {[0, 1, 2].map((item) => <div key={item} className="h-56 animate-pulse rounded-xl bg-ardoise-100" />)}
@@ -228,9 +251,7 @@ export function SaasPlansPage() {
                       </div>
                       <p className="mt-1 text-[11px] font-medium tracking-wide text-encre-douce">PLAN-{plan.id.replace(/^plan_/, '').toUpperCase()}</p>
                     </div>
-                    <button type="button" onClick={() => startEdit(plan)} aria-label={`Modifier l’offre ${plan.name}`} title={`Modifier ${plan.name}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-encre-douce transition hover:bg-fond hover:text-primaire focus-visible:outline-2 focus-visible:outline-primaire">
-                      <Pencil size={16} aria-hidden="true" />
-                    </button>
+                    <TooltipIconButton label={`Modifier ${plan.name}`} onClick={() => startEdit(plan)} icon={<Pencil size={16} aria-hidden="true" />} />
                   </div>
                   <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-encre-douce">{plan.description || 'Aucune description renseignée.'}</p>
 
@@ -254,16 +275,12 @@ export function SaasPlansPage() {
                     </ul>
                   </div>
 
-                  <button type="button" onClick={() => startEdit(plan)} className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-bordure text-xs font-semibold text-encre transition hover:border-primaire/40 hover:bg-accent-doux hover:text-primaire">
-                    <Plus size={15} aria-hidden="true" /> Gérer les fonctionnalités
-                  </button>
-
                   <p className="mt-3 text-[11px] text-encre-douce">{plan.features.length + 2} capacités · {assignedCount} abonnement{assignedCount === 1 ? '' : 's'} associé{assignedCount === 1 ? '' : 's'}</p>
                 </div>
 
                 <footer className="flex items-center justify-between gap-3 border-t border-bordure bg-fond/60 px-5 py-3 sm:px-6">
                   <span className={`inline-flex items-center gap-2 text-xs font-semibold ${isActive ? 'text-succes-texte' : 'text-encre-douce'}`}><span className={`size-2 rounded-full ${isActive ? 'bg-succes' : 'bg-ardoise-400'}`} />{STATUS_LABELS[plan.status]}</span>
-                  {plan.status !== 'ARCHIVED' && <button type="button" onClick={() => setArchiveTarget(plan)} aria-label={`Désactiver l’offre ${plan.name}`} title="Ne plus proposer cette offre" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-encre-douce transition hover:bg-white hover:text-alerte"><EyeOff size={15} aria-hidden="true" />Désactiver</button>}
+                  {plan.status !== 'ARCHIVED' && <TooltipIconButton label={`Désactiver l’offre ${plan.name}`} onClick={() => setArchiveTarget(plan)} icon={<EyeOff size={16} aria-hidden="true" />} />}
                 </footer>
               </article>
             );

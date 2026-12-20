@@ -44,10 +44,10 @@
       "id": "spc_san_03",
       "tenant_id": "ten_sandaga",
       "zoneId": "zone_sandaga_a",
-      "code": "A-112",
-      "category": "Boutique",
-      "monthlyRentFcfa": 75000,
-      "occupancyStatus": "AVAILABLE"
+      "code": "A-102",
+      "category": "Boutique fermée",
+      "monthlyRentFcfa": 30000,
+      "occupancyStatus": "OCCUPIED"
     },
     {
       "id": "spc_san_04",
@@ -75,13 +75,22 @@
       "category": "Boutique",
       "monthlyRentFcfa": 65000,
       "occupancyStatus": "AVAILABLE"
+    },
+    {
+      "id": "spc_san_07",
+      "tenant_id": "ten_sandaga",
+      "zoneId": "zone_sandaga_a",
+      "code": "A-112",
+      "category": "Boutique",
+      "monthlyRentFcfa": 75000,
+      "occupancyStatus": "AVAILABLE"
     }
   ],
   "listings": [
     {
       "id": "listing_san_a112",
       "tenant_id": "ten_sandaga",
-      "propertyId": "spc_san_03",
+      "propertyId": "spc_san_07",
       "slug": "boutique-moderne-plateau-dakar",
       "title": "Boutique aménagée au Plateau",
       "description": "Boutique prête à l’emploi avec étagères sur mesure, éclairage encastré et vitrine sur rue commerçante.",
@@ -212,6 +221,17 @@
       "endDate": null,
       "status": "ACTIVE",
       "version": 1
+    },
+    {
+      "id": "lease_san_3",
+      "tenant_id": "ten_sandaga",
+      "occupantId": "occ_san_1",
+      "spaceId": "spc_san_03",
+      "monthlyRentFcfa": 30000,
+      "startDate": "2026-06-01",
+      "endDate": null,
+      "status": "ACTIVE",
+      "version": 1
     }
   ],
   "installments": [
@@ -237,6 +257,18 @@
       "paidAmountFcfa": 5000,
       "adjustedAmountFcfa": 0,
       "status": "PARTIAL",
+      "version": 1
+    },
+    {
+      "id": "inst_san_3_dec",
+      "tenant_id": "ten_sandaga",
+      "leaseId": "lease_san_3",
+      "periodLabel": "2026-12",
+      "dueDate": "2026-12-05",
+      "dueAmountFcfa": 30000,
+      "paidAmountFcfa": 0,
+      "adjustedAmountFcfa": 0,
+      "status": "OVERDUE",
       "version": 1
     }
   ],

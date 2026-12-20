@@ -58,6 +58,13 @@ export class LocalIncidentAdapter implements IncidentPort {
     await db.incidents.update(incidentId, { status });
     return { ...existing, status };
   }
+
+  async getMediaBlob(ctx: ExecutionContext, mediaBlobId: string): Promise<Blob | null> {
+    const tenantId = requireTenantId(ctx);
+    const record = await db.mediaBlobs.get(mediaBlobId);
+    if (!record || record.tenant_id !== tenantId) return null;
+    return record.blob;
+  }
 }
 
 export const localIncidentAdapter = new LocalIncidentAdapter();

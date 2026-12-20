@@ -26,7 +26,8 @@ export type ModuleCode =
   | 'field-agent'
   | 'arrears-incidents'
   | 'analytics-reconciliation'
-  | 'public-listings';
+  | 'public-listings'
+  | 'occupant-portal';
 
 export type RouteSpace = 'public' | 'public-lite' | 'saas' | 'backoffice' | 'field' | 'portal';
 
