@@ -100,6 +100,18 @@ const AnalyticsDashboardPage = lazy(() =>
     default: m.AnalyticsDashboardPage,
   }))
 );
+const PublicHomePage = lazy(() =>
+  import('@modules/public-listings/ui/public/PublicHomePage').then((m) => ({ default: m.PublicHomePage }))
+);
+const PublicListingsPage = lazy(() =>
+  import('@modules/public-listings/ui/public/PublicListingsPage').then((m) => ({ default: m.PublicListingsPage }))
+);
+const PublicListingDetailPage = lazy(() =>
+  import('@modules/public-listings/ui/public/PublicListingDetailPage').then((m) => ({ default: m.PublicListingDetailPage }))
+);
+const OwnerListingsPage = lazy(() =>
+  import('@modules/public-listings/ui/owner/OwnerListingsPage').then((m) => ({ default: m.OwnerListingsPage }))
+);
 const ProprietaireWorkspacePage = lazy(() =>
   import('@modules/proprietaire/ui/ProprietaireWorkspacePage').then((m) => ({
     default: m.ProprietaireWorkspacePage,
@@ -168,7 +180,9 @@ export function AppRouter() {
       <AppShell>
         <Suspense fallback={<p className="text-sm text-encre-douce">Chargement du module...</p>}>
           <Routes>
-            <Route path="/" element={<RoleHomeRedirect />} />
+            <Route path="/" element={<PublicHomePage />} />
+            <Route path="/annonces" element={<PublicListingsPage />} />
+            <Route path="/annonces/:slug" element={<PublicListingDetailPage />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
             <Route path="/register" element={<OwnerRegistrationRoute />} />
@@ -345,6 +359,44 @@ export function AppRouter() {
                   activeTenant={activeTenant}
                 >
                   <InstitutionSetupPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/listings"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="public-listings"
+                  activeTenant={activeTenant}
+                >
+                  <OwnerListingsPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/listings/new"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="public-listings"
+                  requiredPermission="setup:write"
+                  activeTenant={activeTenant}
+                >
+                  <OwnerListingsPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/listings/:listingId/edit"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="public-listings"
+                  requiredPermission="setup:write"
+                  activeTenant={activeTenant}
+                >
+                  <OwnerListingsPage ctx={ctx} />
                 </RouteGuard>
               }
             />

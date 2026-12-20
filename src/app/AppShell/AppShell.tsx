@@ -15,6 +15,7 @@ import { localTenantAdapter } from '@modules/saas-console/infrastructure/local-t
 import { SandboxBanner } from '@shared/feedback/SandboxBanner';
 import { NetworkStatusPill } from '@shared/feedback/NetworkStatusPill';
 import type { PlatformPermissionCode, SupportedLocale, Tenant } from '@core/contracts/domain-types';
+import { PublicVitrineShell } from '@modules/public-listings/ui/public/PublicVitrineShell';
 
 type AdminNavItem = {
   label: string;
@@ -128,7 +129,7 @@ function AdminConsoleLayout({
         <aside className={`hidden h-full shrink-0 flex-col border-r border-bordure bg-carte transition-[width] duration-200 md:flex ${collapsed ? 'w-[5.5rem]' : 'w-64'}`}>
           <div className={`relative flex min-h-[76px] items-center border-b border-bordure ${collapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
             <Link to="/saas" className="flex min-w-0 items-center gap-2.5 text-primaire no-underline" aria-label="SamaPlace administration">
-              <img src="/apple-touch-icon.png" alt="" width="34" height="34" className="shrink-0 rounded-xl" />
+              <img src="/samaplace-symbol.png" alt="" width="42" height="42" className="h-10 w-10 object-contain" />
               {!collapsed && <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>}
             </Link>
             <button
@@ -196,7 +197,7 @@ function AdminConsoleLayout({
           <header className="z-30 shrink-0 border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
             <div className="flex min-h-10 items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <Link to="/saas" className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden"><img src="/apple-touch-icon.png" alt="" width="28" height="28" />SamaPlace</Link>
+                <Link to="/saas" className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden"><img src="/samaplace-symbol.png" alt="" width="36" height="36" className="h-9 w-9 object-contain" /><span>SamaPlace</span></Link>
                 <span className="hidden truncate text-sm font-semibold text-encre md:inline">Administration de la plateforme</span>
                 <NetworkStatusPill />
                 {supportTargetTenantId && onEndSupport && (
@@ -275,21 +276,22 @@ function AdminConsoleLayout({
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation('common');
   const { pathname } = useLocation();
+  const isPublicListingPage = pathname === '/' || pathname === '/annonces' || pathname.startsWith('/annonces/');
   const locale: SupportedLocale = i18n.language?.startsWith('wo') ? 'wo' : getActiveLocale();
   const isProprietaireRoute = pathname.startsWith('/proprietaire');
   const navigate = useNavigate();
   const { session, logout, endSupport } = useAuthStore();
 
-  // Le portail occupant et la page de connexion sont plein écran : pas de bandeau bac à sable ni liens dev.
-  if (pathname === '/portal' || pathname.startsWith('/portal/') || pathname === '/login') {
-    return <>{children}</>;
-  }
-
-  function handleLocaleChange(next: SupportedLocale) {
+  function setAppLocale(next: SupportedLocale) {
     switchAppLocale(next);
   }
 
   const readOnly = isReadOnlySession(session);
+
+  // Le portail occupant et la page de connexion sont plein écran : pas de bandeau bac à sable ni liens dev.
+  if (pathname === '/portal' || pathname.startsWith('/portal/') || pathname === '/login') {
+    return <>{children}</>;
+  }
 
   if (isProprietaireRoute) {
     return <div className="min-h-screen flex flex-col bg-fond">{children}</div>;
@@ -300,7 +302,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <AdminConsoleLayout
         locale={locale}
-        onToggleLang={() => handleLocaleChange(locale === 'fr' ? 'wo' : 'fr')}
+        onToggleLang={() => setAppLocale(locale === 'fr' ? 'wo' : 'fr')}
         onLogout={() => void logout()}
         supportTargetTenantId={supportTargetId}
         onEndSupport={() => {
@@ -314,15 +316,28 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
+  if (isPublicListingPage) {
+    return (
+      <PublicVitrineShell
+        locale={locale}
+        onSetLocale={setAppLocale}
+        isAuthenticated={Boolean(session)}
+        onLogout={() => void logout()}
+      >
+        {children}
+      </PublicVitrineShell>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-fond">
       <SandboxBanner />
       <header className="border-b border-bordure bg-carte px-4 py-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to="/" className="text-lg font-bold text-primaire no-underline">
-              <img src="/apple-touch-icon.png" alt="" width="32" height="32" className="mr-2 inline-block align-middle" />
-              <span className="align-middle">SamaPlace</span>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="flex items-center gap-2 text-lg font-bold text-primaire no-underline">
+              <img src="/samaplace-symbol.png" alt="" width="40" height="40" className="h-10 w-10 object-contain" />
+              <span>SamaPlace</span>
             </Link>
             <NetworkStatusPill />
             {session && readOnly && (
@@ -333,13 +348,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <nav aria-label={t('nav.mainLabel')} className="flex flex-wrap items-center gap-3 text-sm">
+            <Link to="/annonces" className="text-encre-douce hover:text-primaire no-underline">
+              Annonces
+            </Link>
             <Link to="/design-system" className="text-encre-douce hover:text-primaire no-underline">
               {t('nav.designSystem')}
             </Link>
             {!session && (
-              <Link to="/register" className="text-encre-douce hover:text-primaire no-underline">
-                {t('nav.createSpace')}
-              </Link>
+              <>
+                <Link to="/login" className="text-encre-douce hover:text-primaire no-underline">
+                  Se connecter
+                </Link>
+                <Link to="/register" className="text-encre-douce hover:text-primaire no-underline">
+                  Créer mon espace
+                </Link>
+              </>
             )}
             {(session?.user.role === 'INSTITUTION_ADMIN' || session?.user.role === 'DECIDER') && (
               <>
@@ -356,6 +379,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
                 <Link to="/app/marche-sandaga/properties" className="text-encre-douce hover:text-primaire no-underline">
                   {t('nav.properties')}
+                </Link>
+                <Link to={`/app/${session.activeTenantId ?? 'marche-sandaga'}/listings`} className="text-encre-douce hover:text-primaire no-underline">
+                  Annonces
                 </Link>
                 <Link to="/app/marche-sandaga/occupants" className="text-encre-douce hover:text-primaire no-underline">
                   {t('nav.occupants')}
@@ -380,7 +406,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </a>
             <LanguageSwitch
               value={locale}
-              onChange={handleLocaleChange}
+              onChange={setAppLocale}
               groupLabel={t('lang.groupLabel')}
               frLabel={t('lang.fr')}
               woLabel={t('lang.wo')}

@@ -358,6 +358,29 @@ export function ProprietaireWorkspacePage({
               </section>
             ))}
           </nav>
+
+          <div className="shrink-0 border-t border-bordure p-2">
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label={tCommon('nav.logout')}
+              title={collapsed ? tCommon('nav.logout') : undefined}
+              className={`group relative flex min-h-10 w-full items-center rounded-xl text-left text-sm font-semibold text-alerte transition-colors hover:bg-alerte-doux focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alerte ${
+                collapsed ? 'justify-center px-0' : 'gap-3 px-3'
+              }`}
+            >
+              <LogOut size={19} strokeWidth={1.9} aria-hidden="true" className="shrink-0" />
+              {!collapsed && <span className="min-w-0 flex-1 truncate">{tCommon('nav.logout')}</span>}
+              {collapsed && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                >
+                  {tCommon('nav.logout')}
+                </span>
+              )}
+            </button>
+          </div>
         </aside>
 
         {/* Colonne droite : Header épuré + Contenu */}
@@ -407,15 +430,6 @@ export function ProprietaireWorkspacePage({
                   frLabel={tCommon('lang.fr')}
                   woLabel={tCommon('lang.wo')}
                 />
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  aria-label={tCommon('nav.logout')}
-                  title={tCommon('nav.logout')}
-                  className="hidden size-10 place-items-center rounded-xl text-alerte transition hover:bg-alerte-doux md:grid"
-                >
-                  <LogOut size={17} aria-hidden="true" />
-                </button>
               </div>
             </div>
 
