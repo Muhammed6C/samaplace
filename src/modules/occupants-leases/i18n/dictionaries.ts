@@ -84,6 +84,11 @@ export const leasesFr = {
   incidentStatusInProgress: 'En cours',
   incidentStatusResolved: 'Réglé',
   incidentReopenAction: 'Rouvrir la demande',
+  incidentOfflineSaved:
+    'Vous êtes hors connexion. Votre signalement sera envoyé automatiquement dès le retour du réseau.',
+  incidentOfflinePendingBadge: 'En attente d’envoi',
+  incidentOfflineSynced: 'Signalement envoyé',
+  incidentOfflineRetry: 'Réessayer l’envoi',
 };
 
 export const leasesWo = {
@@ -172,4 +177,9 @@ export const leasesWo = {
   incidentStatusInProgress: 'Mi ngi ci liggéey',
   incidentStatusResolved: 'Faju na',
   incidentReopenAction: 'Ubbiwaat laaj bi',
+  incidentOfflineSaved:
+    'Internet bi dafa dag. Sa yëgle dina dem ci saa si bu internet bi dellusee.',
+  incidentOfflinePendingBadge: 'Mi ngi xaar yónne',
+  incidentOfflineSynced: 'Yëgle bi dem na',
+  incidentOfflineRetry: 'Jéemaat yónne',
 };

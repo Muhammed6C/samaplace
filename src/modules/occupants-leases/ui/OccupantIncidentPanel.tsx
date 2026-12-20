@@ -1,8 +1,14 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Incident } from '@core/contracts/domain-types';
+import type { Incident, OfflineSyncItem } from '@core/contracts/domain-types';
 import type { ExecutionContext } from '@core/contracts/ports';
 import { localIncidentAdapter } from '@modules/arrears-incidents/infrastructure/local-incident.adapter';
+import {
+  enqueueOfflineIncident,
+  flushOfflineIncidents,
+  listPendingOfflineIncidents,
+  type OfflineIncidentPayload,
+} from '@modules/occupants-leases/infrastructure/offline-incident-queue';
 import { leasesFr, leasesWo } from '@modules/occupants-leases/i18n/dictionaries';
 import {
   Badge,
@@ -74,30 +80,69 @@ export function OccupantIncidentPanel({ ctx, spaceId }: OccupantIncidentPanelPro
   const t = i18n.language === 'wo' ? leasesWo : leasesFr;
 
   const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [pendingItems, setPendingItems] = useState<OfflineSyncItem[]>([]);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
   const [category, setCategory] = useState<Incident['category']>('INFRASTRUCTURE');
   const [description, setDescription] = useState('');
   const [compressedPhoto, setCompressedPhoto] = useState<Blob | undefined>(undefined);
   const [photoSizeKb, setPhotoSizeKb] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [reopeningId, setReopeningId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [offlineMessage, setOfflineMessage] = useState<string | null>(null);
+
+  async function refreshAll(activeFlag: { current: boolean }) {
+    if (!ctx.tenantId) return;
+    const [allIncidents, pending] = await Promise.all([
+      localIncidentAdapter.listIncidents(ctx),
+      listPendingOfflineIncidents(ctx.actorUserId, ctx.tenantId),
+    ]);
+    if (!activeFlag.current) return;
+    setIncidents(allIncidents.filter((inc) => inc.reporterUserId === ctx.actorUserId));
+    setPendingItems(pending);
+  }
 
   useEffect(() => {
-    let active = true;
+    const activeFlag = { current: true };
     setIncidents([]);
+    setPendingItems([]);
     setErrorMessage(null);
     setSuccessMessage(null);
+    setOfflineMessage(null);
 
     if (!ctx.tenantId) return;
 
-    void localIncidentAdapter.listIncidents(ctx).then((all) => {
-      if (!active) return;
-      setIncidents(all.filter((inc) => inc.reporterUserId === ctx.actorUserId));
-    });
+    const syncAndLoad = async () => {
+      if (typeof navigator === 'undefined' || navigator.onLine) {
+        const synced = await flushOfflineIncidents(ctx);
+        if (synced > 0 && activeFlag.current) {
+          setSuccessMessage(t.incidentOfflineSynced);
+        }
+      }
+      await refreshAll(activeFlag);
+    };
+
+    void syncAndLoad();
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      void syncAndLoad();
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
 
     return () => {
-      active = false;
+      activeFlag.current = false;
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, [ctx.tenantId, ctx.actorUserId]);
 
@@ -126,8 +171,29 @@ export function OccupantIncidentPanel({ ctx, spaceId }: OccupantIncidentPanelPro
     setSubmitting(true);
     setErrorMessage(null);
     setSuccessMessage(null);
+    setOfflineMessage(null);
 
     try {
+      const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+      if (!online) {
+        const queued = await enqueueOfflineIncident(
+          ctx,
+          {
+            spaceId,
+            reporterUserId: ctx.actorUserId,
+            category,
+            description: description.trim(),
+          },
+          compressedPhoto,
+        );
+        setPendingItems((prev) => [queued, ...prev]);
+        setDescription('');
+        setCompressedPhoto(undefined);
+        setPhotoSizeKb(null);
+        setOfflineMessage(t.incidentOfflineSaved);
+        return;
+      }
+
       const created = await localIncidentAdapter.createIncident(
         ctx,
         {
@@ -147,6 +213,20 @@ export function OccupantIncidentPanel({ ctx, spaceId }: OccupantIncidentPanelPro
       setErrorMessage(t.incidentSubmitError);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleRetrySync() {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      const synced = await flushOfflineIncidents(ctx);
+      if (synced > 0) {
+        setSuccessMessage(t.incidentOfflineSynced);
+      }
+      await refreshAll({ current: true });
+    } finally {
+      setRetrying(false);
     }
   }
 
@@ -209,6 +289,12 @@ export function OccupantIncidentPanel({ ctx, spaceId }: OccupantIncidentPanelPro
             </div>
           )}
 
+          {offlineMessage && (
+            <div role="status">
+              <Message ton="attente">{offlineMessage}</Message>
+            </div>
+          )}
+
           {successMessage && (
             <div role="status">
               <Message ton="succes">{successMessage}</Message>
@@ -229,11 +315,43 @@ export function OccupantIncidentPanel({ ctx, spaceId }: OccupantIncidentPanelPro
       </Card>
 
       <div className="space-y-3">
-        <h3 className="text-[19px] leading-[26px] font-bold text-primaire">
-          {t.incidentListTitle}
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-[19px] leading-[26px] font-bold text-primaire">
+            {t.incidentListTitle}
+          </h3>
+          {pendingItems.length > 0 && isOnline && (
+            <Button
+              variante="secondaire"
+              taille="compact"
+              icone="rappel"
+              chargement={retrying}
+              onClick={handleRetrySync}
+            >
+              {t.incidentOfflineRetry}
+            </Button>
+          )}
+        </div>
 
-        {incidents.length === 0 ? (
+        {pendingItems.length > 0 && (
+          <div className="space-y-3">
+            {pendingItems.map((item) => {
+              const payload = JSON.parse(item.payloadJson) as OfflineIncidentPayload;
+              return (
+                <Card key={item.id} className="space-y-3 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[16px] font-semibold text-encre-douce">
+                      {item.createdAt.slice(0, 10)}
+                    </span>
+                    <Badge statut="attente">{t.incidentOfflinePendingBadge}</Badge>
+                  </div>
+                  <p className="text-[17px] leading-[26px] text-encre">{payload.description}</p>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+
+        {incidents.length === 0 && pendingItems.length === 0 ? (
           <EmptyState
             icone="signaler"
             titre={t.incidentEmptyTitle}
