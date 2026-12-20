@@ -68,10 +68,6 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat('fr-SN', { dateStyle: 'medium', timeZone: TIME_ZONE }).format(new Date(value));
 }
 
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat('fr-SN', { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE }).format(new Date(value));
-}
-
 function toInputDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
@@ -332,28 +328,33 @@ export function SaasConsolePage() {
 
   return (
     <main className="mx-auto w-full max-w-7xl min-w-0 space-y-6 overflow-x-clip pb-10" aria-busy={loading}>
-      <header className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-          <div>
-            <p className="text-sm font-semibold text-primaire">Administration SamaPlace</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-encre sm:text-3xl">Vue d’ensemble</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-encre-douce">
-              Pilotage de la plateforme, encaissements séparés par statut et comparaison de périodes ({TIME_ZONE}).
-            </p>
+      <header className="relative isolate overflow-hidden rounded-[28px] border border-[#dce8fb] bg-gradient-to-r from-white via-white to-[#f2f7ff] p-5 shadow-[0_12px_35px_-26px_rgba(35,91,170,.45)] sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 size-64 rounded-full border-[28px] border-[#e8f1ff]/70" />
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+            <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#eaf2ff] text-[#2475dc] sm:size-20">
+              <BarChart3 size={38} strokeWidth={2.5} aria-hidden="true" />
+            </div>
+            <div className="hidden h-20 w-px shrink-0 bg-[#dce8fb] sm:block" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-primaire sm:text-base">Administration SamaPlace</p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-encre sm:text-3xl">Tableau de bord</h1>
+              <p className="mt-1 text-sm text-encre-douce sm:text-base">Suivez votre activité en un coup d’œil.</p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 xl:shrink-0">
             <label className="sr-only" htmlFor="dashboard-period">Période d’analyse</label>
-            <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-bordure bg-carte px-3 text-sm text-encre">
-              <CalendarDays size={16} className="text-encre-douce" aria-hidden="true" />
+            <span className="inline-flex h-12 min-w-0 items-center gap-2 rounded-2xl border border-[#dce8fb] bg-white/90 px-3 text-sm text-encre sm:px-4 sm:text-base">
+              <CalendarDays size={19} className="shrink-0 text-primaire" aria-hidden="true" />
               <select
                 id="dashboard-period"
                 value={preset}
                 onChange={(event) => setPreset(event.target.value as PeriodPreset)}
-                className="bg-transparent font-semibold text-encre outline-none"
+                className="max-w-[190px] bg-transparent font-semibold text-encre outline-none sm:max-w-none"
               >
                 <option value="7d">7 derniers jours</option>
                 <option value="30d">30 derniers jours</option>
-                <option value="month">Mois en cours</option>
+                <option value="month">{new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date())}</option>
                 <option value="quarter">Trimestre en cours</option>
                 <option value="year">Année en cours</option>
                 <option value="custom">Plage personnalisée</option>
@@ -361,35 +362,15 @@ export function SaasConsolePage() {
             </span>
             {preset === 'custom' && (
               <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="date"
-                  aria-label="Date de début"
-                  value={customFrom}
-                  onChange={(e) => setCustomFrom(e.target.value)}
-                  className="h-11 rounded-xl border border-bordure bg-carte px-3 text-sm text-encre"
-                />
-                <input
-                  type="date"
-                  aria-label="Date de fin"
-                  value={customTo}
-                  min={customFrom}
-                  onChange={(e) => setCustomTo(e.target.value)}
-                  className="h-11 rounded-xl border border-bordure bg-carte px-3 text-sm text-encre"
-                />
+                <input type="date" aria-label="Date de début" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-12 rounded-2xl border border-[#dce8fb] bg-white px-3 text-sm text-encre" />
+                <input type="date" aria-label="Date de fin" value={customTo} min={customFrom} onChange={(e) => setCustomTo(e.target.value)} className="h-12 rounded-2xl border border-[#dce8fb] bg-white px-3 text-sm text-encre" />
               </div>
             )}
-            <Link to="/saas/plans" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primaire px-4 text-sm font-bold text-sur-primaire no-underline transition hover:bg-primaire-appuye">
-              <Plus size={17} aria-hidden="true" /> Nouvelle offre
+            <Link to="/saas/plans" className="inline-flex h-12 items-center gap-2 rounded-2xl bg-primaire px-4 text-sm font-bold text-sur-primaire no-underline shadow-sm transition hover:bg-primaire-appuye sm:px-5 sm:text-base">
+              <Plus size={20} aria-hidden="true" /> Nouvelle offre
             </Link>
           </div>
         </div>
-        {bundle && (
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-bordure pt-3 text-xs text-encre-douce">
-            <span>Période : {formatDate(bundle.summary.period.from)} → {formatDate(new Date(Date.parse(bundle.summary.period.to) - 1).toISOString())}</span>
-            <span>Fuseau : {bundle.summary.period.timeZone}</span>
-            <span>Mise à jour : {formatDateTime(bundle.summary.asOf)}</span>
-          </div>
-        )}
       </header>
 
       {error && <Message ton="erreur" titre="Chargement impossible">Le tableau de bord n’a pas pu charger les données de la plateforme.</Message>}

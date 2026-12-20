@@ -1,13 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { PlatformPaymentStatus, PlatformPaymentTransaction, Tenant } from '@core/contracts/domain-types';
 import { Card, Message, SelectField } from '@shared/design-system';
 import { Pagination } from '@shared/ui-primitives/Pagination';
+import { PaymentProviderLogo } from '@shared/ui-primitives/PaymentProviderLogo';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
 const statusLabels: Record<PlatformPaymentStatus, string> = { PENDING: 'En attente', SUCCEEDED: 'Réussi', FAILED: 'Échoué', REFUNDED: 'Remboursé', DISPUTED: 'Contesté' };
 const statusClasses: Record<PlatformPaymentStatus, string> = { PENDING: 'bg-attente-doux text-attente', SUCCEEDED: 'bg-succes-doux text-succes-texte', FAILED: 'bg-alerte-doux text-alerte', REFUNDED: 'bg-ardoise-100 text-encre-douce', DISPUTED: 'bg-amber-100 text-amber-900' };
-const providerLabels: Record<PlatformPaymentTransaction['provider'], string> = { WAVE: 'Wave', ORANGE_MONEY: 'Orange Money', FREE_MONEY: 'Free Money', BANK: 'Banque', CARD: 'Carte' };
+const providerLabels: Record<PlatformPaymentTransaction['provider'], ReactNode> = {
+  WAVE: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="WAVE" />Wave</span>,
+  ORANGE_MONEY: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="ORANGE_MONEY" />Orange Money</span>,
+  FREE_MONEY: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="FREE_MONEY" />Free Money</span>,
+  BANK: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="BANK" />Virement bancaire</span>,
+  CARD: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="CARD" />Carte bancaire</span>,
+};
 const money = (amount: number) => `${new Intl.NumberFormat('fr-SN').format(amount)} FCFA`;
 
 const VALID_STATUSES: PlatformPaymentStatus[] = ['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED', 'DISPUTED'];

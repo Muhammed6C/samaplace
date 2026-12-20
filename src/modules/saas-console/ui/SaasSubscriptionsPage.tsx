@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Pencil } from 'lucide-react';
+import { Pause, Pencil, Play } from 'lucide-react';
 import type { SubscriptionPlan, Tenant, TenantSubscription } from '@core/contracts/domain-types';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
-import { Button, Card, ConfirmDialog, Field, Message, SelectField } from '@shared/design-system';
+import { Card, ConfirmDialog, Field, Message, SelectField } from '@shared/design-system';
 import { Pagination } from '@shared/ui-primitives/Pagination';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 import { TooltipIconButton } from '@shared/ui-primitives/TooltipIconButton';
@@ -248,7 +248,7 @@ export function SaasSubscriptionsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-left text-sm">
-              <thead className="bg-fond text-xs uppercase tracking-wide text-encre-douce">
+              <thead className="bg-[#e8f5ff] text-xs uppercase tracking-wide text-[#536579]">
                 <tr>
                   <th className="px-5 py-3">Client</th>
                   <th className="px-4 py-3">Offre</th>
@@ -260,7 +260,7 @@ export function SaasSubscriptionsPage() {
               </thead>
               <tbody className="divide-y divide-bordure">
                 {visibleRows.map(({ subscription, plan, tenant }) => (
-                  <tr key={subscription.id} className="hover:bg-fond/60">
+                  <tr key={subscription.id} className="align-middle transition-colors hover:bg-fond/60">
                     <td className="px-5 py-4">
                       {tenant ? (
                         <Link to={`/saas/tenants/${tenant.id}`} className="font-semibold text-encre no-underline hover:text-primaire">
@@ -272,8 +272,8 @@ export function SaasSubscriptionsPage() {
                       <p className="text-xs text-encre-douce">{subscription.id}</p>
                     </td>
                     <td className="px-4 py-4 font-medium text-encre">{plan?.name ?? subscription.planId}</td>
-                    <td className="px-4 py-4 text-encre-douce">
-                      {plan ? `${formatFcfa(plan.priceFcfa)} / ${plan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}` : '—'}
+                    <td className="px-4 py-4">
+                      {plan ? <><span className="block font-semibold text-encre">{formatFcfa(plan.priceFcfa)}</span><span className="mt-0.5 block text-xs text-encre-douce">/{plan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}</span></> : <span className="text-encre-douce">—</span>}
                     </td>
                     <td className="px-4 py-4">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_CLASSES[subscription.status]}`}>
@@ -284,25 +284,25 @@ export function SaasSubscriptionsPage() {
                     <td className="px-5 py-4 text-right">
                       <div className="inline-flex flex-wrap justify-end gap-2">
                         <TooltipIconButton
-                          label={`Changer l’offre de ${tenant?.name ?? subscription.tenant_id}`}
+                          label="Changer l’offre"
                           onClick={() => {
                             setPlanTarget(subscription);
                             setNextPlanId(subscription.planId);
                             setError(null);
                           }}
                           icon={<Pencil size={16} aria-hidden="true" />}
+                          className="text-primaire hover:bg-accent-doux"
                         />
-                        <Button
-                          taille="compact"
-                          variante={subscription.status === 'SUSPENDED' ? 'primaire' : 'danger'}
+                        <TooltipIconButton
+                          label={subscription.status === 'SUSPENDED' ? 'Réactiver l’abonnement' : 'Suspendre l’abonnement'}
                           onClick={() => {
                             setStatusTarget(subscription);
                             setReason('');
                             setError(null);
                           }}
-                        >
-                          {subscription.status === 'SUSPENDED' ? 'Réactiver' : 'Suspendre'}
-                        </Button>
+                          icon={subscription.status === 'SUSPENDED' ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                          className={subscription.status === 'SUSPENDED' ? 'text-succes-texte hover:bg-succes-doux' : 'text-alerte hover:bg-alerte-doux'}
+                        />
                       </div>
                     </td>
                   </tr>
