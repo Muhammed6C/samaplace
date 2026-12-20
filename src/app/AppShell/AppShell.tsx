@@ -280,6 +280,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { session, logout, endSupport } = useAuthStore();
 
+  // Le portail occupant est une expérience mobile plein écran : pas de bandeau ni de navigation desktop.
+  if (pathname === '/portal' || pathname.startsWith('/portal/')) {
+    return <>{children}</>;
+  }
+
   function handleLocaleChange(next: SupportedLocale) {
     switchAppLocale(next);
   }
@@ -366,14 +371,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             )}
             {session?.user.role === 'OCCUPANT' && (
-              <>
-                <Link to="/portal/balance" className="text-encre-douce hover:text-primaire no-underline">
-                  {t('nav.myBalance')}
-                </Link>
-                <Link to="/portal/pay" className="text-encre-douce hover:text-primaire no-underline">
-                  {t('nav.pay')}
-                </Link>
-              </>
+              <Link to="/portal/accueil" className="text-encre-douce hover:text-primaire no-underline">
+                Portail occupant
+              </Link>
             )}
             <a href="/public-lite.html?token=sms-san-a101" className="text-xs text-primaire underline">
               {t('nav.smsLink')}
