@@ -3,6 +3,7 @@ import { localPrefs } from '@core/persistence/local-storage';
 import platformData from '@data/platform/platform-seed.json';
 import sandagaData from '@data/tenant-marche-sandaga/seed.json';
 import ucadData from '@data/tenant-campus-ucad/seed.json';
+import { adminDashboardDemoSubscriptions, adminDashboardDemoTenants, adminDashboardDemoUsers } from '@data/platform/admin-dashboard-demo';
 import type {
   BillingRule,
   Installment,
@@ -27,6 +28,7 @@ import type {
  */
 export async function ensureSeedsLoaded(): Promise<void> {
   if (localPrefs.isSeeded()) {
+    await loadAdminDashboardDemoData();
     return;
   }
 
@@ -47,6 +49,7 @@ export async function ensureSeedsLoaded(): Promise<void> {
       });
     }
     localPrefs.markSeeded();
+    await loadAdminDashboardDemoData();
     return;
   }
 
@@ -104,4 +107,20 @@ export async function ensureSeedsLoaded(): Promise<void> {
   );
 
   localPrefs.markSeeded();
+  await loadAdminDashboardDemoData();
+}
+
+/** Additively enriches existing installations without overwriting their local changes. */
+async function loadAdminDashboardDemoData(): Promise<void> {
+  await db.transaction('rw', [db.tenants, db.subscriptions, db.users], async () => {
+    for (const tenant of adminDashboardDemoTenants) {
+      if (!(await db.tenants.get(tenant.id))) await db.tenants.add(tenant);
+    }
+    for (const subscription of adminDashboardDemoSubscriptions) {
+      if (!(await db.subscriptions.get(subscription.id))) await db.subscriptions.add(subscription);
+    }
+    for (const user of adminDashboardDemoUsers) {
+      if (!(await db.users.get(user.id))) await db.users.add(user);
+    }
+  });
 }
