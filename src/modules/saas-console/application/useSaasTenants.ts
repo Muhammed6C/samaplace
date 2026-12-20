@@ -31,7 +31,7 @@ const saasTenantOperations = {
   listPromotions: () => localPromotionAdminAdapter.listPromotions(),
   getPromotion: (id: string) => localPromotionAdminAdapter.getPromotion(id),
   savePromotion: localPromotionAdminAdapter.savePromotion.bind(localPromotionAdminAdapter),
-  listPromoCodes: (promotionId?: string) => localPromotionAdminAdapter.listPromoCodes(promotionId),
+  listPromoCodes: () => localPromotionAdminAdapter.listPromoCodes(),
   savePromoCode: localPromotionAdminAdapter.savePromoCode.bind(localPromotionAdminAdapter),
   listPlatformPayments: localPaymentAdminAdapter.listPlatformPayments.bind(localPaymentAdminAdapter),
   getPlatformPayment: localPaymentAdminAdapter.getPlatformPayment.bind(localPaymentAdminAdapter),

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { SubscriptionPlan, Tenant, TrialPolicy } from '@core/contracts/domain-types';
+import type { PlatformPromoCode, PlatformPromotion, SubscriptionPlan, Tenant, TrialPolicy } from '@core/contracts/domain-types';
 import type { OwnerRegistrationPort } from '@core/contracts/ports';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { isValidSenegalMobile, normalizeSenegalPhone } from '@shared/utils/sn-phone';
@@ -14,6 +14,7 @@ type RegistrationForm = {
   tenantType: Tenant['type'];
   preferredLocale: 'fr' | 'wo';
   planId: string;
+  promoCode: string;
 };
 
 const INITIAL_FORM: RegistrationForm = {
@@ -23,6 +24,7 @@ const INITIAL_FORM: RegistrationForm = {
   tenantType: 'MARKET',
   preferredLocale: 'fr',
   planId: '',
+  promoCode: '',
 };
 
 type OwnerRegistrationPageProps = {
@@ -30,9 +32,11 @@ type OwnerRegistrationPageProps = {
 };
 
 export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPageProps) {
-  const { listPlans, getTrialPolicy, registerOwner } = useSaasTenants();
+  const { listPlans, getTrialPolicy, listPromoCodes, listPromotions, registerOwner } = useSaasTenants();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [trialPolicy, setTrialPolicy] = useState<TrialPolicy | null>(null);
+  const [promoCodes, setPromoCodes] = useState<PlatformPromoCode[]>([]);
+  const [promotions, setPromotions] = useState<PlatformPromotion[]>([]);
   const [form, setForm] = useState<RegistrationForm>(INITIAL_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -41,11 +45,13 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
 
   useEffect(() => {
     let active = true;
-    void Promise.all([listPlans(), getTrialPolicy()])
-      .then(([activePlans, policy]) => {
+    void Promise.all([listPlans(), getTrialPolicy(), listPromoCodes(), listPromotions()])
+      .then(([activePlans, policy, codes, activePromotions]) => {
         if (!active) return;
         setPlans(activePlans);
         setTrialPolicy(policy);
+        setPromoCodes(codes);
+        setPromotions(activePromotions);
         const defaultPlanIsActive = activePlans.some((plan) => plan.id === policy.defaultPlanId);
         setForm((current) => ({ ...current, planId: defaultPlanIsActive ? policy.defaultPlanId! : activePlans[0]?.id ?? '' }));
       })
@@ -58,7 +64,7 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
     return () => {
       active = false;
     };
-  }, [listPlans, getTrialPolicy]);
+  }, [listPlans, getTrialPolicy, listPromoCodes, listPromotions]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,6 +87,7 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
         tenantName: form.tenantName.trim(),
         tenantType: form.tenantType,
         planId: form.planId,
+        promoCode: form.promoCode.trim().toUpperCase() || undefined,
       });
       await onRegistered(result);
     } catch (reason) {
@@ -91,6 +98,22 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
   }
 
   const selectedPlan = plans.find((plan) => plan.id === form.planId);
+  const now = Date.now();
+  const automaticPromotion = promotions.find((promotion) => promotion.status === 'ACTIVE'
+    && promotion.planIds.includes(form.planId)
+    && Date.parse(promotion.startsAt) <= now
+    && (!promotion.endsAt || Date.parse(promotion.endsAt) > now)
+    && (promotion.maxRedemptions === null || promotion.redemptionCount < promotion.maxRedemptions));
+  const normalizedPromoCode = form.promoCode.trim().toUpperCase();
+  const selectedPromoCode = promoCodes.find((code) => code.code === normalizedPromoCode
+    && code.status === 'ACTIVE' && code.planIds.includes(form.planId)
+    && Date.parse(code.startsAt) <= now && (!code.endsAt || Date.parse(code.endsAt) > now)
+    && (code.maxRedemptions === null || code.redemptionCount < code.maxRedemptions));
+  const priceAfterDiscount = selectedPlan && selectedPromoCode && !automaticPromotion
+    ? selectedPromoCode.discount.type === 'PERCENTAGE'
+      ? Math.max(0, selectedPlan.priceFcfa - Math.round(selectedPlan.priceFcfa * selectedPromoCode.discount.valueBasisPoints / 10_000))
+      : Math.max(0, selectedPlan.priceFcfa - selectedPromoCode.discount.valueFcfa)
+    : selectedPlan?.priceFcfa;
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
@@ -138,6 +161,19 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
               </div>
             )}
             {errors.planId && <p className="text-sm text-alerte" role="alert">{errors.planId}</p>}
+            {automaticPromotion ? (
+              <Message ton="succes" titre="Promotion appliquée">
+                Une réduction est déjà active sur cette offre. Le champ code promo n’est pas disponible.
+              </Message>
+            ) : (
+              <Field
+                libelle="Code promo (facultatif)"
+                autoComplete="off"
+                value={form.promoCode}
+                onChange={(event) => setForm({ ...form, promoCode: event.target.value.toUpperCase() })}
+                aide={normalizedPromoCode && !selectedPromoCode ? 'Code indisponible pour cette offre ou cette période.' : selectedPromoCode ? 'Code valide pour cette offre.' : undefined}
+              />
+            )}
             {trialPolicy?.enabled && (
               <Message ton="info" titre="Essai gratuit">
                 {trialPolicy.durationDays} jours d’essai sont prévus après la création de votre espace.
@@ -203,7 +239,7 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
                 <p className="text-sm font-semibold text-encre">Récapitulatif</p>
                 <p className="mt-1 text-sm text-encre-douce">{selectedPlan.name} · {trialPolicy.durationDays} jours d’essai gratuit</p>
               </div>
-              <span className="font-bold text-primaire">{formatFcfa(selectedPlan.priceFcfa)} / {selectedPlan.billingPeriod === 'MONTHLY' ? 'mois' : 'an'}</span>
+              <span className="text-right"><span className="block font-bold text-primaire">{priceAfterDiscount !== undefined && priceAfterDiscount < selectedPlan.priceFcfa ? <><span className="mr-2 text-sm font-normal text-encre-douce line-through">{formatFcfa(selectedPlan.priceFcfa)}</span>{formatFcfa(priceAfterDiscount)}</> : formatFcfa(selectedPlan.priceFcfa)} / {selectedPlan.billingPeriod === 'MONTHLY' ? 'mois' : 'an'}</span>{automaticPromotion && <span className="text-xs text-succes-texte">Promotion active</span>}</span>
             </Card>
           )}
 

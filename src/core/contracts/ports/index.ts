@@ -113,7 +113,7 @@ export interface PlatformPromotionAdminPort {
   listPromotions(): Promise<PlatformPromotion[]>;
   getPromotion(id: EntityId): Promise<PlatformPromotion | null>;
   savePromotion(input: Omit<PlatformPromotion, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }): Promise<PlatformPromotion>;
-  listPromoCodes(promotionId?: EntityId): Promise<PlatformPromoCode[]>;
+  listPromoCodes(): Promise<PlatformPromoCode[]>;
   savePromoCode(input: Omit<PlatformPromoCode, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }): Promise<PlatformPromoCode>;
 }
 
@@ -168,6 +168,7 @@ export interface OwnerRegistrationPort {
     tenantName: string;
     tenantType: Tenant['type'];
     planId: EntityId;
+    promoCode?: string;
   }): Promise<{ tenant: Tenant; owner: User; subscription: TenantSubscription }>;
 }
 

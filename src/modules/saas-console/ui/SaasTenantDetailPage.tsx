@@ -292,8 +292,13 @@ export function SaasTenantDetailPage() {
               </div>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <p className="text-xl font-bold text-primaire">{currentPlan?.name ?? data.tenant.plan}</p>
-                {currentPlan && <p className="text-sm font-semibold text-encre">{formatFcfa(currentPlan.priceFcfa)} <span className="font-normal text-encre-douce">/ {currentPlan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}</span></p>}
+                {currentPlan && <p className="text-sm font-semibold text-encre">{formatFcfa(data.subscription?.priceAfterDiscountFcfa ?? currentPlan.priceFcfa)} <span className="font-normal text-encre-douce">/ {currentPlan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}</span></p>}
               </div>
+              {data.subscription?.priceAfterDiscountFcfa !== undefined && data.subscription.priceBeforeDiscountFcfa !== undefined && data.subscription.priceAfterDiscountFcfa < data.subscription.priceBeforeDiscountFcfa && (
+                <p className="text-sm text-succes-texte">
+                  {data.subscription.promoCodeId ? 'Code promo appliqué' : 'Promotion appliquée'} · tarif réduit de {formatFcfa(data.subscription.priceBeforeDiscountFcfa)} à {formatFcfa(data.subscription.priceAfterDiscountFcfa)}
+                </p>
+              )}
               <dl className="grid grid-cols-2 gap-3 rounded-xl bg-fond p-3 text-sm">
                 <div><dt className="text-xs text-encre-douce">Locaux maximum</dt><dd className="mt-0.5 font-semibold text-encre">{data.tenant.maxSpacesQuota}</dd></div>
                 <div><dt className="text-xs text-encre-douce">Membres maximum</dt><dd className="mt-0.5 font-semibold text-encre">{data.tenant.maxAgentsQuota}</dd></div>

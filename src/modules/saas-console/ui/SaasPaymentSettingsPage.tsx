@@ -45,12 +45,35 @@ export function SaasPaymentSettingsPage() {
   return <main className="mx-auto w-full max-w-4xl space-y-6">
     <header><p className="text-sm font-semibold text-primaire">Paiements</p><h1 className="mt-1 text-2xl font-bold text-encre">Règles de paiement</h1><p className="mt-1 text-sm text-encre-douce">Configuration de démonstration conservée dans ce navigateur.</p></header>
     {error && <Message ton="erreur" titre="Une action a échoué">{error}</Message>}{notice && <Message ton="succes" titre="C’est enregistré">{notice}</Message>}
-    {loading ? <Card className="p-5" aria-busy="true">Chargement des règles…</Card> : <Card className="p-5 sm:p-6"><form className="space-y-6" onSubmit={(event) => { event.preventDefault(); setConfirm(true); }}>
-      <fieldset><legend className="font-bold text-encre">Moyens activés</legend><div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{providers.map((provider) => { const checked = draft.enabledProviders.includes(provider.id); return <label key={provider.id} className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold text-encre transition-colors ${checked ? 'border-primaire/40 bg-accent-doux/40' : 'border-bordure bg-carte hover:bg-fond'}`}><input className="accent-primaire" type="checkbox" checked={checked} onChange={() => toggleProvider(provider.id)} /><PaymentProviderLogo provider={provider.id} /><span>{provider.label}</span></label>; })}</div></fieldset>
-      <label className="grid max-w-sm gap-1.5 text-xs font-semibold text-encre-douce">Délai de grâce après échéance (jours)<input className="min-h-11 rounded-xl border border-bordure-champ bg-carte px-3 text-sm text-encre" type="number" min="0" max="90" step="1" required value={draft.gracePeriodDays} onChange={(event) => setDraft({ ...draft, gracePeriodDays: Number(event.target.value) })} /></label>
-      <label className="grid max-w-sm gap-1.5 text-xs font-semibold text-encre-douce">Frais plateforme (%)<input className="min-h-11 rounded-xl border border-bordure-champ bg-carte px-3 text-sm text-encre" type="number" min="0" max="100" step="0.01" required value={draft.feePercent} onChange={(event) => setDraft({ ...draft, feePercent: event.target.value })} /></label>
-      {settings && <p className="text-xs text-encre-douce">Dernière mise à jour : {new Date(settings.updatedAt).getTime() ? new Date(settings.updatedAt).toLocaleString('fr-SN') : 'valeurs par défaut'}.</p>}
-      <Button type="submit">Prévisualiser les changements</Button>
+    {loading ? <Card className="p-5" aria-busy="true">Chargement des règles…</Card> : <Card className="p-5 sm:p-7"><form className="space-y-7" onSubmit={(event) => { event.preventDefault(); setConfirm(true); }}>
+      <fieldset>
+        <legend className="text-lg font-bold tracking-tight text-encre">Moyens activés</legend>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {providers.map((provider) => {
+            const checked = draft.enabledProviders.includes(provider.id);
+            return (
+              <label key={provider.id} className={`flex min-h-[68px] cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold text-encre transition-colors ${checked ? 'border-primaire/40 bg-accent-doux/40' : 'border-bordure bg-carte hover:bg-fond'}`}>
+                <input className="size-4 shrink-0 accent-primaire" type="checkbox" checked={checked} onChange={() => toggleProvider(provider.id)} />
+                <PaymentProviderLogo provider={provider.id} className="h-9 w-12" />
+                <span>{provider.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="border-t border-bordure pt-6">
+        <legend className="text-lg font-bold tracking-tight text-encre">Conditions de paiement</legend>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-2 text-sm font-semibold text-encre">Délai de grâce après échéance <span className="text-xs font-normal text-encre-douce">Jours accordés après la date limite</span><input className="min-h-12 rounded-xl border border-bordure-champ bg-carte px-3 text-sm text-encre focus:border-primaire focus:outline-none" type="number" min="0" max="90" step="1" required value={draft.gracePeriodDays} onChange={(event) => setDraft({ ...draft, gracePeriodDays: Number(event.target.value) })} /></label>
+          <label className="grid gap-2 text-sm font-semibold text-encre">Frais plateforme <span className="text-xs font-normal text-encre-douce">Pourcentage appliqué aux paiements</span><span className="relative"><input className="min-h-12 w-full rounded-xl border border-bordure-champ bg-carte px-3 pr-9 text-sm text-encre focus:border-primaire focus:outline-none" type="number" min="0" max="100" step="0.01" required value={draft.feePercent} onChange={(event) => setDraft({ ...draft, feePercent: event.target.value })} /><span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-encre-douce">%</span></span></label>
+        </div>
+      </fieldset>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-bordure pt-4">
+        {settings && <p className="text-xs text-encre-douce">Dernière mise à jour : {new Date(settings.updatedAt).getTime() ? new Date(settings.updatedAt).toLocaleString('fr-SN') : 'Valeurs par défaut'}</p>}
+        <Button type="submit" taille="compact" className="sm:ml-auto">Prévisualiser les changements</Button>
+      </div>
     </form></Card>}
     <ConfirmDialog open={confirm} titre="Enregistrer ces règles ?" message={`${draft.enabledProviders.length} moyen(s) activé(s) · délai de grâce de ${draft.gracePeriodDays} jour(s) · frais de ${draft.feePercent} %. Ces paramètres sont une configuration de démonstration.`} confirmation="Confirmer l’enregistrement" chargement={saving} onClose={() => setConfirm(false)} onConfirm={() => void save()} />
   </main>;
