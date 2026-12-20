@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Building2, Check, EyeOff, Globe2, Pencil, Plus, UsersRound } from 'lucide-react';
+import { BadgeCheck, Building2, Check, EyeOff, Globe2, Pencil, UsersRound } from 'lucide-react';
 import type { SubscriptionPlan, TenantSubscription } from '@core/contracts/domain-types';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { Button, Card, ConfirmDialog, EmptyState, Field, Message, Modal, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
+import { TooltipIconButton } from '@shared/ui-primitives/TooltipIconButton';
 
 type PlanForm = {
   id?: string;
@@ -250,9 +251,7 @@ export function SaasPlansPage() {
                       </div>
                       <p className="mt-1 text-[11px] font-medium tracking-wide text-encre-douce">PLAN-{plan.id.replace(/^plan_/, '').toUpperCase()}</p>
                     </div>
-                    <button type="button" onClick={() => startEdit(plan)} aria-label={`Modifier l’offre ${plan.name}`} title={`Modifier ${plan.name}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-encre-douce transition hover:bg-fond hover:text-primaire focus-visible:outline-2 focus-visible:outline-primaire">
-                      <Pencil size={16} aria-hidden="true" />
-                    </button>
+                    <TooltipIconButton label={`Modifier ${plan.name}`} onClick={() => startEdit(plan)} icon={<Pencil size={16} aria-hidden="true" />} />
                   </div>
                   <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-encre-douce">{plan.description || 'Aucune description renseignée.'}</p>
 
@@ -276,16 +275,12 @@ export function SaasPlansPage() {
                     </ul>
                   </div>
 
-                  <button type="button" onClick={() => startEdit(plan)} className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-bordure text-xs font-semibold text-encre transition hover:border-primaire/40 hover:bg-accent-doux hover:text-primaire">
-                    <Plus size={15} aria-hidden="true" /> Gérer les fonctionnalités
-                  </button>
-
                   <p className="mt-3 text-[11px] text-encre-douce">{plan.features.length + 2} capacités · {assignedCount} abonnement{assignedCount === 1 ? '' : 's'} associé{assignedCount === 1 ? '' : 's'}</p>
                 </div>
 
                 <footer className="flex items-center justify-between gap-3 border-t border-bordure bg-fond/60 px-5 py-3 sm:px-6">
                   <span className={`inline-flex items-center gap-2 text-xs font-semibold ${isActive ? 'text-succes-texte' : 'text-encre-douce'}`}><span className={`size-2 rounded-full ${isActive ? 'bg-succes' : 'bg-ardoise-400'}`} />{STATUS_LABELS[plan.status]}</span>
-                  {plan.status !== 'ARCHIVED' && <button type="button" onClick={() => setArchiveTarget(plan)} aria-label={`Désactiver l’offre ${plan.name}`} title="Ne plus proposer cette offre" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-encre-douce transition hover:bg-white hover:text-alerte"><EyeOff size={15} aria-hidden="true" />Désactiver</button>}
+                  {plan.status !== 'ARCHIVED' && <TooltipIconButton label={`Désactiver l’offre ${plan.name}`} onClick={() => setArchiveTarget(plan)} icon={<EyeOff size={16} aria-hidden="true" />} />}
                 </footer>
               </article>
             );

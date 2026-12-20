@@ -10,6 +10,7 @@ import type {
   User,
 } from '@core/contracts/domain-types';
 import { Card, Field, Message, SelectField } from '@shared/design-system';
+import { Pagination } from '@shared/ui-primitives/Pagination';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
 type TenantListData = {
@@ -22,6 +23,7 @@ type TenantListData = {
 
 type StateFilter = 'ALL' | TenantSubscription['status'];
 type PaymentFilter = 'ALL' | 'NONE' | PlatformPaymentStatus;
+const PAGE_SIZE = 10;
 
 const STATUS_LABELS: Record<TenantSubscription['status'], string> = {
   TRIAL: 'En essai',
@@ -65,6 +67,7 @@ export function SaasTenantsPage() {
   );
   const [planId, setPlanId] = useState(searchParams.get('planId') || 'ALL');
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('ALL');
+  const [page, setPage] = useState(1);
   const [createdFrom, setCreatedFrom] = useState('');
   const [createdTo, setCreatedTo] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -135,6 +138,9 @@ export function SaasTenantsPage() {
       })
       .sort((left, right) => right.tenant.createdAt.localeCompare(left.tenant.createdAt));
   }, [data, planId, query, status, createdFrom, createdTo, paymentFilter]);
+
+  useEffect(() => { setPage(1); }, [query, status, planId, paymentFilter, createdFrom, createdTo]);
+  const visibleRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
@@ -223,7 +229,7 @@ export function SaasTenantsPage() {
         </Card>
       ) : (
         <section aria-label={`${rows.length} espace(s) client(s)`} className="space-y-3">
-          {rows.map(({ tenant, subscription, owner, latestPayment }) => {
+          {visibleRows.map(({ tenant, subscription, owner, latestPayment }) => {
             const currentStatus = tenantStatus(tenant, subscription);
             const plan = data?.plans.find((item) => item.id === subscription?.planId);
             return (
@@ -261,6 +267,8 @@ export function SaasTenantsPage() {
           })}
         </section>
       )}
+
+      {!isLoading && rows.length > PAGE_SIZE && <Pagination page={page} totalItems={rows.length} pageSize={PAGE_SIZE} onPageChange={setPage} />}
 
       {!isLoading && data && rows.length > 0 && (
         <p className="text-sm text-encre-douce" aria-live="polite">{rows.length} espace(s) affiché(s)</p>

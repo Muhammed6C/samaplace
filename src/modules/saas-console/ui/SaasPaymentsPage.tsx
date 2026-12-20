@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { PlatformPaymentStatus, PlatformPaymentTransaction, Tenant } from '@core/contracts/domain-types';
 import { Card, Message, SelectField } from '@shared/design-system';
+import { Pagination } from '@shared/ui-primitives/Pagination';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
 const statusLabels: Record<PlatformPaymentStatus, string> = { PENDING: 'En attente', SUCCEEDED: 'Réussi', FAILED: 'Échoué', REFUNDED: 'Remboursé', DISPUTED: 'Contesté' };
@@ -10,6 +11,7 @@ const providerLabels: Record<PlatformPaymentTransaction['provider'], string> = {
 const money = (amount: number) => `${new Intl.NumberFormat('fr-SN').format(amount)} FCFA`;
 
 const VALID_STATUSES: PlatformPaymentStatus[] = ['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED', 'DISPUTED'];
+const PAGE_SIZE = 10;
 
 export function SaasPaymentsPage() {
   const [searchParams] = useSearchParams();
@@ -24,6 +26,7 @@ export function SaasPaymentsPage() {
   const [from, setFrom] = useState(searchParams.get('from') || '');
   const [to, setTo] = useState(searchParams.get('to') || '');
   const [selected, setSelected] = useState<PlatformPaymentTransaction | null>(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +45,8 @@ export function SaasPaymentsPage() {
     && (!from || payment.occurredAt >= new Date(`${from}T00:00:00`).toISOString())
     && (!to || payment.occurredAt < new Date(`${to}T23:59:59.999`).toISOString())
   ), [from, payments, status, tenantId, to]);
+  useEffect(() => { setPage(1); }, [status, tenantId, from, to]);
+  const visiblePayments = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return <main className="mx-auto w-full max-w-6xl space-y-6">
     <header><p className="text-sm font-semibold text-primaire">Administration SamaPlace</p><h1 className="mt-1 text-2xl font-bold text-encre">Paiements d’abonnement</h1><p className="mt-1 text-sm text-encre-douce">Transactions de démonstration associées aux clients et abonnements, sans données de paiement sensibles.</p></header>
@@ -54,8 +59,8 @@ export function SaasPaymentsPage() {
     </Card>
     {selected && <Card as="section" className="space-y-3 border-primaire/30 p-5" aria-labelledby="payment-detail-title"><div className="flex items-center justify-between gap-3"><h2 id="payment-detail-title" className="font-bold text-encre">Détail de la transaction</h2><button type="button" className="rounded-lg px-3 py-2 text-sm font-semibold text-lien" onClick={() => setSelected(null)}>Fermer</button></div><dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3"><div><dt className="text-encre-douce">Référence démo</dt><dd className="font-semibold text-encre">{selected.id}</dd></div><div><dt className="text-encre-douce">Client</dt><dd className="font-semibold text-encre">{tenants.find((tenant) => tenant.id === selected.tenantId)?.name ?? selected.tenantId}</dd></div><div><dt className="text-encre-douce">Abonnement</dt><dd className="font-semibold text-encre">{selected.subscriptionId ?? 'Non associé'}</dd></div><div><dt className="text-encre-douce">Montant · frais</dt><dd className="font-semibold text-encre">{money(selected.amountFcfa)} · {money(selected.feeFcfa)}</dd></div><div><dt className="text-encre-douce">Moyen de paiement</dt><dd className="font-semibold text-encre">{providerLabels[selected.provider]}</dd></div><div><dt className="text-encre-douce">Statut</dt><dd className="font-semibold text-encre">{statusLabels[selected.status]}</dd></div><div><dt className="text-encre-douce">Date de règlement</dt><dd className="font-semibold text-encre">{selected.settledAt ? new Date(selected.settledAt).toLocaleString('fr-SN') : 'Aucun règlement enregistré'}</dd></div><div><dt className="text-encre-douce">Code d’état</dt><dd className="font-semibold text-encre">{selected.failureCode ?? 'Aucun'}</dd></div></dl></Card>}
     <Card as="section" className="overflow-hidden" aria-label="Liste des paiements">
-      {loading ? <p className="p-5 text-sm text-encre-douce" aria-busy="true">Chargement des transactions…</p> : error ? null : filtered.length === 0 ? <p className="p-6 text-sm text-encre-douce">Aucune transaction pour ces filtres.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-collapse text-left text-sm"><thead className="bg-fond text-xs uppercase tracking-wide text-encre-douce"><tr><th className="px-5 py-3">Date</th><th className="px-4 py-3">Client / abonnement</th><th className="px-4 py-3">Moyen</th><th className="px-4 py-3">Montant</th><th className="px-4 py-3">Statut</th><th className="px-5 py-3 text-right">Détail</th></tr></thead><tbody className="divide-y divide-bordure">{filtered.map((payment) => <tr key={payment.id} className="hover:bg-fond/60"><td className="px-5 py-4 text-encre-douce">{new Date(payment.occurredAt).toLocaleString('fr-SN')}</td><td className="px-4 py-4"><p className="font-semibold text-encre">{tenants.find((tenant) => tenant.id === payment.tenantId)?.name ?? payment.tenantId}</p><p className="text-xs text-encre-douce">{payment.subscriptionId}</p></td><td className="px-4 py-4 text-encre-douce">{providerLabels[payment.provider]}</td><td className="px-4 py-4"><p className="font-semibold text-encre">{money(payment.amountFcfa)}</p><p className="text-xs text-encre-douce">Frais : {money(payment.feeFcfa)}</p></td><td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[payment.status]}`}>{statusLabels[payment.status]}</span></td><td className="px-5 py-4 text-right"><button type="button" aria-label={`Consulter le paiement ${payment.id}`} onClick={() => setSelected(payment)} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-lien hover:bg-accent-doux focus-visible:outline focus-visible:outline-2 focus-visible:outline-primaire">Consulter</button></td></tr>)}</tbody></table></div>}
-      {!loading && <p className="border-t border-bordure px-5 py-3 text-xs text-encre-douce" aria-live="polite">{filtered.length} transaction(s) de démonstration</p>}
+      {loading ? <p className="p-5 text-sm text-encre-douce" aria-busy="true">Chargement des transactions…</p> : error ? null : filtered.length === 0 ? <p className="p-6 text-sm text-encre-douce">Aucune transaction pour ces filtres.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-collapse text-left text-sm"><thead className="bg-fond text-xs uppercase tracking-wide text-encre-douce"><tr><th className="px-5 py-3">Date</th><th className="px-4 py-3">Client / abonnement</th><th className="px-4 py-3">Moyen</th><th className="px-4 py-3">Montant</th><th className="px-4 py-3">Statut</th><th className="px-5 py-3 text-right">Détail</th></tr></thead><tbody className="divide-y divide-bordure">{visiblePayments.map((payment) => <tr key={payment.id} className="hover:bg-fond/60"><td className="px-5 py-4 text-encre-douce">{new Date(payment.occurredAt).toLocaleString('fr-SN')}</td><td className="px-4 py-4"><p className="font-semibold text-encre">{tenants.find((tenant) => tenant.id === payment.tenantId)?.name ?? payment.tenantId}</p><p className="text-xs text-encre-douce">{payment.subscriptionId}</p></td><td className="px-4 py-4 text-encre-douce">{providerLabels[payment.provider]}</td><td className="px-4 py-4"><p className="font-semibold text-encre">{money(payment.amountFcfa)}</p><p className="text-xs text-encre-douce">Frais : {money(payment.feeFcfa)}</p></td><td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[payment.status]}`}>{statusLabels[payment.status]}</span></td><td className="px-5 py-4 text-right"><button type="button" aria-label={`Consulter le paiement ${payment.id}`} onClick={() => setSelected(payment)} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-lien hover:bg-accent-doux focus-visible:outline focus-visible:outline-2 focus-visible:outline-primaire">Consulter</button></td></tr>)}</tbody></table></div>}
+      {!loading && filtered.length > PAGE_SIZE && <Pagination page={page} totalItems={filtered.length} pageSize={PAGE_SIZE} onPageChange={setPage} />}
     </Card>
     <p className="text-xs text-encre-douce">Ces lignes sont des données simulées pour le prototype. Elles ne déclenchent aucun paiement, remboursement ou contestation réelle.</p>
   </main>;

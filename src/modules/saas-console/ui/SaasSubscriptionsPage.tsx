@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Pencil } from 'lucide-react';
 import type { SubscriptionPlan, Tenant, TenantSubscription } from '@core/contracts/domain-types';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { Button, Card, ConfirmDialog, Field, Message, SelectField } from '@shared/design-system';
+import { Pagination } from '@shared/ui-primitives/Pagination';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
+import { TooltipIconButton } from '@shared/ui-primitives/TooltipIconButton';
 
 type StatusFilter = 'ALL' | TenantSubscription['status'];
 type PeriodFilter = 'ALL' | SubscriptionPlan['billingPeriod'];
 type SortMode = 'created_desc' | 'ends_asc' | 'amount_desc' | 'client_asc';
+const PAGE_SIZE = 10;
 
 const STATUS_LABELS: Record<TenantSubscription['status'], string> = {
   ACTIVE: 'Actif',
@@ -46,6 +50,7 @@ export function SaasSubscriptionsPage() {
   const [planId, setPlanId] = useState(searchParams.get('planId') || 'ALL');
   const [period, setPeriod] = useState<PeriodFilter>('ALL');
   const [sortBy, setSortBy] = useState<SortMode>('created_desc');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +126,9 @@ export function SaasSubscriptionsPage() {
         return b.subscription.createdAt.localeCompare(a.subscription.createdAt);
       });
   }, [subscriptions, planById, tenantById, query, status, planId, period, sortBy]);
+
+  useEffect(() => { setPage(1); }, [query, status, planId, period, sortBy]);
+  const visibleRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   async function confirmStatusChange() {
     if (!statusTarget) return;
@@ -251,7 +259,7 @@ export function SaasSubscriptionsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-bordure">
-                {rows.map(({ subscription, plan, tenant }) => (
+                {visibleRows.map(({ subscription, plan, tenant }) => (
                   <tr key={subscription.id} className="hover:bg-fond/60">
                     <td className="px-5 py-4">
                       {tenant ? (
@@ -275,17 +283,15 @@ export function SaasSubscriptionsPage() {
                     <td className="px-4 py-4 text-encre-douce">{formatDate(subscription.endsAt)}</td>
                     <td className="px-5 py-4 text-right">
                       <div className="inline-flex flex-wrap justify-end gap-2">
-                        <Button
-                          taille="compact"
-                          variante="secondaire"
+                        <TooltipIconButton
+                          label={`Changer l’offre de ${tenant?.name ?? subscription.tenant_id}`}
                           onClick={() => {
                             setPlanTarget(subscription);
                             setNextPlanId(subscription.planId);
                             setError(null);
                           }}
-                        >
-                          Changer d’offre
-                        </Button>
+                          icon={<Pencil size={16} aria-hidden="true" />}
+                        />
                         <Button
                           taille="compact"
                           variante={subscription.status === 'SUSPENDED' ? 'primaire' : 'danger'}
@@ -305,11 +311,7 @@ export function SaasSubscriptionsPage() {
             </table>
           </div>
         )}
-        {!loading && (
-          <p className="border-t border-bordure px-5 py-3 text-xs text-encre-douce" aria-live="polite">
-            {rows.length} abonnement(s) affiché(s)
-          </p>
-        )}
+        {!loading && rows.length > PAGE_SIZE && <Pagination page={page} totalItems={rows.length} pageSize={PAGE_SIZE} onPageChange={setPage} />}
       </Card>
 
       <ConfirmDialog

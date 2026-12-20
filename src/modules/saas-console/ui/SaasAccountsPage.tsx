@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Power } from 'lucide-react';
 import { Button, Card, ConfirmDialog, Field, Message, Modal, SelectField } from '@shared/design-system';
 import type { PlatformAdminAccount, PlatformAdminRole } from '@core/contracts/domain-types';
 import { normalizeSenegalPhone } from '@shared/utils/sn-phone';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
+import { TooltipIconButton } from '@shared/ui-primitives/TooltipIconButton';
 
 const statusLabels: Record<PlatformAdminAccount['status'], string> = {
   ACTIVE: 'Actif',
@@ -193,14 +195,12 @@ export function SaasAccountsPage() {
                     {' · '}Créé : {new Date(account.createdAt).getTime() ? new Date(account.createdAt).toLocaleDateString('fr-SN') : 'Compte initial'}
                   </p>
                 </div>
-                <button
-                  type="button"
+                <TooltipIconButton
+                  label={account.status === 'ACTIVE' ? 'Désactiver le compte' : account.status === 'INVITED' ? 'Activer le compte' : 'Réactiver le compte'}
                   disabled={account.userId === currentUserId && account.status === 'ACTIVE'}
                   onClick={() => { setTarget(account); setReason(''); setError(null); }}
-                  className="min-h-11 shrink-0 rounded-xl border border-bordure px-4 text-sm font-semibold text-encre transition hover:bg-fond disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {account.status === 'ACTIVE' ? 'Désactiver' : account.status === 'INVITED' ? 'Activer le compte' : 'Réactiver'}
-                </button>
+                  icon={<Power size={17} aria-hidden="true" />}
+                />
               </Card>
             );
           })}

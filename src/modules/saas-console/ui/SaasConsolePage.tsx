@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import {
-  AlertTriangle, ArrowDownRight, ArrowUpRight, BarChart3, Building2, CalendarDays,
-  CheckCircle2, Clock3, CreditCard, Info, Plus, RefreshCw, Users,
+  ArrowDownRight, ArrowUpRight, BarChart3, Building2, CalendarDays,
+  Clock3, Info, Plus,
 } from 'lucide-react';
 import type {
   PlatformActivitySeriesPoint,
@@ -121,10 +121,16 @@ function buildPeriod(preset: PeriodPreset, customFrom: string, customTo: string,
 }
 
 function formatMetricValue(metric: PlatformMetricValue): string {
-  if (metric.value === null) return 'Indisponible';
-  if (metric.unit === 'XOF') return `${formatMoney(metric.value)} FCFA`;
-  if (metric.unit === 'RATE') return `${metric.value} %`;
-  return String(metric.value);
+  if (metric.value === null) return '—';
+  const value = metric.value;
+  const compact = (number: number) => {
+    if (Math.abs(number) >= 1_000_000) return `${(number / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`;
+    if (Math.abs(number) >= 1_000) return `${(number / 1_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} K`;
+    return formatMoney(number, true);
+  };
+  if (metric.unit === 'XOF') return compact(value);
+  if (metric.unit === 'RATE') return `${compact(value)} %`;
+  return compact(value);
 }
 
 function bucketLabel(fromIso: string, toIso: string): string {
@@ -136,73 +142,36 @@ function bucketLabel(fromIso: string, toIso: string): string {
   return new Intl.DateTimeFormat('fr-SN', { month: 'short', year: '2-digit', timeZone: TIME_ZONE }).format(date).replace('.', '');
 }
 
-function AvailabilityBadge({ availability }: { availability: PlatformMetricValue['availability'] }) {
-  if (availability === 'AVAILABLE') return null;
-  const label = availability === 'PARTIAL' ? 'Partiel' : 'Source absente';
-  const cls = availability === 'PARTIAL' ? 'bg-attente-doux text-attente' : 'bg-ardoise-100 text-encre-douce';
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${cls}`}>{label}</span>;
-}
-
-function ChangePill({ metric, yoyMetric }: { metric: PlatformMetricValue; yoyMetric?: PlatformMetricValue }) {
+function ChangePill({ metric }: { metric: PlatformMetricValue }) {
   if (metric.value === null) {
-    return <span className="text-xs text-encre-douce">Aucune source fiable</span>;
+    return <span className="text-[11px] text-encre-douce">—</span>;
   }
   if (metric.percentChange === null) {
-    return (
-      <span className="text-xs text-encre-douce">
-        Variation indisponible (période préc. : {metric.previousValue === null ? '—' : metric.previousValue})
-      </span>
-    );
+    return <span className="text-[11px] text-encre-douce">—</span>;
   }
   const positive = metric.percentChange >= 0;
-  const deltaText = metric.absoluteChange !== null
-    ? `${metric.absoluteChange >= 0 ? '+' : ''}${metric.unit === 'XOF' ? `${formatMoney(metric.absoluteChange, true)} F` : metric.absoluteChange}`
-    : '';
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5">
-      <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold ${positive ? 'bg-succes-doux text-succes-texte' : 'bg-alerte-doux text-alerte'}`}>
-        {positive ? <ArrowUpRight size={13} aria-hidden="true" /> : <ArrowDownRight size={13} aria-hidden="true" />}
-        {Math.abs(metric.percentChange)} % {deltaText ? `(${deltaText})` : ''}
-      </span>
-      {yoyMetric && yoyMetric.percentChange !== null && (
-        <span className="text-[11px] text-encre-douce">
-          · N-1 : {yoyMetric.percentChange >= 0 ? '+' : ''}{yoyMetric.percentChange} %
-        </span>
-      )}
+    <span className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${positive ? 'text-succes-texte' : 'text-alerte'}`}>
+      {positive ? <ArrowUpRight size={12} aria-hidden="true" /> : <ArrowDownRight size={12} aria-hidden="true" />}
+      {Math.abs(metric.percentChange)}%
     </span>
   );
 }
 
-function StatCard({
-  label, metric, yoyMetric, caption, icon, tone = 'text-primaire', to,
-}: {
+function StatCard({ label, metric, to }: {
   label: string;
   metric: PlatformMetricValue;
-  yoyMetric?: PlatformMetricValue;
-  caption: string;
-  icon: ReactNode;
-  tone?: string;
   to?: string;
 }) {
   const card = (
-    <Card as="section" className={`relative min-w-0 overflow-hidden p-4 transition ${to ? 'hover:border-primaire/40 hover:shadow-carte' : ''}`}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-xs font-medium text-encre-douce sm:text-sm">{label}</p>
-            <AvailabilityBadge availability={metric.availability} />
-          </div>
-          <p className={`mt-2 truncate text-xl font-bold tracking-tight sm:text-2xl ${metric.value === null ? 'text-encre-douce' : 'text-encre'}`}>
-            {formatMetricValue(metric)}
-          </p>
-        </div>
-        <span className={`rounded-xl bg-accent-doux p-2.5 ${tone}`} aria-hidden="true">{icon}</span>
+    <Card as="section" className={`relative flex min-h-[104px] min-w-0 flex-col items-center justify-center px-3 py-4 text-center transition ${to ? 'hover:border-primaire/40 hover:shadow-carte' : ''}`}>
+      <div className="absolute right-2 top-2 flex items-center gap-1">
+        <ChangePill metric={metric} />
       </div>
-      <div className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
-        <ChangePill metric={metric} yoyMetric={yoyMetric} />
-      </div>
-      <p className="mt-1 text-xs text-encre-douce">{caption}</p>
-      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primaire/10" aria-hidden="true" />
+      <p className={`max-w-full truncate px-1 text-2xl font-bold leading-tight tracking-tight sm:text-[26px] ${metric.value === null ? 'text-encre-douce' : 'text-encre'}`}>
+        {formatMetricValue(metric)}
+      </p>
+      <p className="mt-1 max-w-full truncate text-[11px] font-medium text-encre-douce sm:text-xs">{label}</p>
     </Card>
   );
 
@@ -311,7 +280,7 @@ export function SaasConsolePage() {
       alerts.push({
         id: 'failed-payments',
         tone: 'alerte',
-        title: `${failedCount} paiement(s) échoué(s) sur la période`,
+        title: `${failedCount} paiement${failedCount > 1 ? 's' : ''} échoué${failedCount > 1 ? 's' : ''} sur la période`,
         detail: 'Consulter les transactions en échec pour identifier les clients concernés.',
         to: `/saas/payments?status=FAILED&from=${periodFromDate}&to=${periodToDate}`,
       });
@@ -329,7 +298,7 @@ export function SaasConsolePage() {
       alerts.push({
         id: 'expiring-trials',
         tone: 'attente',
-        title: `${expiringTrials.length} essai(s) arrivant à échéance sous 30 jours`,
+        title: `${expiringTrials.length} essai${expiringTrials.length > 1 ? 's' : ''} arrivant à échéance sous 30 jours`,
         detail: 'Suivre les comptes en essai avant expiration.',
         to: '/saas/tenants?status=TRIAL',
       });
@@ -338,7 +307,7 @@ export function SaasConsolePage() {
       alerts.push({
         id: 'expired-accounts',
         tone: 'attente',
-        title: `${counts.EXPIRED} abonnement(s) expiré(s)`,
+        title: `${counts.EXPIRED} abonnement${counts.EXPIRED > 1 ? 's' : ''} expiré${counts.EXPIRED > 1 ? 's' : ''}`,
         detail: 'Ouvrir la liste des clients expirés.',
         to: '/saas/tenants?status=EXPIRED',
       });
@@ -347,7 +316,7 @@ export function SaasConsolePage() {
       alerts.push({
         id: 'expiring-promos',
         tone: 'attente',
-        title: `${expiringPromos.length} promotion(s) arrivent à expiration sous 14 jours`,
+        title: `${expiringPromos.length} promotion${expiringPromos.length > 1 ? 's' : ''} arriv${expiringPromos.length > 1 ? 'ent' : 'e'} à expiration sous 14 jours`,
         detail: 'Vérifier les dates et limites de renouvellement.',
         to: '/saas/promotions',
       });
@@ -360,7 +329,6 @@ export function SaasConsolePage() {
   }, [bundle]);
 
   const metrics = bundle?.summary.metrics;
-  const yoyMetrics = bundle?.yoySummary.metrics;
 
   return (
     <main className="mx-auto w-full max-w-7xl min-w-0 space-y-6 overflow-x-clip pb-10" aria-busy={loading}>
@@ -420,97 +388,54 @@ export function SaasConsolePage() {
             <span>Période : {formatDate(bundle.summary.period.from)} → {formatDate(new Date(Date.parse(bundle.summary.period.to) - 1).toISOString())}</span>
             <span>Fuseau : {bundle.summary.period.timeZone}</span>
             <span>Mise à jour : {formatDateTime(bundle.summary.asOf)}</span>
-            {periodSpec.isPartial && (
-              <span className="rounded-full bg-attente-doux px-2 py-0.5 font-semibold text-attente">
-                Période en cours (comparaison sur durée écoulée)
-              </span>
-            )}
           </div>
         )}
       </header>
 
       {error && <Message ton="erreur" titre="Chargement impossible">Le tableau de bord n’a pas pu charger les données de la plateforme.</Message>}
       {loading && !bundle && (
-        <section aria-label="Chargement des indicateurs" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => <Skeleton key={item} forme="carte" className="h-36" />)}
+        <section aria-label="Chargement des indicateurs" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {[0, 1, 2, 3, 4, 5].map((item) => <Skeleton key={item} forme="carte" className="h-[104px]" />)}
         </section>
       )}
 
-      {bundle && analytics && metrics && yoyMetrics && (
+      {bundle && analytics && metrics && (
         <>
-          <section aria-label="Indicateurs financiers" className="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+          <section aria-label="Indicateurs clés" className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             <StatCard
-              label="Encaissé net (démo)"
+              label="Encaissé net"
               metric={metrics.netCollectedFcfa}
-              yoyMetric={yoyMetrics.netCollectedFcfa}
-              caption={`Brut ${formatMoney(metrics.collectedFcfa.value ?? 0)} FCFA · Remb. ${formatMoney(metrics.refundedFcfa.value ?? 0)} FCFA`}
-              icon={<CreditCard size={20} />}
               to={`/saas/payments?status=SUCCEEDED&from=${analytics.periodFromDate}&to=${analytics.periodToDate}`}
             />
             <StatCard
-              label="Paiements en attente"
+              label="En attente"
               metric={metrics.pendingFcfa}
-              yoyMetric={yoyMetrics.pendingFcfa}
-              caption="Transactions PENDING (hors encaissements)"
-              icon={<Clock3 size={20} />}
-              tone="text-attente"
               to={`/saas/payments?status=PENDING&from=${analytics.periodFromDate}&to=${analytics.periodToDate}`}
             />
             <StatCard
-              label="Montants facturés"
-              metric={metrics.invoicedFcfa}
-              caption="Aucune source de facturation émise en L1"
-              icon={<Info size={20} />}
-              tone="text-encre-douce"
-            />
-            <StatCard
-              label="Paiements échoués"
+              label="Échecs paiement"
               metric={metrics.failedPaymentCount}
-              yoyMetric={yoyMetrics.failedPaymentCount}
-              caption="Ouvrir les transactions FAILED"
-              icon={<AlertTriangle size={20} />}
-              tone="text-alerte"
               to={`/saas/payments?status=FAILED&from=${analytics.periodFromDate}&to=${analytics.periodToDate}`}
             />
-          </section>
-
-          <section aria-label="Indicateurs clients et abonnements" className="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
             <StatCard
               label="Clients actifs"
               metric={metrics.activeClientCount}
-              caption={`${metrics.newClientCount.value ?? 0} nouveau(x) sur la période · ${bundle.tenants.length} total`}
-              icon={<Building2 size={20} />}
-              tone="text-succes-texte"
+              to="/saas/tenants?status=ACTIVE"
+            />
+            <StatCard
+              label="Abonnements actifs"
+              metric={metrics.activeSubscriptionCount}
               to="/saas/tenants?status=ACTIVE"
             />
             <StatCard
               label="Nouveaux clients"
               metric={metrics.newClientCount}
-              yoyMetric={yoyMetrics.newClientCount}
-              caption="Inscriptions créées dans l’intervalle [début, fin)"
-              icon={<Users size={20} />}
-              tone="text-primaire"
               to="/saas/tenants"
-            />
-            <StatCard
-              label="Abonnements actifs"
-              metric={metrics.activeSubscriptionCount}
-              caption={`${metrics.trialSubscriptionCount.value ?? 0} essai(s) actif(s) · ${analytics.expiringTrials.length} échéance(s) 30j`}
-              icon={<CheckCircle2 size={20} />}
-              tone="text-succes-texte"
-              to="/saas/tenants?status=ACTIVE"
-            />
-            <StatCard
-              label="Renouvellements / Résiliations"
-              metric={metrics.renewalCount}
-              caption={`Résiliations : ${metrics.cancellationCount.value ?? 'Indisponible'} · Taux : indisponible`}
-              icon={<RefreshCw size={20} />}
-              tone="text-encre-douce"
             />
           </section>
 
           {analytics.alerts.length > 0 && (
-            <section aria-label="Alertes exploitables" className="grid gap-3 md:grid-cols-2">
+            <section aria-label="Alertes exploitables" className="grid gap-3 lg:grid-cols-3">
               {analytics.alerts.map((alert) => (
                 <Link
                   key={alert.id}
@@ -522,7 +447,6 @@ export function SaasConsolePage() {
                       <p className={`text-sm font-bold ${alert.tone === 'alerte' ? 'text-alerte' : 'text-attente'}`}>
                         {alert.title}
                       </p>
-                      <p className="mt-1 text-xs text-encre-douce">{alert.detail}</p>
                     </div>
                     <ArrowUpRight size={17} className="shrink-0 text-encre-douce" aria-hidden="true" />
                   </div>
@@ -532,12 +456,10 @@ export function SaasConsolePage() {
           )}
 
           <section aria-label="Graphiques de performance" className="grid min-w-0 gap-5 xl:grid-cols-2">
-            <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="revenue-title">
+            <Card as="section" className="min-w-0 overflow-hidden p-5 xl:col-span-2 sm:p-6" aria-labelledby="revenue-title">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Finance</p>
-                  <h2 id="revenue-title" className="mt-1 text-lg font-bold text-encre sm:text-xl">Encaissements, remboursements et attente</h2>
-                  <p className="mt-1 text-sm text-encre-douce">Cliquer sur un point ouvre les paiements de la période (XOF · démo).</p>
+                  <h2 id="revenue-title" className="text-lg font-bold text-encre sm:text-xl">Encaissements, remboursements et attente</h2>
                 </div>
                 <Link to="/saas/payments" aria-label="Voir les paiements" title="Voir les paiements" className="grid size-10 shrink-0 place-items-center rounded-xl border border-bordure text-encre-douce transition hover:bg-fond hover:text-primaire">
                   <ArrowUpRight size={17} aria-hidden="true" />
@@ -575,36 +497,31 @@ export function SaasConsolePage() {
               </div>
             </Card>
 
-            <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-label="Activité de la plateforme">
+            <Card as="section" className="min-w-0 overflow-hidden p-5 xl:col-span-2 sm:p-6" aria-label="Activité de la plateforme">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Activité</p>
-                <h2 className="mt-1 text-lg font-bold text-encre">Nouveaux clients, abonnements et échecs</h2>
-                <p className="mt-1 text-sm text-encre-douce">Cliquer sur une barre ouvre les paiements échoués de l’intervalle.</p>
+                <h2 className="text-lg font-bold text-encre">Évolution de l’activité</h2>
               </div>
-              <div className="mt-4 h-[260px] w-full" role="img" aria-label="Nouveaux clients, abonnements actifs et paiements échoués">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={analytics.activityChartData}
-                    margin={{ top: 8, right: 8, bottom: 2, left: -22 }}
-                    barGap={4}
-                    onClick={(state) => {
-                      const idx = typeof state?.activeTooltipIndex === 'number' ? state.activeTooltipIndex : -1;
-                      const pt = analytics.activityChartData[idx];
-                      if (pt) {
-                        navigate(`/saas/payments?status=FAILED&from=${pt.periodFrom.slice(0, 10)}&to=${new Date(Date.parse(pt.periodTo) - 1).toISOString().slice(0, 10)}`);
-                      }
-                    }}
-                  >
-                    <CartesianGrid stroke="#e9eef5" strokeDasharray="4 5" vertical={false} />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 10 }} dy={7} minTickGap={10} />
-                    <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 10 }} />
-                    <Tooltip cursor={{ fill: '#f3f6fa' }} contentStyle={{ border: '1px solid #e5eaf1', borderRadius: 14, boxShadow: '0 12px 32px -18px rgba(15, 35, 68, .35)', fontSize: 12 }} />
-                    <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: '#64748b' }} />
-                    <Bar dataKey="clients" name="Nouveaux clients" fill="#3478df" radius={[5, 5, 0, 0]} maxBarSize={16} />
-                    <Bar dataKey="subscriptions" name="Abonnements actifs" fill="#a7c5fa" radius={[5, 5, 0, 0]} maxBarSize={16} />
-                    <Bar dataKey="failedPayments" name="Paiements échoués" fill="#e07861" radius={[5, 5, 0, 0]} maxBarSize={16} />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="mt-4 grid gap-4 md:grid-cols-3">
+                {[
+                  { key: 'clients', label: 'Nouveaux clients', color: '#3478df' },
+                  { key: 'subscriptions', label: 'Abonnements actifs', color: '#70a1ef' },
+                  { key: 'failedPayments', label: 'Paiements échoués', color: '#e07861' },
+                ].map((series) => (
+                  <div key={series.key} className="min-w-0 rounded-xl border border-bordure p-3">
+                    <p className="truncate text-xs font-semibold text-encre-douce">{series.label}</p>
+                    <div className="mt-2 h-[190px]" role="img" aria-label={`Évolution : ${series.label.toLowerCase()}`}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={analytics.activityChartData} margin={{ top: 6, right: 2, bottom: 0, left: -26 }}>
+                          <CartesianGrid stroke="#e9eef5" strokeDasharray="4 5" vertical={false} />
+                          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 9 }} dy={5} minTickGap={12} />
+                          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 9 }} width={34} />
+                          <Tooltip cursor={{ fill: '#f3f6fa' }} contentStyle={{ border: '1px solid #e5eaf1', borderRadius: 12, fontSize: 11 }} />
+                          <Bar dataKey={series.key} name={series.label} fill={series.color} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                ))}
               </div>
             </Card>
           </section>
@@ -613,9 +530,7 @@ export function SaasConsolePage() {
             <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="plans-title">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Offres populaires</p>
-                  <h2 id="plans-title" className="mt-1 text-lg font-bold text-encre">Répartition des abonnements actifs</h2>
-                  <p className="mt-1 text-xs text-encre-douce">Hors essais gratuits ({metrics.trialSubscriptionCount.value ?? 0} essai(s) comptés à part).</p>
+                  <h2 id="plans-title" className="text-lg font-bold text-encre">Répartition des abonnements actifs</h2>
                 </div>
                 <BarChart3 size={19} className="text-primaire" aria-hidden="true" />
               </div>
@@ -674,8 +589,7 @@ export function SaasConsolePage() {
             <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="health-title">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Santé des comptes</p>
-                  <h2 id="health-title" className="mt-1 text-lg font-bold text-encre">État des clients</h2>
+                  <h2 id="health-title" className="text-lg font-bold text-encre">État des clients</h2>
                 </div>
                 <Building2 size={19} className="text-primaire" aria-hidden="true" />
               </div>

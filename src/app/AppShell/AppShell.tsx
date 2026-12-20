@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   BadgePercent, Clock3, CreditCard, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings,
-  PanelLeftOpen, Repeat, Search, UsersRound, X,
+  PanelLeftOpen, Repeat, Search, UsersRound, X, Package, SlidersHorizontal, ShieldCheck, KeyRound, Hourglass, UserCog,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { switchAppLocale } from '@core/i18n';
@@ -33,16 +33,16 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
     items: [
       { label: 'Clients', to: '/saas/tenants', icon: UsersRound, permission: 'clients:read' },
       { label: 'Abonnements', to: '/saas/subscriptions', icon: Repeat, permission: 'subscriptions:read' },
-      { label: 'Offres et abonnements', to: '/saas/plans', icon: BadgePercent, permission: 'subscriptions:manage' },
+      { label: 'Offres et abonnements', to: '/saas/plans', icon: Package, permission: 'subscriptions:manage' },
       { label: 'Promotions et codes', to: '/saas/promotions', icon: BadgePercent, permission: 'promotions:manage' },
       { label: 'Paiements', to: '/saas/payments', icon: CreditCard, permission: 'payments:read' },
-      { label: 'Règles de paiement', to: '/saas/settings/payments', icon: CreditCard, permission: 'payments:manage' },
-      { label: 'Comptes administrateurs', to: '/saas/accounts', icon: UsersRound, permission: 'accounts:manage' },
-      { label: 'Rôles', to: '/saas/roles', icon: UsersRound, permission: 'roles:manage' },
-      { label: 'Permissions', to: '/saas/permissions', icon: BadgePercent, permission: 'roles:read' },
+      { label: 'Règles de paiement', to: '/saas/settings/payments', icon: SlidersHorizontal, permission: 'payments:manage' },
+      { label: 'Comptes administrateurs', to: '/saas/accounts', icon: UserCog, permission: 'accounts:manage' },
+      { label: 'Rôles', to: '/saas/roles', icon: ShieldCheck, permission: 'roles:manage' },
+      { label: 'Permissions', to: '/saas/permissions', icon: KeyRound, permission: 'roles:read' },
       { label: 'Paramètres plateforme', to: '/saas/settings', icon: Settings, permission: 'settings:manage' },
       { label: 'Journal d’activité', to: '/saas/audit-logs', icon: Clock3, permission: 'audit:read' },
-      { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Clock3, permission: 'settings:manage' },
+      { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Hourglass, permission: 'settings:manage' },
     ],
   },
 ];
@@ -72,7 +72,14 @@ function AdminConsoleLayout({
   const [permissions, setPermissions] = useState<Set<PlatformPermissionCode> | null>(null);
   const [quickQuery, setQuickQuery] = useState('');
   const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [sidebarTooltip, setSidebarTooltip] = useState<{ label: string; left: number; top: number } | null>(null);
   const toggleLabel = collapsed ? 'Développer le menu' : 'Rétracter le menu';
+
+  function showSidebarTooltip(label: string, target: HTMLElement) {
+    if (!collapsed) return;
+    const rect = target.getBoundingClientRect();
+    setSidebarTooltip({ label, left: rect.right + 10, top: rect.top + rect.height / 2 });
+  }
 
   useEffect(() => {
     let active = true;
@@ -149,12 +156,14 @@ function AdminConsoleLayout({
                           to={item.to}
                           end={item.end}
                           aria-label={item.label}
-                          title={collapsed ? item.label : undefined}
+                          onMouseEnter={(event) => showSidebarTooltip(item.label, event.currentTarget)}
+                          onMouseLeave={() => setSidebarTooltip(null)}
+                          onFocus={(event) => showSidebarTooltip(item.label, event.currentTarget)}
+                          onBlur={() => setSidebarTooltip(null)}
                           className={({ isActive }) => `group relative flex min-h-11 items-center rounded-xl text-sm font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'} ${isActive ? 'bg-accent-doux text-primaire' : 'text-encre-douce hover:bg-fond hover:text-encre'}`}
                         >
                           <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
                           {!collapsed && <span className="truncate">{item.label}</span>}
-                          {collapsed && <span aria-hidden="true" className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{item.label}</span>}
                         </NavLink>
                       </li>
                     );
@@ -163,6 +172,11 @@ function AdminConsoleLayout({
               </section>
             ))}
           </nav>
+          {collapsed && sidebarTooltip && (
+            <span role="tooltip" className="pointer-events-none fixed z-[100] -translate-y-1/2 whitespace-nowrap rounded-md bg-[#111827] px-3 py-1.5 text-xs font-semibold text-white shadow-lg" style={{ left: sidebarTooltip.left, top: sidebarTooltip.top }}>
+              {sidebarTooltip.label}
+            </span>
+          )}
 
           <div className={`border-t border-bordure p-3 ${collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'}`}>
             <div className={`flex min-w-0 items-center rounded-xl bg-fond p-2 ${collapsed ? 'justify-center' : 'gap-2.5'}`} title={collapsed ? adminName : undefined}>
