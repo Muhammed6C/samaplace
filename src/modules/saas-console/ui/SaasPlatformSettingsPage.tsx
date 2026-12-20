@@ -79,7 +79,7 @@ export function SaasPlatformSettingsPage() {
       </article>
     </div>)}</Card>}
     {editing && <Modal open={editing !== null} titre={`Modifier : ${labels[editing.key] ?? editing.key}`} onClose={() => setEditing(null)} className="max-w-xl">
-      <div className="grid gap-4">
+      <div className="mx-auto grid w-full max-w-md gap-4">
         {typeof editing.value === 'boolean' ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-encre"><input type="checkbox" checked={Boolean(draft)} onChange={(event) => setDraft(event.target.checked)} />Activer ce paramètre</label> : <Field libelle="Nouvelle valeur" type={typeof editing.value === 'number' ? 'number' : 'text'} min={typeof editing.value === 'number' ? '0' : undefined} step={typeof editing.value === 'number' ? '1' : undefined} value={String(draft)} onChange={(event) => setDraft(typeof editing.value === 'number' ? Number(event.target.value) : event.target.value)} required maxLength={120} />}
         <p className="text-xs text-encre-douce">La valeur sera validée, puis l’ancienne et la nouvelle valeur seront consignées dans le journal d’audit.</p>
         <div className="flex flex-wrap justify-end gap-2"><Button variante="secondaire" onClick={() => setEditing(null)}>Annuler</Button><Button onClick={() => setConfirm(true)}>Prévisualiser et enregistrer</Button></div>
