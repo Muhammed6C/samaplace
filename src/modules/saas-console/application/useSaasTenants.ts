@@ -11,6 +11,7 @@ const saasTenantOperations = {
   updateSubscriptionStatus: localSubscriptionAdminAdapter.updateSubscriptionStatus.bind(localSubscriptionAdminAdapter),
   changeSubscriptionPlan: localSubscriptionAdminAdapter.changeSubscriptionPlan.bind(localSubscriptionAdminAdapter),
   listPlans: localSubscriptionAdminAdapter.listPlans.bind(localSubscriptionAdminAdapter),
+  savePlan: localSubscriptionAdminAdapter.savePlan.bind(localSubscriptionAdminAdapter),
   getTrialPolicy: () => localSubscriptionAdminAdapter.getTrialPolicy(),
   saveTrialPolicy: localSubscriptionAdminAdapter.saveTrialPolicy.bind(localSubscriptionAdminAdapter),
   registerOwner: localOwnerRegistrationAdapter.registerOwner.bind(localOwnerRegistrationAdapter),

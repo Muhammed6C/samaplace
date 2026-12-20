@@ -52,6 +52,10 @@ export class AdaptateurPaiementSandbox implements PaymentPort {
     catch (error) { if (error instanceof Error && error.message === 'NETWORK_OFFLINE') return depotPaiementsLocal.mettreAJourTransaction(transaction.id, { failureReason: 'Connexion indisponible : votre demande est conservée. Ne payez pas une seconde fois.', updatedAt: new Date().toISOString() }); throw error; }
   }
   listPaymentIntents(ctx: ExecutionContext, echeanceId?: EntityId) { return depotPaiementsLocal.listerTransactions(requireTenantId(ctx), echeanceId); }
+  async listReceipts(ctx: ExecutionContext, echeanceId?: EntityId): Promise<Receipt[]> {
+    const rows = await depotPaiementsLocal.listerRecus(requireTenantId(ctx));
+    return echeanceId ? rows.filter((x) => x.installmentId === echeanceId) : rows;
+  }
   getReceiptByNumber(numero: string) { return depotPaiementsLocal.getRecuParNumero(numero); }
   async getPublicLink(): Promise<null> { return null; }
   listerRecus(ctx: ExecutionContext) { return depotPaiementsLocal.listerRecus(requireTenantId(ctx)); }

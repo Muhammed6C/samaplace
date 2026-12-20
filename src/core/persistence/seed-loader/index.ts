@@ -80,7 +80,9 @@ export async function ensureSeedsLoaded(): Promise<void> {
       await db.trialPolicies.put(platformData.trialPolicy as TrialPolicy);
       await db.subscriptions.bulkPut(platformData.subscriptions as TenantSubscription[]);
 
-      for (const dataset of [sandagaData, ucadData]) {
+      for (const dataset of [sandagaData, ucadData] as Array<
+        typeof sandagaData & { spacePriceHistory?: unknown[]; listings?: unknown[] }
+      >) {
         await db.sites.bulkPut(dataset.sites as Site[]);
         await db.zones.bulkPut(dataset.zones as Zone[]);
         await db.spaces.bulkPut(dataset.spaces as Space[]);

@@ -5,7 +5,7 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Building2, CalendarDays,
+  ArrowDownRight, ArrowUpRight, BarChart3, Building2, CalendarDays,
   CheckCircle2, Clock3, CreditCard, Info, Plus, Users,
 } from 'lucide-react';
 import type { SubscriptionPlan, Tenant, TenantSubscription } from '@core/contracts/domain-types';
