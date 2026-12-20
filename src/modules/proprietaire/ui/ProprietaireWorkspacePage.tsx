@@ -2,8 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
 import {
+  BellRing,
   Building2,
   CalendarClock,
+  ClipboardCheck,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -14,6 +16,7 @@ import {
   Receipt,
   ShieldCheck,
   SlidersHorizontal,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
@@ -33,6 +36,9 @@ import { ProprietaireDashboardPage } from './ProprietaireDashboardPage';
 import { ProprietaireEncaissementPage } from './ProprietaireEncaissementPage';
 import { ProprietaireImportPage } from './ProprietaireImportPage';
 import { ProprietaireLoyersPage } from './ProprietaireLoyersPage';
+import { ProprietaireOccupantsPage } from './ProprietaireOccupantsPage';
+import { ProprietaireRappelsPage } from './ProprietaireRappelsPage';
+import { ProprietaireReclamationsPage } from './ProprietaireReclamationsPage';
 import { ProprietaireReglesPage } from './ProprietaireReglesPage';
 import { ProprietaireRetardsPage } from './ProprietaireRetardsPage';
 import { ProprietaireSecuritePage } from './ProprietaireSecuritePage';
@@ -40,6 +46,9 @@ import { ProprietaireSecuritePage } from './ProprietaireSecuritePage';
 type HeaderSection = 'dashboard' | 'configuration' | 'biens' | 'echeances' | 'impayes';
 type OwnerSection =
   | HeaderSection
+  | 'occupants'
+  | 'reclamations'
+  | 'rappels'
   | 'regles'
   | 'encaissement'
   | 'import'
@@ -59,12 +68,16 @@ const SIDEBAR_GROUPS: Array<{
 }> = [
   {
     groupKey: 'overview',
-    items: [{ id: 'dashboard', ready: true, icon: LayoutDashboard }],
+    items: [
+      { id: 'dashboard', ready: true, icon: LayoutDashboard },
+      { id: 'reclamations', ready: true, icon: ClipboardCheck },
+    ],
   },
   {
     groupKey: 'patrimoine',
     items: [
       { id: 'biens', ready: true, icon: Building2 },
+      { id: 'occupants', ready: true, icon: Users },
       { id: 'regles', ready: true, icon: SlidersHorizontal },
       { id: 'import', ready: true, icon: FileSpreadsheet },
     ],
@@ -74,6 +87,7 @@ const SIDEBAR_GROUPS: Array<{
     items: [
       { id: 'loyers', ready: true, icon: Receipt },
       { id: 'retards', ready: true, icon: CalendarClock },
+      { id: 'rappels', ready: true, icon: BellRing },
       { id: 'encaissement', ready: true, icon: Wallet },
       { id: 'securite', ready: true, icon: ShieldCheck },
     ],
@@ -463,6 +477,12 @@ export function ProprietaireWorkspacePage({
               />
             ) : section === 'biens' ? (
               <ProprietaireBiensPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
+            ) : section === 'occupants' ? (
+              <ProprietaireOccupantsPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
+            ) : section === 'reclamations' ? (
+              <ProprietaireReclamationsPage ctx={ctx} />
+            ) : section === 'rappels' ? (
+              <ProprietaireRappelsPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
             ) : section === 'regles' ? (
               <ProprietaireReglesPage ctx={ctx} setupPort={setupPort} />
             ) : section === 'loyers' ? (
