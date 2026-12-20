@@ -14,6 +14,7 @@ export const occupantPortalFr = {
     wo: 'Wolof',
   },
   nav: {
+    ariaLabel: 'Navigation principale',
     home: 'Accueil',
     reminders: 'Rappels',
     pay: 'Payer',
@@ -25,6 +26,9 @@ export const occupantPortalFr = {
     openSpace: 'Changer d’espace',
     collapseNav: 'Réduire la navigation',
     expandNav: 'Développer la navigation',
+    navLocal: 'Mon local',
+    navPayment: 'Paiement',
+    navInformation: 'Informations',
   },
   status: {
     upcoming: 'À venir',
@@ -65,7 +69,27 @@ export const occupantPortalFr = {
     remindersEmptyPill: 'Aucun rappel pour le moment',
     mySpaceLabel: 'Mon espace',
     mySpace: 'Mon local',
+    mySpaces: 'Mes espaces',
+    recentPayments: 'Derniers paiements',
+    active: 'Actif',
+    problemTitle: 'Un problème ?',
+    problemText: 'Envoyez une photo à votre propriétaire.',
+    localInfo: 'Informations du local',
+    localType: 'Type',
+    localLocation: 'Emplacement',
+    localZone: 'Zone',
     monthlyRent: 'Loyer mensuel',
+    localProtectedMeta: 'Loyer mensuel · données protégées',
+    reminderInDays_one: 'Dans 1 jour',
+    reminderInDays_other: 'Dans {{count}} jours',
+    reminderNoneTitle: 'À jour',
+    reminderNoneText: 'Aucun rappel en attente pour cet espace.',
+    reminderWebBody: 'Votre {{rent}} est à payer.',
+    remindersStopNote: 'Les rappels s’arrêtent dès que vous avez payé.',
+    recentPaymentsTitle: 'Derniers paiements',
+    recentPaymentsEmpty: 'Aucun paiement enregistré pour le moment.',
+    activeSpaceBadge: 'Actif',
+    addWithCode: 'Ajouter avec un code',
     privacy:
       'Vos informations servent uniquement à votre propriétaire pour gérer votre local. Elles ne sont jamais vendues.',
     spaceSheetTitle: 'Mes espaces',
@@ -249,6 +273,7 @@ export const occupantPortalWo = {
     wo: 'Wolof',
   },
   nav: {
+    ariaLabel: 'Yoonu jëfandikoo', /* à relire */
     home: 'Kër',
     reminders: 'Fàttali yi',
     pay: 'Fey',
@@ -260,6 +285,9 @@ export const occupantPortalWo = {
     openSpace: 'Soppi espace',
     collapseNav: 'Wàññi navigation bi',
     expandNav: 'Yaatal navigation bi',
+    navLocal: 'Sama lokal',
+    navPayment: 'Fey',
+    navInformation: 'Xibaar yi',
   },
   status: {
     upcoming: 'Ñëw na',
@@ -299,7 +327,27 @@ export const occupantPortalWo = {
     remindersEmptyPill: 'Amul fàttali ba tay',
     mySpaceLabel: 'Sama espace',
     mySpace: 'Sama lokal',
+    mySpaces: 'Sama espace yi',
+    recentPayments: 'Fey yi mujj',
+    active: 'Dox na',
+    problemTitle: 'Am na jafe-jafe ?',
+    problemText: 'Yónnee foto ci sa bor.',
+    localInfo: 'Xibaaru lokal bi',
+    localType: 'Melo',
+    localLocation: 'Fann la nekk',
+    localZone: 'Zone',
     monthlyRent: 'Loyer bu weer',
+    localProtectedMeta: 'Loyer bu weer · sa xibaar yi aar nañu leen', /* à relire */
+    reminderInDays_one: 'Ci 1 fan', /* à relire */
+    reminderInDays_other: 'Ci {{count}} fan', /* à relire */
+    reminderNoneTitle: 'Jàmm rekk', /* à relire */
+    reminderNoneText: 'Amul fàttali ba tay ci espace bii.', /* à relire */
+    reminderWebBody: 'Sa {{rent}} war na fey.', /* à relire */
+    remindersStopNote: 'Fàttali yi dañuy taxaw saa yooy feyee.', /* à relire */
+    recentPaymentsTitle: 'Fey yi mujj', /* à relire */
+    recentPaymentsEmpty: 'Amul fey bu ñu bind ba tay.', /* à relire */
+    activeSpaceBadge: 'Dox na', /* à relire */
+    addWithCode: 'Yokk ak kōdu', /* à relire */
     privacy:
       'Sa informations yi, sa bor rekk lay jëfandikoo ngir gérer sa lokal. Duñu koy jaay.',
     spaceSheetTitle: 'Sama espace yi',
