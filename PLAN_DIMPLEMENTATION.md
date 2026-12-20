@@ -284,7 +284,7 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Aligner les pages sur le design system et assurer clavier, focus, contraste, adaptation mobile et états d’interface.  
   **Terminé quand :** les parcours principaux sont cohérents et utilisables dans les tailles d’écran visées.
 
-- [ ] **ISSUE-19 — Préparer la revue d’intégration Admin**  
+- [x] **ISSUE-19 — Préparer la revue d’intégration Admin**  
   Documenter routes, contrats, adaptateurs, données de démonstration, permissions et décisions de configuration.  
   **Terminé quand :** le périmètre d’administration est relisible et prêt à être raccordé aux services disponibles.
 
