@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import type { SubscriptionPlan, Tenant, TenantSubscription, User } from '@core/contracts/domain-types';
+import type {
+  PlatformPaymentStatus,
+  PlatformPaymentTransaction,
+  SubscriptionPlan,
+  Tenant,
+  TenantSubscription,
+  User,
+} from '@core/contracts/domain-types';
 import { Card, Field, Message, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
@@ -10,9 +17,11 @@ type TenantListData = {
   subscriptions: TenantSubscription[];
   plans: SubscriptionPlan[];
   users: User[];
+  payments: PlatformPaymentTransaction[];
 };
 
 type StateFilter = 'ALL' | TenantSubscription['status'];
+type PaymentFilter = 'ALL' | 'NONE' | PlatformPaymentStatus;
 
 const STATUS_LABELS: Record<TenantSubscription['status'], string> = {
   TRIAL: 'En essai',
@@ -28,6 +37,14 @@ const STATUS_CLASSES: Record<TenantSubscription['status'], string> = {
   SUSPENDED: 'bg-ardoise-100 text-encre-douce',
 };
 
+const PAYMENT_STATUS_LABELS: Record<PlatformPaymentStatus, string> = {
+  SUCCEEDED: 'Paiement réussi',
+  PENDING: 'Paiement en attente',
+  FAILED: 'Paiement échoué',
+  REFUNDED: 'Remboursé',
+  DISPUTED: 'Contesté',
+};
+
 function tenantStatus(tenant: Tenant, subscription?: TenantSubscription): TenantSubscription['status'] {
   if (tenant.status === 'SUSPENDED' || subscription?.status === 'SUSPENDED') return 'SUSPENDED';
   return subscription?.status ?? 'ACTIVE';
@@ -39,20 +56,25 @@ function formatDate(value: string) {
 
 export function SaasTenantsPage() {
   const [searchParams] = useSearchParams();
-  const { listTenants, listSubscriptions, listPlans, listUsers } = useSaasTenants();
+  const { listTenants, listSubscriptions, listPlans, listUsers, listPlatformPayments } = useSaasTenants();
   const [data, setData] = useState<TenantListData | null>(null);
   const [query, setQuery] = useState('');
   const requestedStatus = searchParams.get('status');
-  const [status, setStatus] = useState<StateFilter>(['TRIAL', 'ACTIVE', 'EXPIRED', 'SUSPENDED'].includes(requestedStatus ?? '') ? requestedStatus as StateFilter : 'ALL');
+  const [status, setStatus] = useState<StateFilter>(
+    ['TRIAL', 'ACTIVE', 'EXPIRED', 'SUSPENDED'].includes(requestedStatus ?? '') ? (requestedStatus as StateFilter) : 'ALL'
+  );
   const [planId, setPlanId] = useState(searchParams.get('planId') || 'ALL');
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('ALL');
+  const [createdFrom, setCreatedFrom] = useState('');
+  const [createdTo, setCreatedTo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    void Promise.all([listTenants(), listSubscriptions(), listPlans(true), listUsers(null)])
-      .then(([tenants, subscriptions, plans, users]) => {
-        if (active) setData({ tenants, subscriptions, plans, users });
+    void Promise.all([listTenants(), listSubscriptions(), listPlans(true), listUsers(null), listPlatformPayments()])
+      .then(([tenants, subscriptions, plans, users, payments]) => {
+        if (active) setData({ tenants, subscriptions, plans, users, payments });
       })
       .catch(() => {
         if (active) setError('Les espaces clients n’ont pas pu être chargés.');
@@ -63,7 +85,7 @@ export function SaasTenantsPage() {
     return () => {
       active = false;
     };
-  }, [listTenants, listSubscriptions, listPlans, listUsers]);
+  }, [listTenants, listSubscriptions, listPlans, listUsers, listPlatformPayments]);
 
   const rows = useMemo(() => {
     if (!data) return [];
@@ -74,41 +96,65 @@ export function SaasTenantsPage() {
         .filter((user) => user.role === 'INSTITUTION_ADMIN' && user.tenantId)
         .map((user) => [user.tenantId!, user])
     );
+    const paymentsByTenant = new Map<string, PlatformPaymentTransaction[]>();
+    for (const payment of data.payments) {
+      const list = paymentsByTenant.get(payment.tenantId) ?? [];
+      list.push(payment);
+      paymentsByTenant.set(payment.tenantId, list);
+    }
+
+    const fromIso = createdFrom ? new Date(`${createdFrom}T00:00:00`).toISOString() : '';
+    const toIso = createdTo ? new Date(`${createdTo}T23:59:59.999`).toISOString() : '';
+
     return data.tenants
-      .map((tenant) => ({
-        tenant,
-        subscription: subscriptionsByTenant.get(tenant.id),
-        owner: ownersByTenant.get(tenant.id),
-      }))
-      .filter(({ tenant, subscription, owner }) => {
+      .map((tenant) => {
+        const tenantPayments = paymentsByTenant.get(tenant.id) ?? [];
+        const latestPayment = tenantPayments[0];
+        return {
+          tenant,
+          subscription: subscriptionsByTenant.get(tenant.id),
+          owner: ownersByTenant.get(tenant.id),
+          tenantPayments,
+          latestPayment,
+        };
+      })
+      .filter(({ tenant, subscription, owner, tenantPayments }) => {
         const currentStatus = tenantStatus(tenant, subscription);
         if (status !== 'ALL' && currentStatus !== status) return false;
         if (planId !== 'ALL' && subscription?.planId !== planId) return false;
+        if (fromIso && tenant.createdAt < fromIso) return false;
+        if (toIso && tenant.createdAt > toIso) return false;
+        if (paymentFilter === 'NONE' && tenantPayments.length > 0) return false;
+        if (paymentFilter !== 'ALL' && paymentFilter !== 'NONE' && !tenantPayments.some((p) => p.status === paymentFilter)) {
+          return false;
+        }
         if (!search) return true;
-        return [tenant.name, tenant.slug, tenant.region, owner?.fullName, owner?.phone].some((value) =>
+        return [tenant.id, tenant.name, tenant.slug, tenant.region, owner?.fullName, owner?.phone].some((value) =>
           value?.toLocaleLowerCase('fr').includes(search)
         );
       })
       .sort((left, right) => right.tenant.createdAt.localeCompare(left.tenant.createdAt));
-  }, [data, planId, query, status]);
+  }, [data, planId, query, status, createdFrom, createdTo, paymentFilter]);
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
       <header>
         <Link to="/saas" className="text-sm font-semibold text-lien">← Tableau de bord</Link>
         <h1 className="mt-2 text-2xl font-bold text-encre">Espaces clients</h1>
-        <p className="mt-1 text-sm text-encre-douce">Recherchez les comptes clients, leurs localités, leurs offres et leur statut.</p>
+        <p className="mt-1 text-sm text-encre-douce">
+          Recherchez les comptes clients, filtrez par offre, période d’inscription et état de paiement.
+        </p>
       </header>
 
       {error && <Message ton="erreur" titre="Chargement impossible">{error}</Message>}
 
-      <Card as="section" className="grid gap-4 p-4 md:grid-cols-[minmax(16rem,1fr)_minmax(12rem,0.6fr)_minmax(12rem,0.6fr)]">
+      <Card as="section" className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field
-          libelle="Rechercher par nom, localité ou propriétaire"
+          libelle="Rechercher par nom, ID ou propriétaire"
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Nom, téléphone…"
+          placeholder="Nom, identifiant, téléphone…"
         />
         <SelectField
           libelle="Statut"
@@ -131,6 +177,39 @@ export function SaasTenantsPage() {
             ...(data?.plans.map((plan) => ({ valeur: plan.id, libelle: plan.name })) ?? []),
           ]}
         />
+        <SelectField
+          libelle="État de paiement"
+          value={paymentFilter}
+          onChange={(event) => setPaymentFilter(event.target.value as PaymentFilter)}
+          options={[
+            { valeur: 'ALL', libelle: 'Tous les états' },
+            { valeur: 'SUCCEEDED', libelle: 'Paiement réussi' },
+            { valeur: 'PENDING', libelle: 'En attente' },
+            { valeur: 'FAILED', libelle: 'Échoué' },
+            { valeur: 'REFUNDED', libelle: 'Remboursé' },
+            { valeur: 'DISPUTED', libelle: 'Contesté' },
+            { valeur: 'NONE', libelle: 'Aucun paiement' },
+          ]}
+        />
+        <label className="grid gap-1.5 text-xs font-semibold text-encre-douce">
+          Inscrit du
+          <input
+            className="min-h-11 rounded-xl border border-bordure-champ bg-carte px-3 text-sm text-encre"
+            type="date"
+            value={createdFrom}
+            onChange={(event) => setCreatedFrom(event.target.value)}
+          />
+        </label>
+        <label className="grid gap-1.5 text-xs font-semibold text-encre-douce">
+          Au
+          <input
+            className="min-h-11 rounded-xl border border-bordure-champ bg-carte px-3 text-sm text-encre"
+            type="date"
+            value={createdTo}
+            min={createdFrom || undefined}
+            onChange={(event) => setCreatedTo(event.target.value)}
+          />
+        </label>
       </Card>
 
       {isLoading ? (
@@ -144,7 +223,7 @@ export function SaasTenantsPage() {
         </Card>
       ) : (
         <section aria-label={`${rows.length} espace(s) client(s)`} className="space-y-3">
-          {rows.map(({ tenant, subscription, owner }) => {
+          {rows.map(({ tenant, subscription, owner, latestPayment }) => {
             const currentStatus = tenantStatus(tenant, subscription);
             const plan = data?.plans.find((item) => item.id === subscription?.planId);
             return (
@@ -155,6 +234,11 @@ export function SaasTenantsPage() {
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_CLASSES[currentStatus]}`}>
                       {STATUS_LABELS[currentStatus]}
                     </span>
+                    {latestPayment && (
+                      <span className="rounded-full bg-fond px-2.5 py-1 text-xs font-medium text-encre-douce">
+                        {PAYMENT_STATUS_LABELS[latestPayment.status]}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-sm text-encre-douce">
                     {[tenant.region, owner ? `${owner.fullName} · ${owner.phone}` : 'Propriétaire non renseigné'].filter(Boolean).join(' · ')}

@@ -308,7 +308,7 @@ Les incohérences ci-dessous ont été relevées lors de l’audit du code exist
   Créer la page dédiée listant les abonnements (offre, montant, cycle, statut, prochaine échéance, client associé) avec filtres, tri et actions confirmées, puis l’enregistrer dans `AppRouter.tsx`, `saasConsoleManifest` et `AppShell.tsx`.  
   **Terminé quand :** `/saas/subscriptions` est accessible depuis la navigation et reliée aux fiches clients et offres.
 
-- [ ] **ISSUE-23 — Compléter les filtres et actions sur les clients (`/saas/tenants`, `/saas/tenants/:tenantId`)**  
+- [x] **ISSUE-23 — Compléter les filtres et actions sur les clients (`/saas/tenants`, `/saas/tenants/:tenantId`)**  
   Ajouter les filtres par période d’inscription et état de paiement sur `SaasTenantsPage`, afficher les paiements associés et la gestion des modules activés (`updateModules`) sur `SaasTenantDetailPage`, exposer le démarrage d’une session support lecture seule (`startSupportSession`), imposer le motif de suspension dans `LocalTenantAdapter` et afficher date d’effet/conséquences lors d’un changement d’offre.  
   **Terminé quand :** toutes les opérations clients prévues en section 4.B sont accessibles, validées dans l’adaptateur et tracées.
 

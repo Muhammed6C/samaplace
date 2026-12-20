@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   BadgePercent, Clock3, CreditCard, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings,
@@ -38,12 +38,16 @@ function AdminConsoleLayout({
   locale,
   onToggleLang,
   onLogout,
+  onEndSupport,
+  supportTargetTenantId,
   adminName,
 }: {
   children: ReactNode;
   locale: SupportedLocale;
   onToggleLang: () => void;
   onLogout: () => void;
+  onEndSupport?: () => void;
+  supportTargetTenantId?: string | null;
   adminName: string;
 }) {
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
@@ -121,6 +125,15 @@ function AdminConsoleLayout({
                 <Link to="/saas" className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden"><img src="/apple-touch-icon.png" alt="" width="28" height="28" />SamaPlace</Link>
                 <span className="hidden truncate text-sm font-semibold text-encre md:inline">Administration de la plateforme</span>
                 <NetworkStatusPill />
+                {supportTargetTenantId && onEndSupport && (
+                  <button
+                    type="button"
+                    onClick={onEndSupport}
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-attente-doux px-2.5 text-xs font-semibold text-attente transition hover:opacity-90"
+                  >
+                    Mode support (lecture seule) · Quitter
+                  </button>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <span className="hidden max-w-52 truncate text-xs font-medium text-encre-douce md:inline">{adminName}</span>
@@ -150,7 +163,8 @@ function AdminConsoleLayout({
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
-  const { session, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const { session, logout, endSupport } = useAuthStore();
   const [locale, setLocale] = useState<SupportedLocale>((i18n.language as SupportedLocale) || 'fr');
 
   function toggleLang() {
@@ -162,11 +176,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const readOnly = isReadOnlySession(session);
 
   if (session?.user.role === 'SAMAPLACE_ADMIN') {
+    const supportTargetId = session.supportGrant?.targetTenantId ?? null;
     return (
       <AdminConsoleLayout
         locale={locale}
         onToggleLang={toggleLang}
         onLogout={() => void logout()}
+        supportTargetTenantId={supportTargetId}
+        onEndSupport={() => {
+          void endSupport().then(() => {
+            navigate(supportTargetId ? `/saas/tenants/${supportTargetId}` : '/saas');
+          });
+        }}
         adminName={session.user.fullName}
       >{children}</AdminConsoleLayout>
     );

@@ -36,6 +36,9 @@ export class LocalTenantAdapter implements TenantPort {
   async updateTenantStatus(tenantId: TenantId, status: Tenant['status'], reason?: string): Promise<Tenant> {
     await simulateNetworkLatency();
     await assertPlatformPermission(localPrefs.getSession()?.user.id, 'clients:manage');
+    if (status === 'SUSPENDED' && !reason?.trim()) {
+      throw new Error('Un motif est obligatoire pour suspendre un espace client.');
+    }
     let previousStatus: Tenant['status'] | undefined;
     const updated = await db.transaction('rw', [db.tenants, db.subscriptions], async () => {
       const tenant = await db.tenants.get(tenantId);
@@ -81,9 +84,27 @@ export class LocalTenantAdapter implements TenantPort {
 
   async updateTenantModules(tenantId: TenantId, modules: Tenant['enabledModules']): Promise<Tenant> {
     await simulateNetworkLatency();
-    await db.tenants.update(tenantId, { enabledModules: modules });
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'clients:manage');
+    const existing = await db.tenants.get(tenantId);
+    if (!existing) throw new Error('Tenant introuvable.');
+    const uniqueModules = [...new Set(modules)];
+    await db.tenants.update(tenantId, { enabledModules: uniqueModules });
     const updated = await db.tenants.get(tenantId);
     if (!updated) throw new Error('Tenant introuvable.');
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor) {
+      await auditService.append({
+        tenant_id: 'PLATFORM',
+        actorUserId: actor,
+        actorRole: 'SAMAPLACE_ADMIN',
+        supportGrantId: null,
+        action: 'PLATFORM_CLIENT_MODULES_UPDATED',
+        entityType: 'Tenant',
+        entityId: tenantId,
+        beforeSummary: JSON.stringify({ enabledModules: existing.enabledModules }),
+        afterSummary: JSON.stringify({ enabledModules: uniqueModules }),
+      });
+    }
     return updated;
   }
 
