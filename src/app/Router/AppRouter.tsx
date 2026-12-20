@@ -100,10 +100,20 @@ const AnalyticsDashboardPage = lazy(() =>
     default: m.AnalyticsDashboardPage,
   }))
 );
+const ProprietaireWorkspacePage = lazy(() =>
+  import('@modules/proprietaire/ui/ProprietaireWorkspacePage').then((m) => ({
+    default: m.ProprietaireWorkspacePage,
+  }))
+);
 
 function RoleHomeRedirect() {
   const session = useAuthStore((s) => s.session);
   if (!session) return <Navigate to="/login" replace />;
+
+  const nextRoute = sessionStorage.getItem('samaplace:next_route');
+  if (nextRoute) {
+    return <Navigate to={nextRoute} replace />;
+  }
 
   switch (session.user.role) {
     case 'SAMAPLACE_ADMIN':
@@ -272,6 +282,29 @@ export function AppRouter() {
               element={
                 <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="settings:manage">
                   <SaasTrialSettingsPage />
+                </RouteGuard>
+              }
+            />
+
+            <Route
+              path="/proprietaire"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'SAMAPLACE_ADMIN']}
+                  requiredModule="institution-setup"
+                  requiredPermission="setup:read"
+                  activeTenant={activeTenant}
+                >
+                  <ProprietaireWorkspacePage
+                    ctx={ctx}
+                    setupPort={appPorts.setup}
+                    leasesPort={appPorts.occupantsLeases}
+                    paymentsPort={appPorts.payments}
+                    incidentsPort={appPorts.incidents}
+                    auditPort={appPorts.audit}
+                    ownerName={session?.user.fullName ?? 'Propriétaire'}
+                    onLogout={() => void useAuthStore.getState().logout()}
+                  />
                 </RouteGuard>
               }
             />

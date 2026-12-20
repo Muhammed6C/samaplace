@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   BadgePercent, Clock3, CreditCard, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings,
   PanelLeftOpen, Repeat, Search, UsersRound, X, Package, SlidersHorizontal, ShieldCheck, KeyRound, Hourglass, UserCog,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { switchAppLocale } from '@core/i18n';
+import { getActiveLocale, switchAppLocale } from '@core/i18n';
 import { isReadOnlySession } from '@core/domain-engines/rbac';
 import { getEffectivePlatformPermissions } from '@core/domain-engines/platform-rbac';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
+import { LanguageSwitch } from '@shared/design-system';
 import { localTenantAdapter } from '@modules/saas-console/infrastructure/local-tenant.adapter';
 import { SandboxBanner } from '@shared/feedback/SandboxBanner';
 import { NetworkStatusPill } from '@shared/feedback/NetworkStatusPill';
@@ -272,25 +273,29 @@ function AdminConsoleLayout({
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation('common');
+  const { pathname } = useLocation();
+  const locale: SupportedLocale = i18n.language?.startsWith('wo') ? 'wo' : getActiveLocale();
+  const isProprietaireRoute = pathname.startsWith('/proprietaire');
   const navigate = useNavigate();
   const { session, logout, endSupport } = useAuthStore();
-  const [locale, setLocale] = useState<SupportedLocale>((i18n.language as SupportedLocale) || 'fr');
 
-  function toggleLang() {
-    const next: SupportedLocale = locale === 'fr' ? 'wo' : 'fr';
-    setLocale(next);
+  function handleLocaleChange(next: SupportedLocale) {
     switchAppLocale(next);
   }
 
   const readOnly = isReadOnlySession(session);
+
+  if (isProprietaireRoute) {
+    return <div className="min-h-screen flex flex-col bg-fond">{children}</div>;
+  }
 
   if (session?.user.role === 'SAMAPLACE_ADMIN') {
     const supportTargetId = session.supportGrant?.targetTenantId ?? null;
     return (
       <AdminConsoleLayout
         locale={locale}
-        onToggleLang={toggleLang}
+        onToggleLang={() => handleLocaleChange(locale === 'fr' ? 'wo' : 'fr')}
         onLogout={() => void logout()}
         supportTargetTenantId={supportTargetId}
         onEndSupport={() => {
@@ -309,7 +314,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SandboxBanner />
       <header className="border-b border-bordure bg-carte px-4 py-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link to="/" className="text-lg font-bold text-primaire no-underline">
               <img src="/apple-touch-icon.png" alt="" width="32" height="32" className="mr-2 inline-block align-middle" />
               <span className="align-middle">SamaPlace</span>
@@ -317,71 +322,76 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NetworkStatusPill />
             {session && readOnly && (
               <span className="rounded bg-ardoise-200 px-2 py-0.5 text-xs font-medium text-encre">
-                Lecture seule
+                {t('nav.readOnlyBadge')}
               </span>
             )}
           </div>
 
-          <nav className="flex flex-wrap items-center gap-3 text-sm">
+          <nav aria-label={t('nav.mainLabel')} className="flex flex-wrap items-center gap-3 text-sm">
             <Link to="/design-system" className="text-encre-douce hover:text-primaire no-underline">
-              Design system
+              {t('nav.designSystem')}
             </Link>
             {!session && (
               <Link to="/register" className="text-encre-douce hover:text-primaire no-underline">
-                Créer mon espace
+                {t('nav.createSpace')}
               </Link>
             )}
             {(session?.user.role === 'INSTITUTION_ADMIN' || session?.user.role === 'DECIDER') && (
               <>
+                {session.user.role === 'INSTITUTION_ADMIN' && (
+                  <Link to="/proprietaire" className="font-semibold text-primaire hover:underline no-underline">
+                    {t('nav.ownerSpace')}
+                  </Link>
+                )}
                 <Link to="/app/marche-sandaga/dashboard" className="text-encre-douce hover:text-primaire no-underline">
-                  Tableau de bord
+                  {t('nav.dashboard')}
                 </Link>
                 <Link to="/app/marche-sandaga/setup" className="text-encre-douce hover:text-primaire no-underline">
-                  Configuration
+                  {t('nav.setup')}
                 </Link>
                 <Link to="/app/marche-sandaga/properties" className="text-encre-douce hover:text-primaire no-underline">
-                  Biens
+                  {t('nav.properties')}
                 </Link>
                 <Link to="/app/marche-sandaga/occupants" className="text-encre-douce hover:text-primaire no-underline">
-                  Échéances
+                  {t('nav.occupants')}
                 </Link>
                 <Link to="/app/marche-sandaga/arrears" className="text-encre-douce hover:text-primaire no-underline">
-                  Impayés
+                  {t('nav.arrears')}
                 </Link>
               </>
             )}
             {session?.user.role === 'FIELD_AGENT' && (
               <Link to="/field/tour" className="text-encre-douce hover:text-primaire no-underline">
-                Tournée
+                {t('nav.fieldTour')}
               </Link>
             )}
             {session?.user.role === 'OCCUPANT' && (
               <>
                 <Link to="/portal/balance" className="text-encre-douce hover:text-primaire no-underline">
-                  Mon Solde
+                  {t('nav.myBalance')}
                 </Link>
                 <Link to="/portal/pay" className="text-encre-douce hover:text-primaire no-underline">
-                  Payer
+                  {t('nav.pay')}
                 </Link>
               </>
             )}
             <a href="/public-lite.html?token=sms-san-a101" className="text-xs text-primaire underline">
-              Lien SMS Public (&lt;150Ko)
+              {t('nav.smsLink')}
             </a>
-            <button
-              type="button"
-              onClick={toggleLang}
-              className="rounded border border-bordure-champ px-2 py-1 text-xs font-medium"
-            >
-              {locale === 'fr' ? 'Wolof' : 'Français'}
-            </button>
+            <LanguageSwitch
+              value={locale}
+              onChange={handleLocaleChange}
+              groupLabel={t('lang.groupLabel')}
+              frLabel={t('lang.fr')}
+              woLabel={t('lang.wo')}
+            />
             {session && (
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="text-xs font-medium text-alerte hover:underline"
+                className="min-h-cible rounded-petit px-2 text-xs font-semibold text-alerte hover:bg-alerte-doux"
               >
-                Déconnexion ({session.user.role})
+                {t('nav.logout')} ({session.user.role})
               </button>
             )}
           </nav>

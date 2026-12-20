@@ -12,6 +12,11 @@ const DEMO_PROFILES = [
 export function AuthLoginPage() {
   const loginDemo = useAuthStore((s) => s.loginDemo);
 
+  function openProprietaireWorkspace() {
+    sessionStorage.setItem('samaplace:next_route', '/proprietaire');
+    void loginDemo('+221770000002');
+  }
+
   return (
     <div className="mx-auto mt-10 max-w-md rounded-xl border bg-carte p-6 shadow-sm space-y-4">
       <h1 className="text-xl font-bold text-encre">Connexion SamaPlace (L1)</h1>
@@ -24,11 +29,21 @@ export function AuthLoginPage() {
             key={p.phone}
             variant="secondary"
             className="w-full justify-start"
-            onClick={() => void loginDemo(p.phone)}
+            onClick={() => {
+              sessionStorage.removeItem('samaplace:next_route');
+              void loginDemo(p.phone);
+            }}
           >
             {p.label}
           </Button>
         ))}
+        <Button
+          variant="primary"
+          className="w-full justify-start"
+          onClick={openProprietaireWorkspace}
+        >
+          Propriétaire (Espace dédié)
+        </Button>
       </div>
     </div>
   );
