@@ -38,6 +38,72 @@
       "createdAt": "2026-02-01T08:00:00.000Z"
     }
   ],
+  "subscriptionPlans": [
+    {
+      "id": "plan_starter",
+      "name": "Essentiel",
+      "description": "Pour démarrer la gestion de vos locaux.",
+      "priceFcfa": 0,
+      "billingPeriod": "MONTHLY",
+      "limits": { "maxSpaces": 150, "maxUsers": 5 },
+      "features": ["Gestion des biens", "Suivi des loyers"],
+      "status": "ACTIVE",
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z"
+    },
+    {
+      "id": "plan_pro",
+      "name": "Gestion Pro",
+      "description": "Pour les équipes qui gèrent plusieurs sites.",
+      "priceFcfa": 25000,
+      "billingPeriod": "MONTHLY",
+      "limits": { "maxSpaces": 500, "maxUsers": 20 },
+      "features": ["Gestion multi-sites", "Import de locaux", "Tableaux de bord"],
+      "status": "ACTIVE",
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z"
+    },
+    {
+      "id": "plan_enterprise",
+      "name": "Entreprise",
+      "description": "Une offre adaptée aux grandes organisations.",
+      "priceFcfa": 75000,
+      "billingPeriod": "MONTHLY",
+      "limits": { "maxSpaces": 2500, "maxUsers": 100 },
+      "features": ["Gestion multi-sites", "Import de locaux", "Tableaux de bord", "Équipe étendue"],
+      "status": "DRAFT",
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z"
+    }
+  ],
+  "trialPolicy": {
+    "id": "platform-default",
+    "enabled": true,
+    "durationDays": 14,
+    "defaultPlanId": "plan_pro",
+    "enabledFeatures": ["Gestion multi-sites", "Import de locaux", "Tableaux de bord"],
+    "updatedAt": "2026-12-01T08:00:00.000Z"
+  },
+  "subscriptions": [
+    {
+      "id": "sub_sandaga",
+      "tenant_id": "ten_sandaga",
+      "planId": "plan_pro",
+      "status": "ACTIVE",
+      "startsAt": "2026-01-10T08:00:00.000Z",
+      "endsAt": null,
+      "createdAt": "2026-01-10T08:00:00.000Z"
+    },
+    {
+      "id": "sub_ucad",
+      "tenant_id": "ten_ucad",
+      "planId": "plan_starter",
+      "status": "TRIAL",
+      "startsAt": "2026-12-10T08:00:00.000Z",
+      "endsAt": "2026-12-24T08:00:00.000Z",
+      "createdAt": "2026-12-10T08:00:00.000Z"
+    }
+  ],
   "users": [
     {
       "id": "usr_super_1",

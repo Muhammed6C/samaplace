@@ -6,12 +6,18 @@ import ucadData from '@data/tenant-campus-ucad/seed.json';
 import type {
   BillingRule,
   Installment,
+  Listing,
   Lease,
   Occupant,
+  PayoutConfiguration,
   PublicPaymentLink,
   Site,
   Space,
+  SpacePriceHistoryEntry,
+  SubscriptionPlan,
   Tenant,
+  TenantSubscription,
+  TrialPolicy,
   User,
   Zone,
 } from '@core/contracts/domain-types';
@@ -24,15 +30,41 @@ export async function ensureSeedsLoaded(): Promise<void> {
     return;
   }
 
+  if (localPrefs.wasSeededBeforePayouts()) {
+    if (!localPrefs.hadPayoutSeed()) {
+      await db.transaction('rw', [db.payoutConfigurations], async () => {
+        for (const tenantId of ['ten_sandaga', 'ten_ucad']) {
+          const existing = await db.payoutConfigurations.where('tenant_id').equals(tenantId).first();
+          if (!existing) {
+            const verifiedAt = new Date().toISOString();
+            await db.payoutConfigurations.put({
+              id: `payout_${tenantId}`, tenant_id: tenantId, provider: 'WAVE',
+              accountHolder: 'Compte de démonstration', accountLast4: tenantId === 'ten_ucad' ? '5678' : '1234',
+              status: 'VERIFIED', updatedAt: verifiedAt, verifiedAt,
+            });
+          }
+        }
+      });
+    }
+    localPrefs.markSeeded();
+    return;
+  }
+
   await db.transaction(
     'rw',
     [
       db.tenants,
+      db.subscriptionPlans,
+      db.trialPolicies,
+      db.subscriptions,
       db.users,
       db.sites,
       db.zones,
       db.spaces,
+      db.spacePriceHistory,
+      db.listings,
       db.billingRules,
+      db.payoutConfigurations,
       db.occupants,
       db.leases,
       db.installments,
@@ -41,12 +73,28 @@ export async function ensureSeedsLoaded(): Promise<void> {
     async () => {
       await db.tenants.bulkPut(platformData.tenants as Tenant[]);
       await db.users.bulkPut(platformData.users as User[]);
+      await db.subscriptionPlans.bulkPut(platformData.subscriptionPlans as SubscriptionPlan[]);
+      await db.trialPolicies.put(platformData.trialPolicy as TrialPolicy);
+      await db.subscriptions.bulkPut(platformData.subscriptions as TenantSubscription[]);
 
       for (const dataset of [sandagaData, ucadData]) {
         await db.sites.bulkPut(dataset.sites as Site[]);
         await db.zones.bulkPut(dataset.zones as Zone[]);
         await db.spaces.bulkPut(dataset.spaces as Space[]);
+        await db.spacePriceHistory.bulkPut((dataset.spacePriceHistory ?? []) as SpacePriceHistoryEntry[]);
+        await db.listings.bulkPut((dataset.listings ?? []) as Listing[]);
         await db.billingRules.bulkPut(dataset.billingRules as BillingRule[]);
+        const payout: PayoutConfiguration = {
+          id: `payout_${dataset.sites[0]?.tenant_id ?? 'demo'}`,
+          tenant_id: dataset.sites[0]?.tenant_id ?? 'demo',
+          provider: 'WAVE',
+          accountHolder: 'Compte de démonstration',
+          accountLast4: dataset.sites[0]?.tenant_id.includes('ucad') ? '5678' : '1234',
+          status: 'VERIFIED',
+          updatedAt: new Date().toISOString(),
+          verifiedAt: new Date().toISOString(),
+        };
+        if (dataset.sites[0]) await db.payoutConfigurations.put(payout);
         await db.occupants.bulkPut(dataset.occupants as Occupant[]);
         await db.leases.bulkPut(dataset.leases as Lease[]);
         await db.installments.bulkPut(dataset.installments as Installment[]);

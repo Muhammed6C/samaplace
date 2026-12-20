@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { Tenant } from '@core/contracts/domain-types';
 import type { ExecutionContext } from '@core/contracts/ports';
 import { isReadOnlySession } from '@core/domain-engines/rbac';
@@ -16,10 +16,42 @@ const DesignSystemPage = lazy(() =>
 const SaasConsolePage = lazy(() =>
   import('@modules/saas-console/ui/SaasConsolePage').then((m) => ({ default: m.SaasConsolePage }))
 );
+const SaasTenantsPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasTenantsPage').then((m) => ({ default: m.SaasTenantsPage }))
+);
+const SaasTenantDetailPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasTenantDetailPage').then((m) => ({ default: m.SaasTenantDetailPage }))
+);
+const SaasPlansPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasPlansPage').then((m) => ({ default: m.SaasPlansPage }))
+);
+const SaasTrialSettingsPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasTrialSettingsPage').then((m) => ({ default: m.SaasTrialSettingsPage }))
+);
+const OwnerRegistrationPage = lazy(() =>
+  import('@modules/saas-console/ui/OwnerRegistrationPage').then((m) => ({ default: m.OwnerRegistrationPage }))
+);
 const InstitutionSetupPage = lazy(() =>
   import('@modules/institution-setup/ui/InstitutionSetupPage').then((m) => ({
     default: m.InstitutionSetupPage,
   }))
+);
+const InstitutionSetupChecklistPage = lazy(() =>
+  import('@modules/institution-setup/ui/InstitutionSetupChecklistPage').then((m) => ({
+    default: m.InstitutionSetupChecklistPage,
+  }))
+);
+const SpacesImportPage = lazy(() =>
+  import('@modules/institution-setup/ui/SpacesImportPage').then((m) => ({ default: m.SpacesImportPage }))
+);
+const RentRulesPage = lazy(() =>
+  import('@modules/institution-setup/ui/RentRulesPage').then((m) => ({ default: m.RentRulesPage }))
+);
+const PayoutSettingsPage = lazy(() =>
+  import('@modules/institution-setup/ui/PayoutSettingsPage').then((m) => ({ default: m.PayoutSettingsPage }))
+);
+const TeamSettingsPage = lazy(() =>
+  import('@modules/institution-setup/ui/TeamSettingsPage').then((m) => ({ default: m.TeamSettingsPage }))
 );
 const OccupantBalancePage = lazy(() =>
   import('@modules/occupants-leases/ui/OccupantBalancePage').then((m) => ({
@@ -51,7 +83,7 @@ function RoleHomeRedirect() {
 
   switch (session.user.role) {
     case 'SAMAPLACE_ADMIN':
-      return <Navigate to="/saas/tenants" replace />;
+      return <Navigate to="/saas" replace />;
     case 'INSTITUTION_ADMIN':
     case 'DECIDER':
       return <Navigate to="/app/marche-sandaga/dashboard" replace />;
@@ -60,6 +92,19 @@ function RoleHomeRedirect() {
     case 'OCCUPANT':
       return <Navigate to="/portal/balance" replace />;
   }
+}
+
+function OwnerRegistrationRoute() {
+  const navigate = useNavigate();
+  const loginDemo = useAuthStore((state) => state.loginDemo);
+  return (
+    <OwnerRegistrationPage
+      onRegistered={async ({ tenant, owner }) => {
+        await loginDemo(owner.phone);
+        navigate(`/app/${tenant.slug}/setup`, { replace: true });
+      }}
+    />
+  );
 }
 
 export function AppRouter() {
@@ -92,12 +137,45 @@ export function AppRouter() {
             <Route path="/" element={<RoleHomeRedirect />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
+            <Route path="/register" element={<OwnerRegistrationRoute />} />
 
+            <Route
+              path="/saas"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                  <SaasConsolePage />
+                </RouteGuard>
+              }
+            />
             <Route
               path="/saas/tenants"
               element={
                 <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
-                  <SaasConsolePage />
+                  <SaasTenantsPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/tenants/:tenantId"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                  <SaasTenantDetailPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/plans"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                  <SaasPlansPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/settings/trial"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                  <SaasTrialSettingsPage />
                 </RouteGuard>
               }
             />
@@ -124,7 +202,62 @@ export function AppRouter() {
                   requiredPermission="setup:read"
                   activeTenant={activeTenant}
                 >
+                  <InstitutionSetupChecklistPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/properties"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN', 'DECIDER', 'SAMAPLACE_ADMIN']}
+                  requiredModule="institution-setup"
+                  requiredPermission="setup:read"
+                  activeTenant={activeTenant}
+                >
                   <InstitutionSetupPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/setup/import"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN']}
+                  requiredModule="institution-setup"
+                  requiredPermission="setup:write"
+                  activeTenant={activeTenant}
+                >
+                  <SpacesImportPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/settings/rent"
+              element={
+                <RouteGuard
+                  allowedRoles={['INSTITUTION_ADMIN']}
+                  requiredModule="institution-setup"
+                  requiredPermission="setup:write"
+                  activeTenant={activeTenant}
+                >
+                  <RentRulesPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/settings/payouts"
+              element={
+                <RouteGuard allowedRoles={['INSTITUTION_ADMIN']} requiredModule="institution-setup" requiredPermission="setup:write" activeTenant={activeTenant}>
+                  <PayoutSettingsPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/app/:tenant/settings/team"
+              element={
+                <RouteGuard allowedRoles={['INSTITUTION_ADMIN']} requiredModule="institution-setup" requiredPermission="setup:write" activeTenant={activeTenant}>
+                  <TeamSettingsPage ctx={ctx} />
                 </RouteGuard>
               }
             />

@@ -3,6 +3,7 @@ import { localPaymentAdapter } from '@modules/payments-receipts/infrastructure/l
 
 export function usePaymentsReceipts(ctx: ExecutionContext) {
   return {
+    canInitiatePayments: () => localPaymentAdapter.canInitiatePayments(ctx),
     initiatePayment: localPaymentAdapter.initiatePayment.bind(localPaymentAdapter, ctx),
     simulateWebhook: localPaymentAdapter.simulateWebhook.bind(localPaymentAdapter, ctx),
     listPaymentIntents: () => localPaymentAdapter.listPaymentIntents(ctx),

@@ -43,10 +43,26 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link to="/design-system" className="text-encre-douce hover:text-primaire no-underline">
               Design system
             </Link>
-            {session?.user.role === 'SAMAPLACE_ADMIN' && (
-              <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">
-                Console SaaS
+            {!session && (
+              <Link to="/register" className="text-encre-douce hover:text-primaire no-underline">
+                Créer mon espace
               </Link>
+            )}
+            {session?.user.role === 'SAMAPLACE_ADMIN' && (
+              <>
+                <Link to="/saas" className="text-encre-douce hover:text-primaire no-underline">
+                  Console SaaS
+                </Link>
+                <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">
+                  Espaces clients
+                </Link>
+                <Link to="/saas/plans" className="text-encre-douce hover:text-primaire no-underline">
+                  Offres
+                </Link>
+                <Link to="/saas/settings/trial" className="text-encre-douce hover:text-primaire no-underline">
+                  Essai gratuit
+                </Link>
+              </>
             )}
             {(session?.user.role === 'INSTITUTION_ADMIN' || session?.user.role === 'DECIDER') && (
               <>
@@ -54,6 +70,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   Tableau de bord
                 </Link>
                 <Link to="/app/marche-sandaga/setup" className="text-encre-douce hover:text-primaire no-underline">
+                  Configuration
+                </Link>
+                <Link to="/app/marche-sandaga/properties" className="text-encre-douce hover:text-primaire no-underline">
                   Biens
                 </Link>
                 <Link to="/app/marche-sandaga/occupants" className="text-encre-douce hover:text-primaire no-underline">
