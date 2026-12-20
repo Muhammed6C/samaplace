@@ -373,19 +373,30 @@ export interface PaginationProps {
   totalPages: number;
   onChange: (page: number) => void;
   label?: string;
+  precedentLabel?: string;
+  suivantLabel?: string;
+  pageLabel?: (current: number, total: number) => string;
 }
 
-export function Pagination({ page, totalPages, onChange, label = 'Pagination' }: PaginationProps) {
+export function Pagination({
+  page,
+  totalPages,
+  onChange,
+  label = 'Pagination',
+  precedentLabel = 'Précédent',
+  suivantLabel = 'Suivant',
+  pageLabel = (current, total) => `Page ${current} sur ${total}`,
+}: PaginationProps) {
   if (totalPages < 2) return null;
   const current = Math.min(Math.max(page, 1), totalPages);
   return (
     <nav className="sp-pagination" aria-label={label}>
       <button type="button" className="sp-pagination-bouton" disabled={current <= 1} onClick={() => onChange(current - 1)}>
-        Précédent
+        {precedentLabel}
       </button>
-      <span aria-live="polite">Page {current} sur {totalPages}</span>
+      <span aria-live="polite">{pageLabel(current, totalPages)}</span>
       <button type="button" className="sp-pagination-bouton" disabled={current >= totalPages} onClick={() => onChange(current + 1)}>
-        Suivant
+        {suivantLabel}
       </button>
     </nav>
   );
@@ -397,9 +408,10 @@ export interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   className?: string;
+  closeLabel?: string;
 }
 
-export function Modal({ open, titre, onClose, children, className = '' }: ModalProps) {
+export function Modal({ open, titre, onClose, children, className = '', closeLabel = 'Fermer' }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -427,7 +439,7 @@ export function Modal({ open, titre, onClose, children, className = '' }: ModalP
       <div className="sp-dialog-contenu">
         <div className="flex items-start justify-between gap-3">
           <h2 id={titleId}>{titre}</h2>
-          <button type="button" className="sp-entete-bouton" aria-label="Fermer" onClick={onClose}>
+          <button type="button" className="sp-entete-bouton" aria-label={closeLabel} onClick={onClose}>
             <Icon nom="croix" />
           </button>
         </div>
@@ -455,12 +467,13 @@ export function ConfirmDialog({
   annulation = 'Annuler',
   danger = false,
   chargement = false,
+  closeLabel,
   children,
   onClose,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <Modal open={open} titre={titre} onClose={onClose}>
+    <Modal open={open} titre={titre} onClose={onClose} closeLabel={closeLabel}>
       <div className="grid gap-5">
         <p>{message}</p>
         {children}

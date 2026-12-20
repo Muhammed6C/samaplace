@@ -1,2 +1,65 @@
-export const arrearsFr = { title: 'Impayés & Signalements' };
-export const arrearsWo = { title: 'Bor yi ak Yéene yi' };
+export const arrearsFr = {
+  title: 'Impayés & Signalements',
+  subtitle: 'Suivez les retards par occupant, les paiements en vérification et les accords échelonnés.',
+  buckets: {
+    all: 'Tous les retards',
+    d0_7: '0 à 7 jours',
+    d8_30: '8 à 30 jours',
+    d30Plus: 'Plus de 30 jours',
+  },
+  verifyingBanner: 'Un paiement est en cours de vérification — ne relancez pas cet occupant.',
+  verifyingBadge: 'En vérification',
+  promise: {
+    title: 'Enregistrer un accord échelonné',
+    dateLabel: 'Date convenue',
+    amountLabel: 'Montant promis (FCFA)',
+    noteLabel: 'Note ou détail',
+    save: 'Enregistrer l’accord',
+    saved: 'Accord échelonné enregistré.',
+    active: 'Accord actif',
+  },
+  columns: {
+    occupant: 'Occupant',
+    daysLate: 'Retard (jours)',
+    amountDue: 'Reste dû',
+    bucket: 'Tranche',
+    verification: 'Paiement',
+    action: 'Action',
+  },
+  incidentsTitle: 'Signalements ouverts',
+  emptyArrears: 'Aucun retard de paiement détecté.',
+  emptyIncidents: 'Aucun signalement ouvert pour ce locataire.',
+};
+
+export const arrearsWo = {
+  title: 'Bor yi ak Yéene yi',
+  subtitle: 'Toppal bor yi ci jëfandikukat bu nekk, fey yi ci seetlu ak diggante yi.',
+  buckets: {
+    all: 'Bor yépp',
+    d0_7: '0 ba 7 fan',
+    d8_30: '8 ba 30 fan',
+    d30Plus: 'Lu ëpp 30 fan',
+  },
+  verifyingBanner: 'Am na fey bu ñuy seetlu — bul sonal jëfandikukat bi.',
+  verifyingBadge: 'Mi ngi ci seetlu',
+  promise: {
+    title: 'Denc diggante fey ci ay tàll',
+    dateLabel: 'Bés bi ñu digoo',
+    amountLabel: 'Xaalis bi ñu dige (FCFA)',
+    noteLabel: 'Leeral',
+    save: 'Denc diggante bi',
+    saved: 'Denc nañu diggante bi.',
+    active: 'Diggante bu doy',
+  },
+  columns: {
+    occupant: 'Jëfandikukat',
+    daysLate: 'Yeex (fan)',
+    amountDue: 'Li des',
+    bucket: 'Bóole',
+    verification: 'Fey',
+    action: 'Jëf',
+  },
+  incidentsTitle: 'Yéene yi ubbiku',
+  emptyArrears: 'Amul benn bor bu yeex.',
+  emptyIncidents: 'Amul benn yéene bu ubbiku ci kiliaan bii.',
+};

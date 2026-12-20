@@ -1,11 +1,11 @@
 import type { ExecutionContext } from '@core/contracts/ports';
-import { localPaymentAdapter } from '@modules/payments-receipts/infrastructure/local-payment.adapter';
+import { adaptateurPaiementSandbox } from '@modules/payments-receipts/infrastructure/adaptateur-paiement-sandbox';
 
 export function usePaymentsReceipts(ctx: ExecutionContext) {
   return {
-    canInitiatePayments: () => localPaymentAdapter.canInitiatePayments(ctx),
-    initiatePayment: localPaymentAdapter.initiatePayment.bind(localPaymentAdapter, ctx),
-    simulateWebhook: localPaymentAdapter.simulateWebhook.bind(localPaymentAdapter, ctx),
-    listPaymentIntents: () => localPaymentAdapter.listPaymentIntents(ctx),
+    canInitiatePayments: () => adaptateurPaiementSandbox.canInitiatePayments(ctx),
+    initiatePayment: adaptateurPaiementSandbox.initiatePayment.bind(adaptateurPaiementSandbox, ctx),
+    simulateWebhook: adaptateurPaiementSandbox.simulateWebhook.bind(adaptateurPaiementSandbox, ctx),
+    listPaymentIntents: () => adaptateurPaiementSandbox.listPaymentIntents(ctx),
   };
 }
