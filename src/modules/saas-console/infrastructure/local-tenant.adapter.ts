@@ -2,6 +2,8 @@ import type { Tenant, TenantId, User } from '@core/contracts/domain-types';
 import type { TenantPort } from '@core/contracts/ports';
 import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
+import { localPrefs } from '@core/persistence/local-storage';
+import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 
 export class LocalTenantAdapter implements TenantPort {
   async listTenants(): Promise<Tenant[]> {
@@ -32,6 +34,7 @@ export class LocalTenantAdapter implements TenantPort {
 
   async updateTenantStatus(tenantId: TenantId, status: Tenant['status'], reason?: string): Promise<Tenant> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'clients:manage');
     return db.transaction('rw', [db.tenants, db.subscriptions], async () => {
       const tenant = await db.tenants.get(tenantId);
       if (!tenant) throw new Error('Espace client introuvable.');

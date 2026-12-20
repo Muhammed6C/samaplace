@@ -37,6 +37,9 @@ const SaasPaymentSettingsPage = lazy(() =>
 const SaasAccountsPage = lazy(() =>
   import('@modules/saas-console/ui/SaasAccountsPage').then((m) => ({ default: m.SaasAccountsPage }))
 );
+const SaasRolesPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasRolesPage').then((m) => ({ default: m.SaasRolesPage }))
+);
 const SaasTrialSettingsPage = lazy(() =>
   import('@modules/saas-console/ui/SaasTrialSettingsPage').then((m) => ({ default: m.SaasTrialSettingsPage }))
 );
@@ -154,7 +157,7 @@ export function AppRouter() {
             <Route
               path="/saas"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="dashboard:read">
                   <SaasConsolePage />
                 </RouteGuard>
               }
@@ -162,7 +165,7 @@ export function AppRouter() {
             <Route
               path="/saas/tenants"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="clients:read">
                   <SaasTenantsPage />
                 </RouteGuard>
               }
@@ -170,7 +173,7 @@ export function AppRouter() {
             <Route
               path="/saas/tenants/:tenantId"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="clients:manage">
                   <SaasTenantDetailPage />
                 </RouteGuard>
               }
@@ -178,7 +181,7 @@ export function AppRouter() {
             <Route
               path="/saas/plans"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="subscriptions:manage">
                   <SaasPlansPage />
                 </RouteGuard>
               }
@@ -186,7 +189,7 @@ export function AppRouter() {
             <Route
               path="/saas/promotions"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="promotions:manage">
                   <SaasPromotionsPage />
                 </RouteGuard>
               }
@@ -194,7 +197,7 @@ export function AppRouter() {
             <Route
               path="/saas/payments"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="payments:read">
                   <SaasPaymentsPage />
                 </RouteGuard>
               }
@@ -202,7 +205,7 @@ export function AppRouter() {
             <Route
               path="/saas/settings/payments"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="payments:manage">
                   <SaasPaymentSettingsPage />
                 </RouteGuard>
               }
@@ -210,15 +213,31 @@ export function AppRouter() {
             <Route
               path="/saas/accounts"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="accounts:manage">
                   <SaasAccountsPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/roles"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="roles:manage">
+                  <SaasRolesPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/permissions"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="roles:read">
+                  <SaasRolesPage />
                 </RouteGuard>
               }
             />
             <Route
               path="/saas/settings/trial"
               element={
-                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage">
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="settings:manage">
                   <SaasTrialSettingsPage />
                 </RouteGuard>
               }

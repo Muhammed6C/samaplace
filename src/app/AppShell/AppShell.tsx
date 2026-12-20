@@ -24,6 +24,8 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
     { label: 'Paiements', to: '/saas/payments', icon: CreditCard },
     { label: 'Règles de paiement', to: '/saas/settings/payments', icon: CreditCard },
     { label: 'Comptes administrateurs', to: '/saas/accounts', icon: UsersRound },
+    { label: 'Rôles', to: '/saas/roles', icon: UsersRound },
+    { label: 'Permissions', to: '/saas/permissions', icon: BadgePercent },
     { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Clock3 },
   ] },
 ];

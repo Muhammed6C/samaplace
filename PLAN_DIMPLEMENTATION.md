@@ -256,11 +256,11 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 ### Étape 3 — Comptes et contrôle d’accès
 
-- [ ] **ISSUE-13 — Administrer les comptes de plateforme**  
+- [x] **ISSUE-13 — Administrer les comptes de plateforme**  
   Lister, rechercher, activer/désactiver les comptes et consulter leur activité utile.  
   **Terminé quand :** les actions respectent les autorisations et sont consignées.
 
-- [ ] **ISSUE-14 — Gérer les rôles et permissions**  
+- [x] **ISSUE-14 — Gérer les rôles et permissions**  
   Créer des rôles, associer des permissions par domaine et appliquer les guards associés.  
   **Terminé quand :** les permissions limitent réellement les cas d’usage et aucun administrateur ne peut supprimer le dernier accès d’administration.
 

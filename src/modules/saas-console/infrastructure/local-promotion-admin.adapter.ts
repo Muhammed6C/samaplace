@@ -3,6 +3,8 @@ import type { PlatformPromotionAdminPort } from '@core/contracts/ports';
 import { assertIntegerFcfa } from '@core/domain-engines/fcfa-money';
 import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
+import { localPrefs } from '@core/persistence/local-storage';
+import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 
 function validateDates(startsAt: string, endsAt: string | null) {
   if (!Number.isFinite(Date.parse(startsAt))) throw new Error('La date de début est invalide.');
@@ -29,6 +31,7 @@ export class LocalPromotionAdminAdapter implements PlatformPromotionAdminPort {
     input: Omit<PlatformPromotion, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }
   ): Promise<PlatformPromotion> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'promotions:manage');
     if (!input.name.trim()) throw new Error('Le nom de la promotion est obligatoire.');
     validateDates(input.startsAt, input.endsAt);
     validateLimit(input.maxRedemptions, 'La limite globale');
@@ -82,6 +85,7 @@ export class LocalPromotionAdminAdapter implements PlatformPromotionAdminPort {
     input: Omit<PlatformPromoCode, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }
   ): Promise<PlatformPromoCode> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'promotions:manage');
     const code = input.code.trim().toUpperCase();
     if (!/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(code)) throw new Error('Utilisez 3 à 30 caractères : lettres, chiffres ou tiret.');
     const promotion = await db.platformPromotions.get(input.promotionId);

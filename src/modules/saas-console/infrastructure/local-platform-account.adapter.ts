@@ -4,6 +4,7 @@ import { auditService } from '@core/audit';
 import { db } from '@core/persistence/indexeddb/schema';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { simulateNetworkLatency } from '@core/sandbox';
+import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 
 export class LocalPlatformAccountAdapter implements PlatformAccountAdminPort {
   private async ensureAccounts(): Promise<PlatformAdminAccount[]> {
@@ -39,6 +40,7 @@ export class LocalPlatformAccountAdapter implements PlatformAccountAdminPort {
   async updatePlatformAccountStatus(id: EntityId, status: PlatformAdminAccount['status'], reason?: string): Promise<PlatformAdminAccount> {
     await simulateNetworkLatency();
     const actorId = useAuthStore.getState().session?.user.id;
+    await assertPlatformPermission(actorId, 'accounts:manage');
     if (!actorId) throw new Error('Session administrateur introuvable.');
     if (status === 'INVITED') throw new Error('Les invitations seront disponibles avec la gestion des rôles.');
     const reasonText = reason?.trim() ?? '';

@@ -8,6 +8,8 @@ import type { SubscriptionAdminPort } from '@core/contracts/ports';
 import { assertIntegerFcfa } from '@core/domain-engines/fcfa-money';
 import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
+import { localPrefs } from '@core/persistence/local-storage';
+import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 
 export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
   async listPlans(includeInactive = false): Promise<SubscriptionPlan[]> {
@@ -20,6 +22,7 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
     input: Omit<SubscriptionPlan, 'id' | 'createdAt' | 'updatedAt'> & { id?: EntityId }
   ): Promise<SubscriptionPlan> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'subscriptions:manage');
     if (!input.name.trim()) throw new Error('Le nom de l’offre est obligatoire.');
     assertIntegerFcfa(input.priceFcfa, 'prix de l’offre');
     if (input.priceFcfa < 0) throw new Error('Le prix de l’offre ne peut pas être négatif.');
@@ -50,6 +53,7 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
 
   async saveTrialPolicy(input: Omit<TrialPolicy, 'updatedAt'>): Promise<TrialPolicy> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'settings:manage');
     if (!Number.isInteger(input.durationDays) || input.durationDays < 1 || input.durationDays > 365) {
       throw new Error('La durée d’essai doit être comprise entre 1 et 365 jours.');
     }
@@ -72,6 +76,7 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
     reason?: string
   ): Promise<TenantSubscription> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'subscriptions:manage');
     return db.transaction('rw', [db.subscriptions], async () => {
       const current = await db.subscriptions.get(subscriptionId);
       if (!current) throw new Error('Souscription introuvable.');
@@ -98,6 +103,7 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
 
   async changeSubscriptionPlan(subscriptionId: EntityId, planId: EntityId): Promise<TenantSubscription> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'subscriptions:manage');
     return db.transaction('rw', [db.subscriptions, db.subscriptionPlans, db.tenants], async () => {
       const subscription = await db.subscriptions.get(subscriptionId);
       if (!subscription) throw new Error('Souscription introuvable.');

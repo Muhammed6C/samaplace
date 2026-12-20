@@ -3,6 +3,7 @@ import type { PlatformPaymentAdminPort } from '@core/contracts/ports';
 import { adminDashboardDemoTenants } from '@data/platform/admin-dashboard-demo';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
+import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 
 const providers = ['WAVE', 'ORANGE_MONEY', 'FREE_MONEY'] as const;
 const statuses: PlatformPaymentTransaction['status'][] = ['SUCCEEDED', 'SUCCEEDED', 'PENDING', 'FAILED', 'REFUNDED', 'DISPUTED'];
@@ -60,6 +61,7 @@ export class LocalPaymentAdminAdapter implements PlatformPaymentAdminPort {
 
   async savePaymentSettings(input: Omit<PlatformPaymentSettings, 'updatedAt' | 'updatedByUserId'>): Promise<PlatformPaymentSettings> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(useAuthStore.getState().session?.user.id, 'payments:manage');
     if (!input.enabledProviders.length) throw new Error('Activez au moins un moyen de paiement.');
     if (!Number.isInteger(input.gracePeriodDays) || input.gracePeriodDays < 0 || input.gracePeriodDays > 90) {
       throw new Error('Le délai de grâce doit être compris entre 0 et 90 jours.');

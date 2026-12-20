@@ -4,9 +4,11 @@ import { db } from '@core/persistence/indexeddb/schema';
 import { localPrefs } from '@core/persistence/local-storage';
 import { auditService } from '@core/audit';
 import { simulateNetworkLatency } from '@core/sandbox';
+import { ensurePlatformAccessDefaults } from '@core/domain-engines/platform-rbac';
 
 async function updatePlatformLastLogin(user: { id: string; fullName: string; phone: string; role: string; status: string }) {
   if (user.role !== 'SAMAPLACE_ADMIN') return;
+  await ensurePlatformAccessDefaults();
   const now = new Date().toISOString();
   const id = `acct_${user.id}`;
   const account = await db.platformAdminAccounts.get(id);

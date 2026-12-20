@@ -4,6 +4,7 @@ import { localOwnerRegistrationAdapter } from '@modules/saas-console/infrastruct
 import { localPromotionAdminAdapter } from '@modules/saas-console/infrastructure/local-promotion-admin.adapter';
 import { localPaymentAdminAdapter } from '@modules/saas-console/infrastructure/local-payment-admin.adapter';
 import { localPlatformAccountAdapter } from '@modules/saas-console/infrastructure/local-platform-account.adapter';
+import { localAccessControlAdapter } from '@modules/saas-console/infrastructure/local-access-control.adapter';
 
 const saasTenantOperations = {
   listTenants: () => localTenantAdapter.listTenants(),
@@ -31,6 +32,11 @@ const saasTenantOperations = {
   listPlatformAccounts: localPlatformAccountAdapter.listPlatformAccounts.bind(localPlatformAccountAdapter),
   getPlatformAccount: localPlatformAccountAdapter.getPlatformAccount.bind(localPlatformAccountAdapter),
   updatePlatformAccountStatus: localPlatformAccountAdapter.updatePlatformAccountStatus.bind(localPlatformAccountAdapter),
+  listPlatformRoles: localAccessControlAdapter.listPlatformRoles.bind(localAccessControlAdapter),
+  listPlatformPermissions: localAccessControlAdapter.listPlatformPermissions.bind(localAccessControlAdapter),
+  savePlatformRole: localAccessControlAdapter.savePlatformRole.bind(localAccessControlAdapter),
+  updatePlatformRoleStatus: localAccessControlAdapter.updatePlatformRoleStatus.bind(localAccessControlAdapter),
+  assignPlatformRoles: localAccessControlAdapter.assignPlatformRoles.bind(localAccessControlAdapter),
 };
 
 export function useSaasTenants() {
