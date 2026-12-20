@@ -89,16 +89,18 @@ export function ReceiptView({ controller }: { controller: OccupantPortalControll
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="op-page flex flex-1 flex-col">
       <header className="flex items-center justify-between gap-3 px-4 pt-4">
         <button type="button" className="op-back" onClick={() => navigate('/portal/recus')}>
           <Icon nom="retour" className="size-5" />
           <span>{t('common.back')}</span>
         </button>
-        <LanguagePill />
+        <div className="op-mobile-only">
+          <LanguagePill />
+        </div>
       </header>
 
-      <main className="grid content-start gap-4 px-4 pb-8 pt-4">
+      <main className="op-receipt-layout px-4 pb-8 pt-4">
         <Card as="article" className="grid gap-4">
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-titre-2 text-primaire">{t('receipt.title')}</h1>
@@ -143,8 +145,10 @@ export function ReceiptView({ controller }: { controller: OccupantPortalControll
               <dd>{feeText}</dd>
             </div>
           </dl>
+        </Card>
 
-          <div className="grid justify-items-center gap-2">
+        <div className="grid content-start gap-4">
+          <Card className="grid justify-items-center gap-2">
             {qrDataUrl && (
               <img
                 src={qrDataUrl}
@@ -161,21 +165,21 @@ export function ReceiptView({ controller }: { controller: OccupantPortalControll
             )}
             {qrFailed && <p className="text-aide text-encre-douce">{t('receipt.qrError')}</p>}
             <p className="text-center text-aide text-encre-douce">{t('receipt.qrHint')}</p>
+          </Card>
+
+          <div className="grid gap-3">
+            <Button onClick={handleDownload}>{t('receipt.download')}</Button>
+            <Button variante="secondaire" onClick={() => void handleShare()}>
+              {t('receipt.share')}
+            </Button>
           </div>
-        </Card>
 
-        <div className="grid gap-3">
-          <Button onClick={handleDownload}>{t('receipt.download')}</Button>
-          <Button variante="secondaire" onClick={() => void handleShare()}>
-            {t('receipt.share')}
-          </Button>
+          {feedback && (
+            <p role="status" className="text-center text-aide text-encre-douce">
+              {feedback}
+            </p>
+          )}
         </div>
-
-        {feedback && (
-          <p role="status" className="text-center text-aide text-encre-douce">
-            {feedback}
-          </p>
-        )}
       </main>
     </div>
   );

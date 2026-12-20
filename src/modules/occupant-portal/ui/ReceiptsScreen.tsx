@@ -27,18 +27,20 @@ export function ReceiptsScreen({ controller }: { controller: OccupantPortalContr
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="op-page flex flex-1 flex-col">
       <header className="px-4 pt-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-titre-1 text-encre">{t('receipts.title')}</h1>
+            <h1 className="text-titre-1 text-primaire">{t('receipts.title')}</h1>
             <p className="text-aide text-encre-douce">{selectedView.space.code}</p>
           </div>
-          <LanguagePill />
+          <div className="op-mobile-only">
+            <LanguagePill />
+          </div>
         </div>
       </header>
 
-      <main className="grid content-start gap-3 px-4 pb-6 pt-5">
+      <main className="op-cards-grid px-4 pb-6 pt-5">
         {receipts.length === 0 ? (
           <EmptyState
             icone="recu"

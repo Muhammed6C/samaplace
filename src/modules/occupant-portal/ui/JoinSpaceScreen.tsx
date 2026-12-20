@@ -37,7 +37,7 @@ export function JoinSpaceScreen({ controller }: { controller: OccupantPortalCont
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="op-join-shell flex flex-1 flex-col">
       <header className="flex items-center justify-between gap-3 px-4 pt-4">
         {hasSpaces ? (
           <button type="button" className="op-back" onClick={() => navigate('/portal/accueil')}>

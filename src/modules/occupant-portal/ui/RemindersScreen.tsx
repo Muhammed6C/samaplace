@@ -17,14 +17,16 @@ export function RemindersScreen({ controller }: { controller: OccupantPortalCont
   const current = selectedView.current;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="op-page flex flex-1 flex-col">
       <header className="px-4 pt-4">
         <div className="flex items-center justify-between gap-3">
           <button type="button" className="op-back" onClick={() => navigate('/portal/accueil')}>
             <Icon nom="retour" className="size-5" />
             <span>{t('common.back')}</span>
           </button>
-          <LanguagePill />
+          <div className="op-mobile-only">
+            <LanguagePill />
+          </div>
         </div>
         <div className="mt-2 min-w-0">
           <h1 className="text-titre-1 text-primaire">{t('reminders.title')}</h1>
@@ -34,7 +36,7 @@ export function RemindersScreen({ controller }: { controller: OccupantPortalCont
         </div>
       </header>
 
-      <main className="grid content-start gap-3 px-4 pb-6 pt-5">
+      <main className="op-cards-grid px-4 pb-6 pt-5">
         {reminders.length === 0 ? (
           <>
             <EmptyState

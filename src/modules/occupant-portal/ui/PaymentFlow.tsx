@@ -427,7 +427,7 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
   const half = Math.floor(remaining / 2);
 
   return (
-    <div className="op-payment flex flex-1 flex-col">
+    <div className="op-payment op-flow-shell flex flex-1 flex-col">
       <header className="flex items-center justify-between gap-3 px-4 pt-4">
         <button
           type="button"
@@ -438,7 +438,9 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
           <Icon nom="retour" className="size-5" />
           <span>{t('common.back')}</span>
         </button>
-        <LanguagePill />
+        <div className="op-mobile-only">
+          <LanguagePill />
+        </div>
       </header>
 
       <main className="grid content-start gap-5 px-4 pb-6 pt-4">

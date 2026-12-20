@@ -241,79 +241,95 @@ export function ReportScreen({ controller }: { controller: OccupantPortalControl
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="op-page flex flex-1 flex-col">
       <header className="px-4 pt-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-titre-1 text-encre">{t('report.title')}</h1>
+            <h1 className="text-titre-1 text-primaire">{t('report.title')}</h1>
             <p className="text-aide text-encre-douce">{selectedView.space.code}</p>
           </div>
-          <LanguagePill />
+          <div className="op-mobile-only">
+            <LanguagePill />
+          </div>
         </div>
       </header>
 
-      <main className="grid content-start gap-4 px-4 pb-6 pt-4">
-        <p className="text-corps text-encre-douce">{t('report.lead')}</p>
+      <main className="op-report-grid px-4 pb-6 pt-4">
+        <div className="grid content-start gap-4">
+          <p className="text-corps text-encre-douce">{t('report.lead')}</p>
 
-        <form id="op-report-form" className="grid gap-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
-          {sent && <Message ton="succes" titre={t('report.sentTitle')}>{t('report.sentText')}</Message>}
+          <form id="op-report-form" className="grid gap-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
+            {sent && <Message ton="succes" titre={t('report.sentTitle')}>{t('report.sentText')}</Message>}
 
-          {formFailure && (
-            <Message ton="erreur" titre={t('report.errorTitle')}>
-              {formFailure === 'OFFLINE' ? t('report.offlineText') : t('report.errorText')}
-            </Message>
-          )}
-
-          <div className="grid gap-2">
-            <label className={`op-photo-area ${photoPreview ? 'op-photo-area--filled' : ''}`} htmlFor="op-report-photo">
-              <input
-                id="op-report-photo"
-                className="op-photo-input"
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={(event) => void handlePhotoChange(event)}
-                disabled={compressing || sending}
-              />
-              {photoPreview ? (
-                <img
-                  src={photoPreview}
-                  alt={t('report.photoAlt')}
-                  className="op-photo-preview"
-                />
-              ) : (
-                <span className="op-photo-icon" aria-hidden="true">
-                  <Icon nom="plus" className="size-8" />
-                </span>
-              )}
-              <span className="op-photo-label">
-                {photoPreview ? t('report.photoChange') : t('report.photo')}
-              </span>
-            </label>
-
-            {compressing && (
-              <Spinner label={t('report.photoCompressing')} taille="petit" className="justify-start" />
+            {formFailure && (
+              <Message ton="erreur" titre={t('report.errorTitle')}>
+                {formFailure === 'OFFLINE' ? t('report.offlineText') : t('report.errorText')}
+              </Message>
             )}
-            {photoError && <FieldHelp ton="erreur">{photoError}</FieldHelp>}
-            <p className="text-aide text-encre-douce">{t('report.photoHint')}</p>
+
+            <div className="grid gap-2">
+              <label className={`op-photo-area ${photoPreview ? 'op-photo-area--filled' : ''}`} htmlFor="op-report-photo">
+                <input
+                  id="op-report-photo"
+                  className="op-photo-input"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(event) => void handlePhotoChange(event)}
+                  disabled={compressing || sending}
+                />
+                {photoPreview ? (
+                  <img
+                    src={photoPreview}
+                    alt={t('report.photoAlt')}
+                    className="op-photo-preview"
+                  />
+                ) : (
+                  <span className="op-photo-icon" aria-hidden="true">
+                    <Icon nom="plus" className="size-8" />
+                  </span>
+                )}
+                <span className="op-photo-label">
+                  {photoPreview ? t('report.photoChange') : t('report.photo')}
+                </span>
+              </label>
+
+              {compressing && (
+                <Spinner label={t('report.photoCompressing')} taille="petit" className="justify-start" />
+              )}
+              {photoError && <FieldHelp ton="erreur">{photoError}</FieldHelp>}
+              <p className="text-aide text-encre-douce">{t('report.photoHint')}</p>
+            </div>
+
+            <TextareaField
+              libelle={t('report.descriptionLabel')}
+              placeholder={t('report.descriptionPlaceholder')}
+              value={description}
+              onChange={(event) => {
+                setDescription(event.currentTarget.value);
+                if (descriptionError) setDescriptionError(null);
+                if (sent) setSent(false);
+              }}
+              maxLength={600}
+              erreur={descriptionError ?? undefined}
+              disabled={sending}
+            />
+          </form>
+
+          <div className="op-cta op-cta--inline">
+            <Button
+              type="submit"
+              form="op-report-form"
+              disabled={sending || compressing}
+              chargement={sending}
+              texteChargement={t('report.sending')}
+            >
+              {t('report.submit')}
+            </Button>
           </div>
+        </div>
 
-          <TextareaField
-            libelle={t('report.descriptionLabel')}
-            placeholder={t('report.descriptionPlaceholder')}
-            value={description}
-            onChange={(event) => {
-              setDescription(event.currentTarget.value);
-              if (descriptionError) setDescriptionError(null);
-              if (sent) setSent(false);
-            }}
-            maxLength={600}
-            erreur={descriptionError ?? undefined}
-            disabled={sending}
-          />
-        </form>
-
-        <section className="grid gap-3" aria-labelledby="op-reports-title">
+        <section className="grid content-start gap-3" aria-labelledby="op-reports-title">
           <h2 id="op-reports-title" className="text-titre-3 text-encre">
             {t('report.listTitle')}
           </h2>
@@ -341,18 +357,6 @@ export function ReportScreen({ controller }: { controller: OccupantPortalControl
           )}
         </section>
       </main>
-
-      <div className="op-cta">
-        <Button
-          type="submit"
-          form="op-report-form"
-          disabled={sending || compressing}
-          chargement={sending}
-          texteChargement={t('report.sending')}
-        >
-          {t('report.submit')}
-        </Button>
-      </div>
     </div>
   );
 }
