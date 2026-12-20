@@ -15,29 +15,29 @@ export function SandboxBanner() {
       <span>{t('sandboxBanner')}</span>
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1">
-          <span>Réseau:</span>
+          <span>{t('sandbox.network')}:</span>
           <select
-            aria-label="Profil réseau bac à sable"
+            aria-label={t('sandbox.networkAria')}
             value={networkProfile}
             onChange={(e) => setNetworkProfile(e.target.value as NetworkProfile)}
             className="rounded border border-attente bg-carte px-1.5 py-0.5 text-xs"
           >
-            <option value="FAST">Fluide</option>
-            <option value="SLOW_3G">3G lente</option>
-            <option value="OFFLINE">Hors-ligne</option>
+            <option value="FAST">{t('sandbox.networkFast')}</option>
+            <option value="SLOW_3G">{t('sandbox.networkSlow')}</option>
+            <option value="OFFLINE">{t('sandbox.networkOffline')}</option>
           </select>
         </label>
         <label className="flex items-center gap-1">
-          <span>Webhook:</span>
+          <span>{t('sandbox.webhook')}:</span>
           <select
-            aria-label="Scénario webhook agrégateur"
+            aria-label={t('sandbox.webhookAria')}
             value={nextWebhookOutcome}
             onChange={(e) => setNextWebhookOutcome(e.target.value as WebhookOutcome)}
             className="rounded border border-attente bg-carte px-1.5 py-0.5 text-xs"
           >
-            <option value="SUCCESS">Succès</option>
-            <option value="FAILED">Échec</option>
-            <option value="PENDING_24H">Attente 24h</option>
+            <option value="SUCCESS">{t('sandbox.webhookSuccess')}</option>
+            <option value="FAILED">{t('sandbox.webhookFailed')}</option>
+            <option value="PENDING_24H">{t('sandbox.webhookPending')}</option>
           </select>
         </label>
       </div>
