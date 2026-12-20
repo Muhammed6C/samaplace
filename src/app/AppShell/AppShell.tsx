@@ -1,28 +1,51 @@
-import { useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
-  BadgePercent, Clock3, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose,
-  PanelLeftOpen, UsersRound, X,
+  BadgePercent, Clock3, CreditCard, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings,
+  PanelLeftOpen, Repeat, Search, UsersRound, X, Package, SlidersHorizontal, ShieldCheck, KeyRound, Hourglass, UserCog,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLocale, switchAppLocale } from '@core/i18n';
 import { isReadOnlySession } from '@core/domain-engines/rbac';
+import { getEffectivePlatformPermissions } from '@core/domain-engines/platform-rbac';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { LanguageSwitch } from '@shared/design-system';
+import { localTenantAdapter } from '@modules/saas-console/infrastructure/local-tenant.adapter';
 import { SandboxBanner } from '@shared/feedback/SandboxBanner';
 import { NetworkStatusPill } from '@shared/feedback/NetworkStatusPill';
-import type { SupportedLocale } from '@core/contracts/domain-types';
+import type { PlatformPermissionCode, SupportedLocale, Tenant } from '@core/contracts/domain-types';
 
-type AdminNavItem = { label: string; to: string; icon: LucideIcon; end?: boolean };
+type AdminNavItem = {
+  label: string;
+  to: string;
+  icon: LucideIcon;
+  permission: PlatformPermissionCode;
+  end?: boolean;
+};
 
 const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
-  { label: 'Pilotage', items: [{ label: 'Vue d’ensemble', to: '/saas', icon: LayoutDashboard, end: true }] },
-  { label: 'Gestion de la plateforme', items: [
-    { label: 'Clients', to: '/saas/tenants', icon: UsersRound },
-    { label: 'Offres et abonnements', to: '/saas/plans', icon: BadgePercent },
-    { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Clock3 },
-  ] },
+  {
+    label: 'Pilotage',
+    items: [{ label: 'Vue d’ensemble', to: '/saas', icon: LayoutDashboard, permission: 'dashboard:read', end: true }],
+  },
+  {
+    label: 'Gestion de la plateforme',
+    items: [
+      { label: 'Clients', to: '/saas/tenants', icon: UsersRound, permission: 'clients:read' },
+      { label: 'Abonnements', to: '/saas/subscriptions', icon: Repeat, permission: 'subscriptions:read' },
+      { label: 'Offres et abonnements', to: '/saas/plans', icon: Package, permission: 'subscriptions:manage' },
+      { label: 'Promotions et codes', to: '/saas/promotions', icon: BadgePercent, permission: 'promotions:manage' },
+      { label: 'Paiements', to: '/saas/payments', icon: CreditCard, permission: 'payments:read' },
+      { label: 'Règles de paiement', to: '/saas/settings/payments', icon: SlidersHorizontal, permission: 'payments:manage' },
+      { label: 'Comptes administrateurs', to: '/saas/accounts', icon: UserCog, permission: 'accounts:manage' },
+      { label: 'Rôles', to: '/saas/roles', icon: ShieldCheck, permission: 'roles:manage' },
+      { label: 'Permissions', to: '/saas/permissions', icon: KeyRound, permission: 'roles:read' },
+      { label: 'Paramètres plateforme', to: '/saas/settings', icon: Settings, permission: 'settings:manage' },
+      { label: 'Journal d’activité', to: '/saas/audit-logs', icon: Clock3, permission: 'audit:read' },
+      { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Hourglass, permission: 'settings:manage' },
+    ],
+  },
 ];
 
 function AdminConsoleLayout({
@@ -30,17 +53,73 @@ function AdminConsoleLayout({
   locale,
   onToggleLang,
   onLogout,
+  onEndSupport,
+  supportTargetTenantId,
+  adminUserId,
   adminName,
 }: {
   children: ReactNode;
   locale: SupportedLocale;
   onToggleLang: () => void;
   onLogout: () => void;
+  onEndSupport?: () => void;
+  supportTargetTenantId?: string | null;
+  adminUserId: string;
   adminName: string;
 }) {
+  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [permissions, setPermissions] = useState<Set<PlatformPermissionCode> | null>(null);
+  const [quickQuery, setQuickQuery] = useState('');
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [sidebarTooltip, setSidebarTooltip] = useState<{ label: string; left: number; top: number } | null>(null);
   const toggleLabel = collapsed ? 'Développer le menu' : 'Rétracter le menu';
+
+  function showSidebarTooltip(label: string, target: HTMLElement) {
+    if (!collapsed) return;
+    const rect = target.getBoundingClientRect();
+    setSidebarTooltip({ label, left: rect.right + 10, top: rect.top + rect.height / 2 });
+  }
+
+  useEffect(() => {
+    let active = true;
+    void getEffectivePlatformPermissions(adminUserId)
+      .then((perms) => {
+        if (!active) return;
+        setPermissions(perms);
+        if (perms.has('clients:read')) {
+          void localTenantAdapter.listTenants().then((all) => {
+            if (active) setTenants(all);
+          });
+        }
+      })
+      .catch(() => { if (active) setPermissions(new Set()); });
+    return () => { active = false; };
+  }, [adminUserId]);
+
+  const visibleGroups = useMemo(() => {
+    if (!permissions) return [];
+    return ADMIN_NAV_GROUPS
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => permissions.has(item.permission)),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [permissions]);
+
+  const quickResults = useMemo(() => {
+    const term = quickQuery.trim().toLocaleLowerCase('fr');
+    if (!term) return { routes: [] as AdminNavItem[], clients: [] as Tenant[] };
+    const routes = visibleGroups
+      .flatMap((g) => g.items)
+      .filter((item) => item.label.toLocaleLowerCase('fr').includes(term))
+      .slice(0, 5);
+    const clients = permissions?.has('clients:read')
+      ? tenants.filter((t) => `${t.name} ${t.slug} ${t.region ?? ''}`.toLocaleLowerCase('fr').includes(term)).slice(0, 5)
+      : [];
+    return { routes, clients };
+  }, [permissions, quickQuery, tenants, visibleGroups]);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-fond">
@@ -65,8 +144,8 @@ function AdminConsoleLayout({
             </button>
           </div>
 
-          <nav id="admin-sidebar-navigation" aria-label="Navigation d’administration" className="flex-1 space-y-6 px-2 py-5">
-            {ADMIN_NAV_GROUPS.map((group) => (
+          <nav id="admin-sidebar-navigation" aria-label="Navigation d’administration" tabIndex={0} className="scrollbar-invisible min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 py-5">
+            {visibleGroups.map((group) => (
               <section key={group.label} aria-label={group.label}>
                 {!collapsed && <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.14em] text-encre-douce">{group.label}</h2>}
                 <ul className="space-y-1">
@@ -78,12 +157,14 @@ function AdminConsoleLayout({
                           to={item.to}
                           end={item.end}
                           aria-label={item.label}
-                          title={collapsed ? item.label : undefined}
+                          onMouseEnter={(event) => showSidebarTooltip(item.label, event.currentTarget)}
+                          onMouseLeave={() => setSidebarTooltip(null)}
+                          onFocus={(event) => showSidebarTooltip(item.label, event.currentTarget)}
+                          onBlur={() => setSidebarTooltip(null)}
                           className={({ isActive }) => `group relative flex min-h-11 items-center rounded-xl text-sm font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'} ${isActive ? 'bg-accent-doux text-primaire' : 'text-encre-douce hover:bg-fond hover:text-encre'}`}
                         >
                           <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
                           {!collapsed && <span className="truncate">{item.label}</span>}
-                          {collapsed && <span aria-hidden="true" className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{item.label}</span>}
                         </NavLink>
                       </li>
                     );
@@ -92,6 +173,11 @@ function AdminConsoleLayout({
               </section>
             ))}
           </nav>
+          {collapsed && sidebarTooltip && (
+            <span role="tooltip" className="pointer-events-none fixed z-[100] -translate-y-1/2 whitespace-nowrap rounded-md bg-[#111827] px-3 py-1.5 text-xs font-semibold text-white shadow-lg" style={{ left: sidebarTooltip.left, top: sidebarTooltip.top }}>
+              {sidebarTooltip.label}
+            </span>
+          )}
 
           <div className={`border-t border-bordure p-3 ${collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'}`}>
             <div className={`flex min-w-0 items-center rounded-xl bg-fond p-2 ${collapsed ? 'justify-center' : 'gap-2.5'}`} title={collapsed ? adminName : undefined}>
@@ -113,6 +199,52 @@ function AdminConsoleLayout({
                 <Link to="/saas" className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden"><img src="/apple-touch-icon.png" alt="" width="28" height="28" />SamaPlace</Link>
                 <span className="hidden truncate text-sm font-semibold text-encre md:inline">Administration de la plateforme</span>
                 <NetworkStatusPill />
+                {supportTargetTenantId && onEndSupport && (
+                  <button
+                    type="button"
+                    onClick={onEndSupport}
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-attente-doux px-2.5 text-xs font-semibold text-attente transition hover:opacity-90"
+                  >
+                    Mode support (lecture seule) · Quitter
+                  </button>
+                )}
+              </div>
+              <div className="relative hidden flex-1 max-w-sm lg:block">
+                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-encre-douce" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={quickQuery}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  placeholder="Accès rapide : section ou client…"
+                  aria-label="Recherche globale dans l’administration"
+                  className="h-9 w-full rounded-xl border border-bordure bg-fond pl-9 pr-3 text-xs text-encre placeholder:text-encre-douce focus:border-primaire focus:bg-carte focus:outline-none"
+                />
+                {quickQuery.trim() && (quickResults.routes.length > 0 || quickResults.clients.length > 0) && (
+                  <div className="absolute left-0 right-0 top-full z-50 mt-1.5 rounded-xl border border-bordure bg-carte p-2 shadow-lg">
+                    {quickResults.routes.map((route) => (
+                      <button
+                        key={route.to}
+                        type="button"
+                        onClick={() => { setQuickQuery(''); navigate(route.to); }}
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-encre hover:bg-fond"
+                      >
+                        <span>{route.label}</span>
+                        <span className="text-[10px] text-encre-douce">Vue</span>
+                      </button>
+                    ))}
+                    {quickResults.clients.map((client) => (
+                      <button
+                        key={client.id}
+                        type="button"
+                        onClick={() => { setQuickQuery(''); navigate(`/saas/tenants/${client.id}`); }}
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-encre hover:bg-fond"
+                      >
+                        <span className="truncate">{client.name}</span>
+                        <span className="text-[10px] text-primaire">Client</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <span className="hidden max-w-52 truncate text-xs font-medium text-encre-douce md:inline">{adminName}</span>
@@ -124,7 +256,7 @@ function AdminConsoleLayout({
               </button>
             </div>
             {mobileNavOpen && <div id="admin-mobile-navigation" className="mt-3 border-t border-bordure pt-3 md:hidden">
-              <nav aria-label="Navigation d’administration" className="flex gap-2 overflow-x-auto">{ADMIN_NAV_GROUPS.flatMap((group) => group.items).map((item) => {
+              <nav aria-label="Navigation d’administration" className="flex gap-2 overflow-x-auto">{visibleGroups.flatMap((group) => group.items).map((item) => {
                 const Icon = item.icon;
                 return <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMobileNavOpen(false)} className={({ isActive }) => `inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-semibold no-underline ${isActive ? 'bg-accent-doux text-primaire' : 'text-encre-douce hover:bg-fond'}`}><Icon size={16} aria-hidden="true" />{item.label}</NavLink>;
               })}</nav>
@@ -143,9 +275,10 @@ function AdminConsoleLayout({
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation('common');
   const { pathname } = useLocation();
-  const { session, logout } = useAuthStore();
   const locale: SupportedLocale = i18n.language?.startsWith('wo') ? 'wo' : getActiveLocale();
   const isProprietaireRoute = pathname.startsWith('/proprietaire');
+  const navigate = useNavigate();
+  const { session, logout, endSupport } = useAuthStore();
 
   // Le portail occupant est une expérience mobile plein écran : pas de bandeau ni de navigation desktop.
   if (pathname === '/portal' || pathname.startsWith('/portal/')) {
@@ -163,11 +296,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   if (session?.user.role === 'SAMAPLACE_ADMIN') {
+    const supportTargetId = session.supportGrant?.targetTenantId ?? null;
     return (
       <AdminConsoleLayout
         locale={locale}
         onToggleLang={() => handleLocaleChange(locale === 'fr' ? 'wo' : 'fr')}
         onLogout={() => void logout()}
+        supportTargetTenantId={supportTargetId}
+        onEndSupport={() => {
+          void endSupport().then(() => {
+            navigate(supportTargetId ? `/saas/tenants/${supportTargetId}` : '/saas');
+          });
+        }}
+        adminUserId={session.user.id}
         adminName={session.user.fullName}
       >{children}</AdminConsoleLayout>
     );

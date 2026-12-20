@@ -1,1 +1,10 @@
 @import "../../design-system/samaplace-design-system/code/samaplace.css";
+
+.scrollbar-invisible {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-invisible::-webkit-scrollbar {
+  display: none;
+}

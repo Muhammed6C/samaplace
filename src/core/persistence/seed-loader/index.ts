@@ -80,14 +80,16 @@ export async function ensureSeedsLoaded(): Promise<void> {
       await db.trialPolicies.put(platformData.trialPolicy as TrialPolicy);
       await db.subscriptions.bulkPut(platformData.subscriptions as TenantSubscription[]);
 
-      for (const dataset of [sandagaData, ucadData] as Array<
-        typeof sandagaData & { spacePriceHistory?: unknown[]; listings?: unknown[] }
-      >) {
+      for (const dataset of [sandagaData, ucadData] as Array<typeof sandagaData & {
+        spacePriceHistory?: SpacePriceHistoryEntry[];
+        listings?: Listing[];
+      }>) {
+        const extendedDataset = dataset;
         await db.sites.bulkPut(dataset.sites as Site[]);
         await db.zones.bulkPut(dataset.zones as Zone[]);
         await db.spaces.bulkPut(dataset.spaces as Space[]);
-        await db.spacePriceHistory.bulkPut((dataset.spacePriceHistory ?? []) as SpacePriceHistoryEntry[]);
-        await db.listings.bulkPut((dataset.listings ?? []) as Listing[]);
+        await db.spacePriceHistory.bulkPut(extendedDataset.spacePriceHistory ?? []);
+        await db.listings.bulkPut(extendedDataset.listings ?? []);
         await db.billingRules.bulkPut(dataset.billingRules as BillingRule[]);
         const payout: PayoutConfiguration = {
           id: `payout_${dataset.sites[0]?.tenant_id ?? 'demo'}`,

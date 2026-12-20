@@ -129,6 +129,12 @@ export interface PlatformPaymentAdminPort {
 export interface PlatformAccountAdminPort {
   listPlatformAccounts(): Promise<PlatformAdminAccount[]>;
   getPlatformAccount(id: EntityId): Promise<PlatformAdminAccount | null>;
+  invitePlatformAccount(input: {
+    fullName: string;
+    phone: string;
+    email?: string;
+    roleIds: EntityId[];
+  }): Promise<PlatformAdminAccount>;
   updatePlatformAccountStatus(id: EntityId, status: PlatformAdminAccount['status'], reason?: string): Promise<PlatformAdminAccount>;
 }
 
