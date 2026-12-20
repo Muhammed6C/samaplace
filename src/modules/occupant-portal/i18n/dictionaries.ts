@@ -90,6 +90,10 @@ export const occupantPortalFr = {
     recentPaymentsEmpty: 'Aucun paiement enregistré pour le moment.',
     activeSpaceBadge: 'Actif',
     addWithCode: 'Ajouter avec un code',
+    profileAria: 'Mon profil',
+    activityTitle: 'Activité',
+    activitySeeAll: 'Tout voir',
+    tileSpaces: 'Espaces',
     privacy:
       'Vos informations servent uniquement à votre propriétaire pour gérer votre local. Elles ne sont jamais vendues.',
     spaceSheetTitle: 'Mes espaces',
@@ -348,6 +352,10 @@ export const occupantPortalWo = {
     recentPaymentsEmpty: 'Amul fey bu ñu bind ba tay.', /* à relire */
     activeSpaceBadge: 'Dox na', /* à relire */
     addWithCode: 'Yokk ak kōdu', /* à relire */
+    profileAria: 'Sama profil', /* à relire */
+    activityTitle: 'Yëngu-yëngu', /* à relire */
+    activitySeeAll: 'Xool lépp', /* à relire */
+    tileSpaces: 'Espace yi', /* à relire */
     privacy:
       'Sa informations yi, sa bor rekk lay jëfandikoo ngir gérer sa lokal. Duñu koy jaay.',
     spaceSheetTitle: 'Sama espace yi',
