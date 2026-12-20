@@ -78,7 +78,7 @@ export function SaasPlatformSettingsPage() {
         <div className="flex justify-end"><TooltipIconButton label={`Modifier ${labels[setting.key] ?? setting.key}`} onClick={() => beginEdit(setting)} icon={<Pencil size={16} aria-hidden="true" />} /></div>
       </article>
     </div>)}</Card>}
-    {editing && <Modal open={editing !== null} titre={`Modifier : ${labels[editing.key] ?? editing.key}`} onClose={() => setEditing(null)} className="max-w-xl">
+    {editing && <Modal open={editing !== null} titre={`Modifier : ${labels[editing.key] ?? editing.key}`} onClose={() => setEditing(null)} className="!fixed !left-1/2 !top-1/2 !m-0 !-translate-x-1/2 !-translate-y-1/2 max-w-xl">
       <div className="mx-auto grid w-full max-w-md gap-4">
         {typeof editing.value === 'boolean' ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-encre"><input type="checkbox" checked={Boolean(draft)} onChange={(event) => setDraft(event.target.checked)} />Activer ce paramètre</label> : <Field libelle="Nouvelle valeur" type={typeof editing.value === 'number' ? 'number' : 'text'} min={typeof editing.value === 'number' ? '0' : undefined} step={typeof editing.value === 'number' ? '1' : undefined} value={String(draft)} onChange={(event) => setDraft(typeof editing.value === 'number' ? Number(event.target.value) : event.target.value)} required maxLength={120} />}
         <p className="text-xs text-encre-douce">La valeur sera validée, puis l’ancienne et la nouvelle valeur seront consignées dans le journal d’audit.</p>
