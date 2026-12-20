@@ -25,6 +25,16 @@
   --sp-shadow-card: 0 8px 24px rgba(11, 61, 145, 0.08);
   --sp-sidebar-w: 260px;
 
+  /* Jetons de mouvement « liquide » du parcours de paiement. */
+  --ease-liquid: cubic-bezier(.34, 1.45, .5, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --t-press: 120ms;
+  --t-step: 420ms;
+  --t-success: 700ms;
+  --stagger: 60ms;
+  --t-exit: 220ms;
+  --t-load: 300ms;
+
   font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   color: var(--sp-text);
   background: var(--sp-bg);
