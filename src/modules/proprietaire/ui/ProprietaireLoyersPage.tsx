@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, Download, SlidersHorizontal } from 'lucide-react';
+import { CalendarPlus, Download, Receipt, SlidersHorizontal } from 'lucide-react';
 import type { Installment, Lease, Occupant, Space } from '@core/contracts/domain-types';
 import type { ExecutionContext, OccupantLeasePort, SetupPort } from '@core/contracts/ports';
 import { formatLocalizedDate, getActiveLocale } from '@core/i18n';
+import { OWNER_ICON_BUTTON, OwnerPageHeader } from './OwnerPageHeader';
 import {
   AmountField,
   Badge,
@@ -379,23 +380,24 @@ export function ProprietaireLoyersPage({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 rounded-carte border border-bordure bg-carte p-5 shadow-carte sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-titre-1 font-extrabold text-primaire">{t('loyers.title')}</h1>
-          <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('loyers.subtitle')}</p>
-        </div>
-        {filteredRows.length > 0 && (
-          <button
-            type="button"
-            aria-label={t('loyers.exportCsv')}
-            title={t('loyers.exportCsv')}
-            onClick={handleExportCsv}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
-          >
-            <Download size={18} aria-hidden="true" />
-          </button>
-        )}
-      </header>
+      <OwnerPageHeader
+        icon={Receipt}
+        title={t('loyers.title')}
+        subtitle={t('loyers.subtitle')}
+        actions={
+          filteredRows.length > 0 ? (
+            <button
+              type="button"
+              aria-label={t('loyers.exportCsv')}
+              title={t('loyers.exportCsv')}
+              onClick={handleExportCsv}
+              className={OWNER_ICON_BUTTON}
+            >
+              <Download size={18} aria-hidden="true" />
+            </button>
+          ) : undefined
+        }
+      />
 
       {error && <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>{error}</Message>}
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}

@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ClipboardList,
   Clock3,
+  LayoutDashboard,
   MapPin,
   Receipt,
   ShieldAlert,
@@ -50,6 +51,7 @@ import type {
   SetupPort,
 } from '@core/contracts/ports';
 import { formatLocalizedDate, getActiveLocale } from '@core/i18n';
+import { OwnerPageHeader } from './OwnerPageHeader';
 import {
   Badge,
   Button,
@@ -509,21 +511,21 @@ export function ProprietaireDashboardPage({
 
   return (
     <div className="space-y-6">
-      {/* En-tête + Filtres site interactifs */}
-      <header className="flex flex-col gap-4 rounded-carte border border-bordure bg-carte p-5 shadow-carte sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-titre-1 font-extrabold text-primaire">{t('dashboard.title')}</h1>
-          <p className="mt-1 text-corps text-encre-douce">{t('dashboard.subtitle')}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button taille="compact" variante="secondaire" icone="biens" onClick={() => onNavigate('biens')}>
-            {t('workspace.sections.biens')}
-          </Button>
-          <Button taille="compact" icone="plus" onClick={() => onNavigate('loyers')}>
-            {t('workspace.sections.loyers')}
-          </Button>
-        </div>
-      </header>
+      <OwnerPageHeader
+        icon={LayoutDashboard}
+        title={t('dashboard.title')}
+        subtitle={t('dashboard.subtitle')}
+        actions={
+          <>
+            <Button taille="compact" variante="secondaire" icone="biens" onClick={() => onNavigate('biens')}>
+              {t('workspace.sections.biens')}
+            </Button>
+            <Button taille="compact" icone="plus" onClick={() => onNavigate('loyers')}>
+              {t('workspace.sections.loyers')}
+            </Button>
+          </>
+        }
+      />
 
       {snapshot.sites.length > 0 && (
         <div

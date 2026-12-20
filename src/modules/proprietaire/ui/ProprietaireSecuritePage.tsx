@@ -20,6 +20,7 @@ import {
   restoreTenantBackup,
   type TenantBackupPayload,
 } from '../domain/tenant-backup';
+import { OwnerPageHeader } from './OwnerPageHeader';
 
 export interface ProprietaireSecuritePageProps {
   ctx: ExecutionContext;
@@ -196,10 +197,11 @@ export function ProprietaireSecuritePage({ ctx, auditPort }: ProprietaireSecurit
 
   return (
     <div className="space-y-6">
-      <header className="rounded-carte border border-bordure bg-carte p-5 shadow-carte">
-        <h1 className="text-titre-1 font-extrabold text-primaire">{t('securite.title')}</h1>
-        <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('securite.subtitle')}</p>
-      </header>
+      <OwnerPageHeader
+        icon={ShieldCheck}
+        title={t('securite.title')}
+        subtitle={t('securite.subtitle')}
+      />
 
       {error && <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>{error}</Message>}
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}

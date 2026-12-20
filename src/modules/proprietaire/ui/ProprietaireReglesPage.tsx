@@ -11,6 +11,7 @@ import {
   SelectField,
   Skeleton,
 } from '@shared/design-system';
+import { OWNER_ICON_BUTTON, OwnerPageHeader } from './OwnerPageHeader';
 
 type RuleDraft = Omit<BillingRule, 'id' | 'tenant_id'>;
 
@@ -104,38 +105,33 @@ export function ProprietaireReglesPage({ ctx, setupPort }: ProprietaireReglesPag
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-6">
+      <OwnerPageHeader
+        icon={SlidersHorizontal}
+        title={t('regles.title')}
+        subtitle={t('regles.subtitle')}
+        actions={
+          <button
+            type="button"
+            aria-label={t('regles.resetDefaults')}
+            title={t('regles.resetDefaults')}
+            onClick={() => {
+              setRule(DEFAULT_RULE);
+              setNotice(null);
+              setError(null);
+            }}
+            className={OWNER_ICON_BUTTON}
+          >
+            <RotateCcw size={18} aria-hidden="true" />
+          </button>
+        }
+      />
+
       {error && <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>{error}</Message>}
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}
 
       <Card as="section" className="border border-bordure bg-carte p-5 shadow-carte sm:p-6">
         <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6">
-          <div className="flex flex-col gap-3 border-b border-bordure pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-doux text-primaire"
-                aria-hidden="true"
-              >
-                <SlidersHorizontal size={20} />
-              </span>
-              <div>
-                <h1 className="text-titre-2 font-extrabold text-primaire">{t('regles.title')}</h1>
-                <p className="mt-0.5 text-aide text-encre-douce">{t('regles.subtitle')}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setRule(DEFAULT_RULE);
-                setNotice(null);
-                setError(null);
-              }}
-              className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full border border-bordure bg-carte px-4 text-aide font-bold text-primaire transition hover:bg-glace-50 sm:self-auto"
-            >
-              <RotateCcw size={16} aria-hidden="true" />
-              <span>{t('regles.resetDefaults')}</span>
-            </button>
-          </div>
 
           <div className="grid items-start gap-5 sm:grid-cols-2">
             <Field

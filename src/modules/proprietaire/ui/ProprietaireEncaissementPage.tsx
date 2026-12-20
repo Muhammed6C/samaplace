@@ -12,6 +12,7 @@ import {
   ProgressBar,
   Skeleton,
 } from '@shared/design-system';
+import { OwnerPageHeader } from './OwnerPageHeader';
 
 const PROVIDERS: Array<{ value: PayoutConfiguration['provider']; label: string }> = [
   { value: 'WAVE', label: 'Wave' },
@@ -157,10 +158,11 @@ export function ProprietaireEncaissementPage({
 
   return (
     <div className="space-y-6">
-      <header className="rounded-carte border border-bordure bg-carte p-5 shadow-carte">
-        <h1 className="text-titre-1 font-extrabold text-primaire">{t('encaissement.title')}</h1>
-        <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('encaissement.subtitle')}</p>
-      </header>
+      <OwnerPageHeader
+        icon={Wallet}
+        title={t('encaissement.title')}
+        subtitle={t('encaissement.subtitle')}
+      />
 
       {error && <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>{error}</Message>}
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}

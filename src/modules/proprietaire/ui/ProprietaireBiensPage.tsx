@@ -18,6 +18,7 @@ import {
   saveSiteMeta,
   type SiteAssignmentMeta,
 } from '../domain/lease-assignment';
+import { OwnerPageHeader } from './OwnerPageHeader';
 import {
   AmountField,
   Badge,
@@ -982,15 +983,16 @@ export function ProprietaireBiensPage({ ctx, setupPort, leasesPort }: Proprietai
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h2 className="text-titre-2 font-extrabold text-primaire">{t('properties.pageTitle')}</h2>
-          <p className="max-w-2xl text-corps text-encre-douce">{t('properties.pageSubtitle')}</p>
-        </div>
-        <Button taille="compact" icone="plus" onClick={() => openEditor('site')}>
-          {t('properties.createSite')}
-        </Button>
-      </div>
+      <OwnerPageHeader
+        icon={Building2}
+        title={t('properties.pageTitle')}
+        subtitle={t('properties.pageSubtitle')}
+        actions={
+          <Button taille="compact" icone="plus" onClick={() => openEditor('site')}>
+            {t('properties.createSite')}
+          </Button>
+        }
+      />
 
       {error && <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>{error}</Message>}
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}

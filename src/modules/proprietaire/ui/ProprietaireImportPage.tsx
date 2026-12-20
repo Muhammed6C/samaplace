@@ -20,6 +20,7 @@ import {
   parseSpacesCsvPreview,
   type ParsedSpacePreviewRow,
 } from '../domain/csv-import';
+import { OWNER_ICON_BUTTON, OwnerPageHeader } from './OwnerPageHeader';
 
 export interface ProprietaireImportPageProps {
   ctx: ExecutionContext;
@@ -186,51 +187,52 @@ export function ProprietaireImportPage({ ctx, setupPort }: ProprietaireImportPag
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 rounded-carte border border-bordure bg-carte p-5 shadow-carte sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-titre-1 font-extrabold text-primaire">{t('import.title')}</h1>
-          <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('import.subtitle')}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            aria-label={t('import.loadSample')}
-            title={t('import.loadSample')}
-            onClick={() => {
-              setError(null);
-              setNotice(null);
-              setRawText(SAMPLE_SPACES_CSV);
-            }}
-            className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
-          >
-            <FileSpreadsheet size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label={t('import.downloadSample')}
-            title={t('import.downloadSample')}
-            onClick={handleDownloadSample}
-            className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
-          >
-            <Download size={18} aria-hidden="true" />
-          </button>
-          {rawText && (
+      <OwnerPageHeader
+        icon={FileSpreadsheet}
+        title={t('import.title')}
+        subtitle={t('import.subtitle')}
+        actions={
+          <>
             <button
               type="button"
-              aria-label={t('import.clearPreview')}
-              title={t('import.clearPreview')}
+              aria-label={t('import.loadSample')}
+              title={t('import.loadSample')}
               onClick={() => {
-                setRawText('');
                 setError(null);
                 setNotice(null);
+                setRawText(SAMPLE_SPACES_CSV);
               }}
-              className="inline-flex size-11 items-center justify-center rounded-bouton bg-alerte-doux text-alerte transition hover:bg-corail-100"
+              className={OWNER_ICON_BUTTON}
             >
-              <X size={18} aria-hidden="true" />
+              <FileSpreadsheet size={18} aria-hidden="true" />
             </button>
-          )}
-        </div>
-      </header>
+            <button
+              type="button"
+              aria-label={t('import.downloadSample')}
+              title={t('import.downloadSample')}
+              onClick={handleDownloadSample}
+              className={OWNER_ICON_BUTTON}
+            >
+              <Download size={18} aria-hidden="true" />
+            </button>
+            {rawText && (
+              <button
+                type="button"
+                aria-label={t('import.clearPreview')}
+                title={t('import.clearPreview')}
+                onClick={() => {
+                  setRawText('');
+                  setError(null);
+                  setNotice(null);
+                }}
+                className="inline-flex size-11 items-center justify-center rounded-bouton bg-alerte-doux text-alerte transition hover:bg-corail-100"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+          </>
+        }
+      />
 
       {error && <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>{error}</Message>}
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}

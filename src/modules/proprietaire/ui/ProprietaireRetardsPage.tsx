@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Handshake, MessageCircle, Phone } from 'lucide-react';
+import { CalendarClock, Download, Handshake, MessageCircle, Phone } from 'lucide-react';
 import type {
   Installment,
   Lease,
@@ -39,6 +39,7 @@ import {
   type ArrearsBucket,
   type OccupantArrearsGroup,
 } from '../domain/arrears-tracker';
+import { OWNER_ICON_BUTTON, OwnerPageHeader } from './OwnerPageHeader';
 
 type BucketFilter = 'ALL' | ArrearsBucket;
 
@@ -358,23 +359,24 @@ export function ProprietaireRetardsPage({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 rounded-carte border border-bordure bg-carte p-5 shadow-carte sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-titre-1 font-extrabold text-primaire">{t('retards.title')}</h1>
-          <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('retards.subtitle')}</p>
-        </div>
-        {filteredGroups.length > 0 && (
-          <button
-            type="button"
-            aria-label={t('retards.exportCsv')}
-            title={t('retards.exportCsv')}
-            onClick={handleExportCsv}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
-          >
-            <Download size={18} aria-hidden="true" />
-          </button>
-        )}
-      </header>
+      <OwnerPageHeader
+        icon={CalendarClock}
+        title={t('retards.title')}
+        subtitle={t('retards.subtitle')}
+        actions={
+          filteredGroups.length > 0 ? (
+            <button
+              type="button"
+              aria-label={t('retards.exportCsv')}
+              title={t('retards.exportCsv')}
+              onClick={handleExportCsv}
+              className={OWNER_ICON_BUTTON}
+            >
+              <Download size={18} aria-hidden="true" />
+            </button>
+          ) : undefined
+        }
+      />
 
       {error && <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>{error}</Message>}
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}
