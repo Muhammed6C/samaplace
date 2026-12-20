@@ -11,6 +11,7 @@ import { paymentsFr, paymentsWo } from '@modules/payments-receipts/i18n/dictiona
 import { fieldFr, fieldWo } from '@modules/field-agent/i18n/dictionaries';
 import { arrearsFr, arrearsWo } from '@modules/arrears-incidents/i18n/dictionaries';
 import { analyticsFr, analyticsWo } from '@modules/analytics-reconciliation/i18n/dictionaries';
+import { listingsFr, listingsWo } from '@modules/public-listings/i18n/dictionaries';
 import {
   occupantPortalFr,
   occupantPortalWo,
@@ -35,6 +36,7 @@ registerModuleTranslations('payments-receipts', paymentsFr, paymentsWo);
 registerModuleTranslations('field-agent', fieldFr, fieldWo);
 registerModuleTranslations('arrears-incidents', arrearsFr, arrearsWo);
 registerModuleTranslations('analytics-reconciliation', analyticsFr, analyticsWo);
+registerModuleTranslations('public-listings', listingsFr, listingsWo);
 registerModuleTranslations('occupant-portal', occupantPortalFr, occupantPortalWo);
 registerModuleTranslations('proprietaire', proprietaireFr, proprietaireWo);
 

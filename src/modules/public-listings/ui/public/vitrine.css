@@ -1,0 +1,282 @@
+.vitrine-grid-bg {
+  background-color: #fafdff;
+  background-image:
+    linear-gradient(to right, rgba(203, 221, 245, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 221, 245, 0.34) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.vitrine-grid-soft {
+  background-color: #f6faff;
+  background-image:
+    linear-gradient(to right, rgba(203, 221, 245, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 221, 245, 0.28) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes vitrineFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vitrineFloatSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes vitrinePulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes vitrineFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vitrineDrawUnderline {
+  0% {
+    stroke-dashoffset: 220;
+    opacity: 0.25;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes vitrineDashFlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -44;
+  }
+}
+
+@keyframes vitrineMarquee {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes vitrineIconPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes vitrineIconWiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes vitrineIconBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes vitrineIconSpinSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.vitrine-hero-title {
+  word-spacing: 0.1em;
+}
+
+.vitrine-fade-up {
+  animation: vitrineFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vitrine-delay-1 {
+  animation-delay: 110ms;
+}
+
+.vitrine-delay-2 {
+  animation-delay: 220ms;
+}
+
+.vitrine-delay-3 {
+  animation-delay: 300ms;
+}
+
+.vitrine-draw-underline {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: vitrineDrawUnderline 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.vitrine-dash-flow {
+  animation: vitrineDashFlow 2.6s linear infinite;
+}
+
+.vitrine-marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+.vitrine-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: vitrineMarquee 42s linear infinite;
+  will-change: transform;
+}
+
+.vitrine-marquee-viewport:hover .vitrine-marquee-track,
+.vitrine-marquee-viewport:focus-within .vitrine-marquee-track {
+  animation-play-state: paused;
+}
+
+.vitrine-icon-pulse {
+  animation: vitrineIconPulse 2.8s ease-in-out infinite;
+}
+
+.vitrine-icon-wiggle {
+  animation: vitrineIconWiggle 3.2s ease-in-out infinite;
+}
+
+.vitrine-icon-bob {
+  animation: vitrineIconBob 2.6s ease-in-out infinite;
+}
+
+.vitrine-icon-spin-slow {
+  animation: vitrineIconSpinSlow 18s linear infinite;
+}
+
+.vitrine-float {
+  animation: vitrineFloat 5.2s ease-in-out infinite;
+}
+
+.vitrine-float-slow {
+  animation: vitrineFloatSlow 6.4s ease-in-out infinite;
+}
+
+.vitrine-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vitrinePulseRing 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes vitrineLoupeSweep {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-10px, -6px);
+  }
+}
+
+.vitrine-loupe-sweep {
+  animation: vitrineLoupeSweep 4.4s ease-in-out infinite;
+}
+
+.vitrine-hiw-card-left {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vitrine-hiw-card-right {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vitrine-hiw-card-center {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .vitrine-hiw-card-left,
+.vitrine-hiw-active .vitrine-hiw-card-left {
+  transform: translate(-7px, 2px) rotate(-4deg);
+}
+
+.group:hover .vitrine-hiw-card-right,
+.vitrine-hiw-active .vitrine-hiw-card-right {
+  transform: translate(7px, 2px) rotate(4deg);
+}
+
+.group:hover .vitrine-hiw-card-center,
+.vitrine-hiw-active .vitrine-hiw-card-center {
+  transform: translateY(-5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-fade-up,
+  .vitrine-draw-underline,
+  .vitrine-dash-flow,
+  .vitrine-marquee-track,
+  .vitrine-icon-pulse,
+  .vitrine-icon-wiggle,
+  .vitrine-icon-bob,
+  .vitrine-icon-spin-slow,
+  .vitrine-float,
+  .vitrine-float-slow,
+  .vitrine-pulse-ring,
+  .vitrine-loupe-sweep {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+
+  .vitrine-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .vitrine-marquee-track {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .vitrine-marquee-duplicate {
+    display: none;
+  }
+}
