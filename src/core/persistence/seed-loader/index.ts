@@ -26,13 +26,29 @@ import type {
 /**
  * Initialise IndexedDB de manière idempotente avec les jeux de données JSON locaux.
  */
+async function ensureListingsModuleEnabled(): Promise<void> {
+  await db.transaction('rw', db.tenants, async () => {
+    const tenants = await db.tenants.toArray();
+    await Promise.all(tenants.map((tenant) => {
+      if (tenant.enabledModules.includes('public-listings')) return tenant;
+      return db.tenants.put({
+        ...tenant,
+        enabledModules: [...tenant.enabledModules, 'public-listings'],
+      });
+    }));
+  });
+}
+
 export async function ensureSeedsLoaded(): Promise<void> {
   if (localPrefs.isSeeded()) {
+    await ensureListingsModuleEnabled();
     await loadAdminDashboardDemoData();
+    await ensureVitrineSeedListings();
     return;
   }
 
   if (localPrefs.wasSeededBeforePayouts()) {
+    await ensureListingsModuleEnabled();
     if (!localPrefs.hadPayoutSeed()) {
       await db.transaction('rw', [db.payoutConfigurations], async () => {
         for (const tenantId of ['ten_sandaga', 'ten_ucad']) {
@@ -84,8 +100,12 @@ export async function ensureSeedsLoaded(): Promise<void> {
         await db.sites.bulkPut(dataset.sites as Site[]);
         await db.zones.bulkPut(dataset.zones as Zone[]);
         await db.spaces.bulkPut(dataset.spaces as Space[]);
-        await db.spacePriceHistory.bulkPut((dataset.spacePriceHistory ?? []) as SpacePriceHistoryEntry[]);
-        await db.listings.bulkPut((dataset.listings ?? []) as Listing[]);
+        const optionalDataset = dataset as typeof dataset & {
+          spacePriceHistory?: SpacePriceHistoryEntry[];
+          listings?: Listing[];
+        };
+        await db.spacePriceHistory.bulkPut(optionalDataset.spacePriceHistory ?? []);
+        await db.listings.bulkPut(optionalDataset.listings ?? []);
         await db.billingRules.bulkPut(dataset.billingRules as BillingRule[]);
         const payout: PayoutConfiguration = {
           id: `payout_${dataset.sites[0]?.tenant_id ?? 'demo'}`,
@@ -108,6 +128,32 @@ export async function ensureSeedsLoaded(): Promise<void> {
 
   localPrefs.markSeeded();
   await loadAdminDashboardDemoData();
+  await ensureVitrineSeedListings();
+}
+
+/** Additively ensures demo spaces and realistic showcase listings exist in existing installations. */
+async function ensureVitrineSeedListings(): Promise<void> {
+  await db.transaction('rw', [db.spaces, db.listings], async () => {
+    for (const dataset of [sandagaData, ucadData]) {
+      for (const space of dataset.spaces as Space[]) {
+        if (!(await db.spaces.get(space.id))) {
+          await db.spaces.add(space);
+        }
+      }
+      const optionalDataset = dataset as typeof dataset & { listings?: Listing[] };
+      for (const listing of optionalDataset.listings ?? []) {
+        const existing = await db.listings.get(listing.id);
+        if (!existing) {
+          await db.listings.add(listing);
+        } else if (
+          (existing.photos.length === 0 && listing.photos.length > 0) ||
+          existing.photos.some((p) => p.startsWith('/listings/') && p.endsWith('.png'))
+        ) {
+          await db.listings.put({ ...existing, photos: [...listing.photos] });
+        }
+      }
+    }
+  });
 }
 
 /** Additively enriches existing installations without overwriting their local changes. */
