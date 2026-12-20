@@ -1395,3 +1395,52 @@
     scroll-behavior: auto;
   }
 }
+
+/* Maquette occupant : web à partir de 1024 px, mobile fluide en dessous. */
+.op-root { background: #e8f6ff; }
+.op-reminder-shortcut, .op-soft-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3.25rem; border: 0; border-radius: 1rem; padding: 0 .9rem;
+  background: #d8eefd; color: #0b3d91; font-weight: 700; cursor: pointer;
+}
+.op-rent-card-body { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.op-rent-amount { margin-top: .5rem; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1.1; font-weight: 800; }
+.op-rent-pay { flex: 0 0 auto; background: #fff !important; color: #0b3d91 !important; }
+.op-desktop-payment-history { display: none; }
+.op-spaces-card h2, .op-problem-card h2, .op-desktop-payment-history h2 { margin: 0 0 .75rem; color: #0b3d91; font-size: 1.2rem; font-weight: 800; }
+.op-spaces-card ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.op-space-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem .75rem; border-radius: .875rem; }
+.op-space-row--active { background: #d8eefd; }
+.op-space-row strong, .op-space-row small { display: block; }
+.op-space-row strong { color: #0b3d91; font-size: .95rem; }
+.op-space-row small { margin-top: .1rem; color: #4a5b70; font-size: .75rem; }
+.op-paid-pill { display: inline-flex; align-items: center; gap: .25rem; border-radius: 999px; padding: .2rem .55rem; background: #ddf8f3; color: #0b6e5f; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.op-problem-card { display: grid; gap: .75rem; }
+.op-problem-card p { margin: 0; color: #4a5b70; }
+
+@media (min-width: 64rem) {
+  .op-frame--with-sidebar { grid-template-columns: 16.25rem minmax(0, 1fr); }
+  .op-content { background: #e8f6ff; }
+  .op-page { width: min(100%, 72rem); padding-top: 1.75rem; }
+  .op-page-header, .op-home-grid { padding-right: 2rem; padding-left: 2rem; }
+  .op-home-greeting { display: flex; align-items: center; justify-content: space-between; margin-top: 0; }
+  .op-home-grid { grid-template-columns: minmax(0, 1fr) 20.625rem; gap: 1.5rem; }
+  .op-rent-card { padding: 1.75rem; }
+  .op-desktop-payment-history { display: block; padding: 1.25rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 8px 24px rgba(11,61,145,.08); }
+  .op-payment-row { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-top: 1px solid #d6e6f3; }
+  .op-payment-row div { display: grid; gap: .18rem; }
+  .op-payment-row span { color: #4a5b70; font-size: .78rem; }
+  .op-payment-row > div:last-child { justify-items: end; color: #1e2a3b; }
+  .op-home-primary > .op-home-reminder { display: none; }
+}
+
+@media (max-width: 63.9375rem) {
+  .op-frame { max-width: 32.5rem; background: #e8f6ff; }
+  .op-home-greeting { margin-top: .85rem; }
+  .op-reminder-shortcut { display: none; }
+  .op-rent-card { padding: 1.25rem; }
+  .op-rent-card-body { display: block; }
+  .op-rent-pay { width: 100%; margin-top: 1rem; }
+  .op-home-secondary { order: -1; }
+  .op-home-secondary > :not(:first-child) { display: none; }
+}
