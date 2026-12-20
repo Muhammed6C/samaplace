@@ -51,9 +51,13 @@ Les chemins sont une proposition à aligner sur le routeur existant. Les pages p
 - `/saas` — vue d’ensemble et indicateurs de la plateforme.
 - `/saas/tenants` et `/saas/tenants/:tenantId` — liste, recherche et détail des clients.
 - `/saas/plans` — catalogue et configuration des offres.
-- `/saas/settings/trial` — configuration de la période d’essai.
+- `/saas/promotions` — promotions et codes promotionnels.
+- `/saas/payments` et `/saas/settings/payments` — transactions de démonstration et règles de paiement.
+- `/saas/accounts`, `/saas/roles` et `/saas/permissions` — comptes opérateurs, rôles et référentiel des permissions.
+- `/saas/audit-logs` — explorateur de journaux en lecture seule.
+- `/saas/settings` et `/saas/settings/trial` — paramètres dynamiques de plateforme et période d’essai.
 
-Les autres routes de la navigation cible sont des évolutions planifiées ; elles ne doivent apparaître comme liens actifs qu’une fois leurs vues disponibles.
+Route cible encore manquante : `/saas/subscriptions` (à livrer dans `ISSUE-22`). Les liens de navigation non encore raccordés ou non autorisés pour l’opérateur ne doivent pas être exposés comme actifs.
 
 ## 4. Vues et fonctionnalités
 
@@ -288,6 +292,42 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Documenter routes, contrats, adaptateurs, données de démonstration, permissions et décisions de configuration.  
   **Terminé quand :** le périmètre d’administration est relisible et prêt à être raccordé aux services disponibles.
 
+### Étape 6 — Correctifs et mise en conformité (audit du backoffice)
+
+Les incohérences ci-dessous ont été relevées lors de l’audit du code existant par rapport aux sections 3 à 7 du présent plan et doivent être corrigées une à une :
+
+- [ ] **ISSUE-20 — Corriger le câblage de `savePlan` et les erreurs TypeScript bloquantes**  
+  Exposer `savePlan` dans `useSaasTenants.ts` (crash runtime actuel sur `SaasPlansPage`), corriger les erreurs TS du backoffice (`SaasPaymentSettingsPage`, `SaasRolesPage`, `SaasPaymentsPage`, `SaasPromotionsPage`, `SaasConsolePage`, `local-payment-admin.adapter.ts`, `AppShell.tsx`) ainsi que les erreurs bloquantes hors module (`seed-loader/index.ts`, `SpacesImportPage.tsx`).  
+  **Terminé quand :** `npm run typecheck` et `npm run build` réussissent sans erreur et la création/édition/désactivation d’offre fonctionne.
+
+- [ ] **ISSUE-21 — Raccorder `PlatformAnalyticsPort` et aligner les KPI du tableau de bord (`/saas`)**  
+  Implémenter un adaptateur `PlatformAnalyticsPort` consommé par `SaasConsolePage`, ajouter les périodes `7j`, `30j`, `mois`, `trimestre`, `année` et plage personnalisée, afficher le fuseau `Africa/Dakar` et la date de mise à jour, distinguer facturé / encaissé brut / remboursé / encaissé net / en attente, calculer renouvellements, résiliations, taux de renouvellement et comparaison N-1 avec `AVAILABLE`/`PARTIAL`/`UNAVAILABLE` (`null` vs `0`), compléter les alertes exploitables et activer le drill-down depuis les graphiques et offres populaires (`?planId=...`).  
+  **Terminé quand :** tous les KPI, périodes, alertes et liens vers les listes filtrées respectent les définitions de la section 5.
+
+- [ ] **ISSUE-22 — Ajouter la route et la vue globale des abonnements (`/saas/subscriptions`)**  
+  Créer la page dédiée listant les abonnements (offre, montant, cycle, statut, prochaine échéance, client associé) avec filtres, tri et actions confirmées, puis l’enregistrer dans `AppRouter.tsx`, `saasConsoleManifest` et `AppShell.tsx`.  
+  **Terminé quand :** `/saas/subscriptions` est accessible depuis la navigation et reliée aux fiches clients et offres.
+
+- [ ] **ISSUE-23 — Compléter les filtres et actions sur les clients (`/saas/tenants`, `/saas/tenants/:tenantId`)**  
+  Ajouter les filtres par période d’inscription et état de paiement sur `SaasTenantsPage`, afficher les paiements associés et la gestion des modules activés (`updateModules`) sur `SaasTenantDetailPage`, exposer le démarrage d’une session support lecture seule (`startSupportSession`), imposer le motif de suspension dans `LocalTenantAdapter` et afficher date d’effet/conséquences lors d’un changement d’offre.  
+  **Terminé quand :** toutes les opérations clients prévues en section 4.B sont accessibles, validées dans l’adaptateur et tracées.
+
+- [ ] **ISSUE-24 — Permettre l’invitation d’administrateurs et appliquer le RBAC en lecture et navigation**  
+  Ajouter l’invitation/création de comptes admin dans `PlatformAccountAdminPort`, `LocalPlatformAccountAdapter` et `SaasAccountsPage`, afficher les rôles attribués sur la liste des comptes, appliquer `assertPlatformPermission` sur les méthodes de lecture (`list*`/`get*`), filtrer `ADMIN_NAV_GROUPS` dans `AppShell.tsx` selon les permissions actives et ajouter une recherche globale/accès rapide.  
+  **Terminé quand :** un opérateur ne voit et ne lit que ce que ses rôles autorisent et peut inviter un nouvel administrateur.
+
+- [ ] **ISSUE-25 — Compléter les règles d’offres, promotions et paiements**  
+  Ajouter date d’entrée en vigueur et règles de renouvellement/prorata dans l’aperçu des offres (`SaasPlansPage`), traduire les statuts des codes promo, afficher les clients concernés et valider les combinaisons incompatibles (`SaasPromotionsPage`), ajouter pagination et liens client/abonnement dans `SaasPaymentsPage`, et intégrer règles de remboursement et notifications dans `SaasPaymentSettingsPage`.  
+  **Terminé quand :** les écrans d’offres, promotions et paiements couvrent toutes les règles décrites aux sections 4.C, 4.D et 4.E.
+
+- [ ] **ISSUE-26 — Unifier les paramètres dynamiques et corriger le détail des journaux d’audit**  
+  Synchroniser `security.trialDurationDays` avec `TrialPolicy` (`/saas/settings/trial`), exploiter `billing.currencyCode` et `billing.timezone` dans les vues admin, ajouter la couverture `INTEGRATIONS` (`secretConfigured`), corriger `LocalPlatformAuditAdapter.mapEvent` pour afficher `reason` et `result` des événements `auditService.append`, et ajouter l’export des journaux soumis aux permissions.  
+  **Terminé quand :** les paramètres sont cohérents et effectifs, et les motifs/résultats et exports d’audit fonctionnent.
+
+- [ ] **ISSUE-27 — Compléter l’i18n (`fr`/`wo`), le lint et les tests automatisés du backoffice**  
+  Compléter `src/modules/saas-console/i18n/dictionaries.ts` et traduire les libellés du backoffice pour le basculement `fr`/`wo`, configurer ESLint pour `npm run lint`, et ajouter des tests unitaires et d’intégration couvrant RBAC, anti-verrouillage, calculs KPI, promotions et masquage d’audit.  
+  **Terminé quand :** le backoffice supporte `fr`/`wo` et `npm run typecheck`, `npm run lint`, `npm run build` et les tests passent.
+
 ## 10. Ordre de livraison conseillé
 
-Commencer par le cadrage et les définitions des indicateurs (ISSUE-01 à ISSUE-03), puis livrer le tableau de bord et l’analyse (ISSUE-04 à ISSUE-07). Enchaîner avec les clients, abonnements, promotions et paiements (ISSUE-08 à ISSUE-12), puis les comptes et accès (ISSUE-13 à ISSUE-14). Terminer par les paramètres dynamiques, l’audit et l’intégration (ISSUE-15 à ISSUE-19).
+Commencer par le cadrage et les définitions des indicateurs (ISSUE-01 à ISSUE-03), puis livrer le tableau de bord et l’analyse (ISSUE-04 à ISSUE-07). Enchaîner avec les clients, abonnements, promotions et paiements (ISSUE-08 à ISSUE-12), puis les comptes et accès (ISSUE-13 à ISSUE-14). Terminer par les paramètres dynamiques, l’audit et l’intégration (ISSUE-15 à ISSUE-19), puis dérouler les correctifs et mises en conformité un à un (ISSUE-20 à ISSUE-27) en commençant impérativement par `ISSUE-20` pour restaurer la compilation.
