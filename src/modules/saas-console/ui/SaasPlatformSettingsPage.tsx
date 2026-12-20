@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pencil, X } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import type { PlatformSetting, PlatformSettingCategory } from '@core/contracts/domain-types';
-import { Button, Card, ConfirmDialog, Field, Message, SelectField } from '@shared/design-system';
+import { Button, Card, ConfirmDialog, Field, Message, Modal, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 import { TooltipIconButton } from '@shared/ui-primitives/TooltipIconButton';
 
@@ -78,6 +78,12 @@ export function SaasPlatformSettingsPage() {
         <div className="flex justify-end"><TooltipIconButton label={`Modifier ${labels[setting.key] ?? setting.key}`} onClick={() => beginEdit(setting)} icon={<Pencil size={16} aria-hidden="true" />} /></div>
       </article>
     </div>)}</Card>}
-    {editing && <Card as="section" className="space-y-4 p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><h2 className="font-bold text-encre">Modifier : {labels[editing.key] ?? editing.key}</h2><TooltipIconButton label="Fermer la modification" onClick={() => setEditing(null)} icon={<X size={17} aria-hidden="true" />} /></div>{typeof editing.value === 'boolean' ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-encre"><input type="checkbox" checked={Boolean(draft)} onChange={(event) => setDraft(event.target.checked)} />Activer ce paramètre</label> : <Field libelle="Nouvelle valeur" type={typeof editing.value === 'number' ? 'number' : 'text'} min={typeof editing.value === 'number' ? '0' : undefined} step={typeof editing.value === 'number' ? '1' : undefined} value={String(draft)} onChange={(event) => setDraft(typeof editing.value === 'number' ? Number(event.target.value) : event.target.value)} required maxLength={120} />}<p className="text-xs text-encre-douce">La valeur sera validée, puis l’ancienne et la nouvelle valeur seront consignées dans le journal d’audit.</p><Button onClick={() => setConfirm(true)}>Prévisualiser et enregistrer</Button></Card>}    <ConfirmDialog open={confirm} titre="Confirmer ce paramètre ?" message={editing ? `${labels[editing.key] ?? editing.key} : ${String(draftValue())}. La modification sera journalisée.` : ''} confirmation="Confirmer la modification" chargement={saving} onClose={() => setConfirm(false)} onConfirm={() => void save()} />
+    {editing && <Modal open={editing !== null} titre={`Modifier : ${labels[editing.key] ?? editing.key}`} onClose={() => setEditing(null)} className="max-w-xl">
+      <div className="grid gap-4">
+        {typeof editing.value === 'boolean' ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-encre"><input type="checkbox" checked={Boolean(draft)} onChange={(event) => setDraft(event.target.checked)} />Activer ce paramètre</label> : <Field libelle="Nouvelle valeur" type={typeof editing.value === 'number' ? 'number' : 'text'} min={typeof editing.value === 'number' ? '0' : undefined} step={typeof editing.value === 'number' ? '1' : undefined} value={String(draft)} onChange={(event) => setDraft(typeof editing.value === 'number' ? Number(event.target.value) : event.target.value)} required maxLength={120} />}
+        <p className="text-xs text-encre-douce">La valeur sera validée, puis l’ancienne et la nouvelle valeur seront consignées dans le journal d’audit.</p>
+        <div className="flex flex-wrap justify-end gap-2"><Button variante="secondaire" onClick={() => setEditing(null)}>Annuler</Button><Button onClick={() => setConfirm(true)}>Prévisualiser et enregistrer</Button></div>
+      </div>
+    </Modal>}    <ConfirmDialog open={confirm} titre="Confirmer ce paramètre ?" message={editing ? `${labels[editing.key] ?? editing.key} : ${String(draftValue())}. La modification sera journalisée.` : ''} confirmation="Confirmer la modification" chargement={saving} onClose={() => setConfirm(false)} onConfirm={() => void save()} />
   </main>;
 }
