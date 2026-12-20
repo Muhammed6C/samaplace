@@ -11,11 +11,11 @@ import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants
 const statusLabels: Record<PlatformPaymentStatus, string> = { PENDING: 'En attente', SUCCEEDED: 'Réussi', FAILED: 'Échoué', REFUNDED: 'Remboursé', DISPUTED: 'Contesté' };
 const statusClasses: Record<PlatformPaymentStatus, string> = { PENDING: 'bg-attente-doux text-attente', SUCCEEDED: 'bg-succes-doux text-succes-texte', FAILED: 'bg-alerte-doux text-alerte', REFUNDED: 'bg-ardoise-100 text-encre-douce', DISPUTED: 'bg-amber-100 text-amber-900' };
 const providerLabels: Record<PlatformPaymentTransaction['provider'], ReactNode> = {
-  WAVE: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="WAVE" />Wave</span>,
-  ORANGE_MONEY: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="ORANGE_MONEY" />Orange Money</span>,
-  FREE_MONEY: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="FREE_MONEY" />Free Money</span>,
-  BANK: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="BANK" />Virement bancaire</span>,
-  CARD: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="CARD" />Carte bancaire</span>,
+  WAVE: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="WAVE" className="h-9 w-9 rounded-full bg-white p-1" />Wave</span>,
+  ORANGE_MONEY: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="ORANGE_MONEY" className="h-9 w-9 rounded-full bg-white p-1" />Orange Money</span>,
+  FREE_MONEY: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="FREE_MONEY" className="h-9 w-9 rounded-full bg-white p-1" />Free Money</span>,
+  BANK: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="BANK" className="h-9 w-9 rounded-full bg-white p-1" />Virement bancaire</span>,
+  CARD: <span className="inline-flex items-center gap-2"><PaymentProviderLogo provider="CARD" className="h-9 w-9 rounded-full bg-white p-1" />Carte bancaire</span>,
 };
 const money = (amount: number) => `${new Intl.NumberFormat('fr-SN').format(amount)} FCFA`;
 
