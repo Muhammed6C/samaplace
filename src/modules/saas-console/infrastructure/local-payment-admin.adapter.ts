@@ -4,6 +4,7 @@ import { adminDashboardDemoTenants } from '@data/platform/admin-dashboard-demo';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { auditService } from '@core/audit';
 
 const providers = ['WAVE', 'ORANGE_MONEY', 'FREE_MONEY'] as const;
 const statuses: PlatformPaymentTransaction['status'][] = ['SUCCEEDED', 'SUCCEEDED', 'PENDING', 'FAILED', 'REFUNDED', 'DISPUTED'];
@@ -73,6 +74,7 @@ export class LocalPaymentAdminAdapter implements PlatformPaymentAdminPort {
     if (!actor) throw new Error('Session administrateur introuvable.');
     const settings: PlatformPaymentSettings = { ...input, updatedByUserId: actor, updatedAt: new Date().toISOString() };
     globalThis.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: 'PLATFORM_PAYMENT_SETTINGS_UPDATED', entityType: 'PlatformPaymentSettings', entityId: 'payment-settings', beforeSummary: null, afterSummary: JSON.stringify({ enabledProviders: settings.enabledProviders, gracePeriodDays: settings.gracePeriodDays, feePercentBasisPoints: settings.feePercentBasisPoints }) });
     return settings;
   }
 }

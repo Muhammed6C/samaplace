@@ -270,11 +270,11 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Regrouper les réglages de plateforme, valider les valeurs et présenter un aperçu avant sauvegarde.  
   **Terminé quand :** l’auteur et la date des changements sont enregistrés et les valeurs sensibles restent masquées.
 
-- [ ] **ISSUE-16 — Enregistrer les événements d’audit**  
+- [x] **ISSUE-16 — Enregistrer les événements d’audit**  
   Journaliser les mutations administratives sensibles avec acteur, cible, date, résultat et motif.  
   **Terminé quand :** les secrets et données sensibles sont exclus et les événements ne peuvent pas être modifiés depuis l’interface.
 
-- [ ] **ISSUE-17 — Construire l’explorateur de journaux**  
+- [x] **ISSUE-17 — Construire l’explorateur de journaux**  
   Ajouter recherche, filtres, pagination et détail d’événement.  
   **Terminé quand :** un administrateur autorisé peut retracer les actions selon les filtres disponibles.
 

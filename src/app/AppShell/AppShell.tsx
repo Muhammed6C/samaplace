@@ -27,6 +27,7 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
     { label: 'Rôles', to: '/saas/roles', icon: UsersRound },
     { label: 'Permissions', to: '/saas/permissions', icon: BadgePercent },
     { label: 'Paramètres plateforme', to: '/saas/settings', icon: Settings },
+    { label: 'Journal d’activité', to: '/saas/audit-logs', icon: Clock3 },
     { label: 'Essai gratuit', to: '/saas/settings/trial', icon: Clock3 },
   ] },
 ];

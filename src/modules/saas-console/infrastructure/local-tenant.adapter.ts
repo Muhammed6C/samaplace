@@ -4,6 +4,7 @@ import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { localPrefs } from '@core/persistence/local-storage';
 import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { auditService } from '@core/audit';
 
 export class LocalTenantAdapter implements TenantPort {
   async listTenants(): Promise<Tenant[]> {
@@ -35,9 +36,11 @@ export class LocalTenantAdapter implements TenantPort {
   async updateTenantStatus(tenantId: TenantId, status: Tenant['status'], reason?: string): Promise<Tenant> {
     await simulateNetworkLatency();
     await assertPlatformPermission(localPrefs.getSession()?.user.id, 'clients:manage');
-    return db.transaction('rw', [db.tenants, db.subscriptions], async () => {
+    let previousStatus: Tenant['status'] | undefined;
+    const updated = await db.transaction('rw', [db.tenants, db.subscriptions], async () => {
       const tenant = await db.tenants.get(tenantId);
       if (!tenant) throw new Error('Espace client introuvable.');
+      previousStatus = tenant.status;
       if (tenant.status === status) return tenant;
       const subscriptions = await db.subscriptions.where('tenant_id').equals(tenantId).toArray();
       for (const subscription of subscriptions) {
@@ -71,6 +74,9 @@ export class LocalTenantAdapter implements TenantPort {
       await db.tenants.put(updated);
       return updated;
     });
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor && previousStatus !== status) await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: status === 'SUSPENDED' ? 'PLATFORM_CLIENT_SUSPENDED' : 'PLATFORM_CLIENT_REACTIVATED', entityType: 'Tenant', entityId: tenantId, beforeSummary: JSON.stringify({ status: previousStatus }), afterSummary: JSON.stringify({ status, reason: reason?.trim() || null }) });
+    return updated;
   }
 
   async updateTenantModules(tenantId: TenantId, modules: Tenant['enabledModules']): Promise<Tenant> {

@@ -5,6 +5,7 @@ import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { localPrefs } from '@core/persistence/local-storage';
 import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { auditService } from '@core/audit';
 
 function validateDates(startsAt: string, endsAt: string | null) {
   if (!Number.isFinite(Date.parse(startsAt))) throw new Error('La date de début est invalide.');
@@ -71,6 +72,8 @@ export class LocalPromotionAdminAdapter implements PlatformPromotionAdminPort {
       updatedAt: now,
     };
     await db.platformPromotions.put(promotion);
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor) await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: existing ? 'PLATFORM_PROMOTION_UPDATED' : 'PLATFORM_PROMOTION_CREATED', entityType: 'PlatformPromotion', entityId: promotion.id, beforeSummary: existing ? JSON.stringify({ name: existing.name, status: existing.status, discount: existing.discount, planIds: existing.planIds }) : null, afterSummary: JSON.stringify({ name: promotion.name, status: promotion.status, discount: promotion.discount, planIds: promotion.planIds, startsAt: promotion.startsAt, endsAt: promotion.endsAt, maxRedemptions: promotion.maxRedemptions }) });
     return promotion;
   }
 
@@ -119,6 +122,8 @@ export class LocalPromotionAdminAdapter implements PlatformPromotionAdminPort {
       updatedAt: now,
     };
     await db.platformPromoCodes.put(promoCode);
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor) await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: existing ? 'PLATFORM_PROMO_CODE_UPDATED' : 'PLATFORM_PROMO_CODE_CREATED', entityType: 'PlatformPromoCode', entityId: promoCode.id, beforeSummary: existing ? JSON.stringify({ code: existing.code, status: existing.status }) : null, afterSummary: JSON.stringify({ code: promoCode.code, status: promoCode.status, promotionId: promoCode.promotionId, maxRedemptions: promoCode.maxRedemptions }) });
     return promoCode;
   }
 }

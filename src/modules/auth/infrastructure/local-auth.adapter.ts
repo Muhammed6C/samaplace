@@ -16,6 +16,7 @@ async function updatePlatformLastLogin(user: { id: string; fullName: string; pho
     ? { ...account, lastLoginAt: now, updatedAt: now }
     : { id, userId: user.id, fullName: user.fullName, phone: user.phone, roleIds: [], status: user.status === 'ACTIVE' ? 'ACTIVE' : 'DISABLED', lastLoginAt: now, createdAt: now, updatedAt: now };
   await db.platformAdminAccounts.put(record);
+  await auditService.append({ tenant_id: 'PLATFORM', actorUserId: user.id, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: 'PLATFORM_LOGIN', entityType: 'AuthSession', entityId: user.id, beforeSummary: null, afterSummary: JSON.stringify({ result: 'SUCCESS', method: 'sandbox' }) });
 }
 
 export class LocalAuthAdapter implements AuthPort {

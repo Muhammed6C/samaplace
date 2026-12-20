@@ -111,6 +111,15 @@ export const saasConsoleManifest: ModuleManifest = {
       labelKey: 'saas-console:title',
     },
     {
+      path: '/saas/audit-logs',
+      space: 'saas',
+      requiredModule: 'saas-console',
+      allowedRoles: ['SAMAPLACE_ADMIN'],
+      requiredPermission: 'tenant:manage',
+      offlineCapable: false,
+      labelKey: 'saas-console:title',
+    },
+    {
       path: '/saas/settings/trial',
       space: 'saas',
       requiredModule: 'saas-console',
