@@ -58,6 +58,21 @@ const OccupantBalancePage = lazy(() =>
     default: m.OccupantBalancePage,
   }))
 );
+const OccupantSpacesPage = lazy(() =>
+  import('@modules/occupants-leases/ui/OccupantSpacesPage').then((m) => ({
+    default: m.OccupantSpacesPage,
+  }))
+);
+const OccupantIncidentsPage = lazy(() =>
+  import('@modules/occupants-leases/ui/OccupantIncidentsPage').then((m) => ({
+    default: m.OccupantIncidentsPage,
+  }))
+);
+const OccupantClaimsPage = lazy(() =>
+  import('@modules/occupants-leases/ui/OccupantClaimsPage').then((m) => ({
+    default: m.OccupantClaimsPage,
+  }))
+);
 const PaymentsReceiptsPage = lazy(() =>
   import('@modules/payments-receipts/ui/PaymentsReceiptsPage').then((m) => ({
     default: m.PaymentsReceiptsPage,
@@ -347,6 +362,47 @@ export function AppRouter() {
                   activeTenant={activeTenant}
                 >
                   <OccupantBalancePage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/portal/spaces"
+              element={
+                <RouteGuard
+                  allowedRoles={['OCCUPANT']}
+                  requiredModule="occupants-leases"
+                  requiredPermission="leases:read"
+                  offlineCapable
+                  activeTenant={activeTenant}
+                >
+                  <OccupantSpacesPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/portal/incidents"
+              element={
+                <RouteGuard
+                  allowedRoles={['OCCUPANT']}
+                  requiredModule="occupants-leases"
+                  requiredPermission="leases:read"
+                  offlineCapable
+                  activeTenant={activeTenant}
+                >
+                  <OccupantIncidentsPage ctx={ctx} />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/portal/claims"
+              element={
+                <RouteGuard
+                  allowedRoles={['OCCUPANT']}
+                  requiredModule="occupants-leases"
+                  requiredPermission="leases:read"
+                  activeTenant={activeTenant}
+                >
+                  <OccupantClaimsPage ctx={ctx} />
                 </RouteGuard>
               }
             />

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   BadgePercent, Clock3, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose,
@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { getActiveLocale, switchAppLocale } from '@core/i18n';
 import { isReadOnlySession } from '@core/domain-engines/rbac';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
-import { LanguageSwitch } from '@shared/design-system';
+import { leasesFr, leasesWo } from '@modules/occupants-leases/i18n/dictionaries';
+import { BottomNav, LanguageSwitch } from '@shared/design-system';
 import { SandboxBanner } from '@shared/feedback/SandboxBanner';
 import { NetworkStatusPill } from '@shared/feedback/NetworkStatusPill';
 import type { SupportedLocale } from '@core/contracts/domain-types';
@@ -227,10 +228,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             {session?.user.role === 'OCCUPANT' && (
               <>
                 <Link to="/portal/balance" className="text-encre-douce hover:text-primaire no-underline">
-                  {t('nav.myBalance')}
+                  {locale === 'wo' ? leasesWo.navMyRent : leasesFr.navMyRent}
                 </Link>
                 <Link to="/portal/pay" className="text-encre-douce hover:text-primaire no-underline">
-                  {t('nav.pay')}
+                  {locale === 'wo' ? leasesWo.navPay : leasesFr.navPay}
+                </Link>
+                <Link to="/portal/spaces" className="text-encre-douce hover:text-primaire no-underline">
+                  {locale === 'wo' ? leasesWo.navSpaces : leasesFr.navSpaces}
+                </Link>
+                <Link to="/portal/incidents" className="text-encre-douce hover:text-primaire no-underline">
+                  {locale === 'wo' ? leasesWo.navIncidents : leasesFr.navIncidents}
                 </Link>
               </>
             )}
@@ -257,7 +264,57 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>
+      <main
+        className={`mx-auto w-full max-w-6xl flex-1 p-4 ${
+          session?.user.role === 'OCCUPANT' ? 'pb-nav md:pb-4' : ''
+        }`}
+      >
+        {children}
+      </main>
+
+      {session?.user.role === 'OCCUPANT' && (
+        <OccupantMobileBottomNav locale={locale} />
+      )}
+    </div>
+  );
+}
+
+function OccupantMobileBottomNav({ locale }: { locale: SupportedLocale }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const lt = locale === 'wo' ? leasesWo : leasesFr;
+
+  const path = location.pathname;
+  const actif = path.startsWith('/portal/pay')
+    ? 'pay'
+    : path.startsWith('/portal/spaces')
+      ? 'spaces'
+      : path.startsWith('/portal/incidents')
+        ? 'incidents'
+        : 'balance';
+
+  const routeById: Record<string, string> = {
+    balance: '/portal/balance',
+    pay: '/portal/pay',
+    spaces: '/portal/spaces',
+    incidents: '/portal/incidents',
+  };
+
+  return (
+    <div className="md:hidden">
+      <BottomNav
+        actif={actif}
+        items={[
+          { id: 'balance', libelle: lt.navRent, icone: 'accueil', href: '/portal/balance' },
+          { id: 'pay', libelle: lt.navPay, icone: 'payer', href: '/portal/pay' },
+          { id: 'spaces', libelle: lt.navSpaces, icone: 'marche', href: '/portal/spaces' },
+          { id: 'incidents', libelle: lt.navIncidents, icone: 'signaler', href: '/portal/incidents' },
+        ]}
+        onChange={(id: string) => {
+          const target = routeById[id];
+          if (target) navigate(target);
+        }}
+      />
     </div>
   );
 }
