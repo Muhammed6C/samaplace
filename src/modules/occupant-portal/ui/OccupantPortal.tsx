@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
@@ -26,6 +26,14 @@ import { ReceiptView } from './ReceiptView';
 import { ReceiptsScreen } from './ReceiptsScreen';
 import { RemindersScreen } from './RemindersScreen';
 import { ReportScreen } from './ReportScreen';
+import {
+  EASE_LIQUID,
+  EASE_OUT,
+  T_REDUCED,
+  T_STEP,
+  prefersReducedMotion,
+  useLiquidPress,
+} from './liquid-motion';
 import './occupant-portal.css';
 import './home-screen.css';
 
@@ -74,6 +82,9 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
   const [sheetOpen, setSheetOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
+  useLiquidPress(rootEl);
+
   const { loading, loadError, occupant, spaceViews, selectedLeaseId, selectedView, selectSpace } =
     controller;
   const pathname = location.pathname;
@@ -99,14 +110,106 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
   const onJoinRoute = pathname === '/portal/rejoindre' || pathname.startsWith('/portal/rejoindre/');
   const mustJoin = !loading && !loadError && spaceViews.length === 0;
 
-  if (mustJoin && !onJoinRoute) {
-    return <Navigate to="/portal/rejoindre" replace />;
-  }
-
   const hiddenNav =
     pathname.startsWith('/portal/payer') ||
     pathname.startsWith('/portal/rejoindre') ||
     /^\/portal\/recus\/[^/]+/.test(pathname);
+
+  /* Barre basse Liquid Glass : fondu + glissement de 16 px à l'entrée/sortie du parcours de paiement. */
+  const navAnimRef = useRef<Animation | null>(null);
+  const navPrevHiddenRef = useRef<boolean | null>(null);
+  useLayoutEffect(() => {
+    const nav = rootEl?.querySelector<HTMLElement>('.op-lg-nav');
+    if (!nav) return;
+    const previous = navPrevHiddenRef.current;
+    navPrevHiddenRef.current = hiddenNav;
+    if (previous === null) {
+      nav.style.visibility = hiddenNav ? 'hidden' : '';
+      nav.style.pointerEvents = hiddenNav ? 'none' : '';
+      return;
+    }
+    if (previous === hiddenNav) return;
+    const reduced = prefersReducedMotion();
+    navAnimRef.current?.cancel();
+    navAnimRef.current = null;
+    if (hiddenNav) {
+      nav.style.visibility = '';
+      nav.style.pointerEvents = 'none';
+      if (reduced) {
+        const anim = nav.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: T_REDUCED,
+          easing: 'ease',
+          fill: 'forwards',
+        });
+        navAnimRef.current = anim;
+        anim.finished
+          .then(() => {
+            if (navAnimRef.current !== anim) return;
+            navAnimRef.current = null;
+            nav.style.visibility = 'hidden';
+            anim.cancel();
+          })
+          .catch(() => {});
+        return;
+      }
+      const anim = nav.animate(
+        [
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          { opacity: 0, transform: 'translate3d(0, 16px, 0)' },
+        ],
+        { duration: 180, easing: EASE_OUT, fill: 'forwards' }
+      );
+      navAnimRef.current = anim;
+      anim.finished
+        .then(() => {
+          if (navAnimRef.current !== anim) return;
+          navAnimRef.current = null;
+          nav.style.visibility = 'hidden';
+          anim.cancel();
+        })
+        .catch(() => {});
+      return;
+    }
+    nav.style.visibility = '';
+    nav.style.pointerEvents = '';
+    if (reduced) {
+      const anim = nav.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: T_REDUCED,
+        easing: 'ease',
+      });
+      navAnimRef.current = anim;
+      anim.finished
+        .then(() => {
+          if (navAnimRef.current === anim) navAnimRef.current = null;
+        })
+        .catch(() => {});
+      return;
+    }
+    const anim = nav.animate(
+      [
+        { opacity: 0, transform: 'translate3d(0, 16px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      { duration: T_STEP, easing: EASE_LIQUID }
+    );
+    navAnimRef.current = anim;
+    anim.finished
+      .then(() => {
+        if (navAnimRef.current === anim) navAnimRef.current = null;
+      })
+      .catch(() => {});
+  }, [hiddenNav, rootEl]);
+  useEffect(
+    () => () => {
+      navAnimRef.current?.cancel();
+      navAnimRef.current = null;
+    },
+    []
+  );
+
+  if (mustJoin && !onJoinRoute) {
+    return <Navigate to="/portal/rejoindre" replace />;
+  }
 
   let activeSidebarId: SidebarItemId = 'accueil';
   if (pathname.startsWith('/portal/payer')) activeSidebarId = 'payer';
@@ -136,7 +239,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
     pathname === '/portal' || pathname === '/portal/' || pathname.startsWith('/portal/accueil');
 
   return (
-    <div className="op-home-scope">
+    <div ref={setRootEl} className="op-home-scope">
       <div
         className={`op-shell ${hiddenNav ? 'op-shell--no-nav' : ''} ${
           showDesktopSidebar ? 'op-shell--with-sidebar' : ''
@@ -345,7 +448,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
           </div>
         </main>
 
-        {!hiddenNav && <LiquidGlassNav active={activeBottomTab} onSelect={handleNav} />}
+        <LiquidGlassNav active={activeBottomTab} onSelect={handleNav} />
       </div>
 
       {sheetOpen && (
