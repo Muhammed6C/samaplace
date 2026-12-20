@@ -1,19 +1,81 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Button, Card, Icon, Message, formatMontant } from '@shared/design-system';
+import type { MobileMoneyProvider, SupportedLocale } from '@core/contracts/domain-types';
+import { switchAppLocale } from '@core/i18n';
+import { formatMontant } from '@shared/design-system';
 import type { OccupantPortalController } from '../application/useOccupantPortal';
+import type { RentStatus } from '../domain/rent-view';
 import { formatShortDate, periodMonthLabel } from '../domain/rent-view';
-import { LanguagePill, PortalError, PortalLoading, RentStatusBadge } from './PortalBits';
+import { NavSvgIcon } from './LiquidGlassNav';
+import { PortalError, PortalLoading } from './PortalBits';
 
 interface HomeScreenProps {
   controller: OccupantPortalController;
   tenantName: string;
   onOpenSpaceSheet: () => void;
-  onLogout: () => void | Promise<void>;
 }
 
-export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout }: HomeScreenProps) {
-  const { t } = useTranslation('occupant-portal');
+const PROVIDER_LABELS: Record<MobileMoneyProvider, string> = {
+  WAVE: 'Wave',
+  ORANGE_MONEY: 'Orange Money',
+  FREE_MONEY: 'Free Money',
+};
+
+function StatusIcon({ status }: { status: RentStatus }) {
+  const common = {
+    width: 18,
+    height: 18,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  if (status === 'PAID') {
+    return (
+      <svg {...common}>
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </svg>
+    );
+  }
+  if (status === 'OVERDUE') {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5v.01" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  );
+}
+
+function StatusBadge({ status, label }: { status: RentStatus; label: string }) {
+  const modifier =
+    status === 'PAID'
+      ? 'op-status-badge--paid'
+      : status === 'OVERDUE'
+        ? 'op-status-badge--overdue'
+        : status === 'UPCOMING'
+          ? 'op-status-badge--upcoming'
+          : 'op-status-badge--pending';
+
+  return (
+    <span className={`op-status-badge ${modifier}`}>
+      <StatusIcon status={status} />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScreenProps) {
+  const { t, i18n } = useTranslation('occupant-portal');
   const navigate = useNavigate();
   const {
     loading,
@@ -21,7 +83,12 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout 
     refresh,
     occupant,
     selectedView,
+    spaceViews,
+    selectedLeaseId,
+    selectSpace,
     reminders,
+    receipts,
+    intents,
     hasPendingPayment,
     refreshPending,
   } = controller;
@@ -29,6 +96,9 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout 
   if (loading) return <PortalLoading />;
   if (loadError) return <PortalError onRetry={refresh} />;
   if (!occupant || !selectedView) return <Navigate to="/portal/rejoindre" replace />;
+
+  const locale: SupportedLocale = i18n.language === 'wo' ? 'wo' : 'fr';
+  const toggleLanguage = () => switchAppLocale(locale === 'fr' ? 'wo' : 'fr');
 
   const current = selectedView.current;
   const month = current ? periodMonthLabel(current.installment.periodLabel) : null;
@@ -51,189 +121,360 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout 
       ? current.dueTotalFcfa
       : current.remainingFcfa
     : 0;
+
+  const statusLabel = current
+    ? current.status === 'PAID'
+      ? t('status.paid')
+      : current.status === 'OVERDUE'
+        ? t('status.overdue')
+        : current.status === 'UPCOMING'
+          ? t('status.upcoming')
+          : t('status.due')
+    : '';
+
   const receiptNumber = selectedView.currentReceipt?.receiptNumber;
   const topReminder = reminders[0] ?? null;
 
-  const reminderMessage = topReminder
+  const reminderHeadline = topReminder
+    ? topReminder.kind === 'overdue'
+      ? t('reminders.overdueTitle')
+      : topReminder.daysUntil <= 0
+        ? t('reminders.upcomingToday')
+        : t('home.reminderInDays', { count: topReminder.daysUntil })
+    : t('home.reminderNoneTitle');
+
+  const reminderMobileSentence = topReminder
     ? topReminder.kind === 'overdue'
       ? `${t('reminders.overdueTitle')}. ${t('reminders.overdueText')}`
       : topReminder.daysUntil <= 0
         ? t('reminders.upcomingToday')
         : t('reminders.upcoming', { count: topReminder.daysUntil })
-    : '';
+    : t('home.reminderNoneText');
 
-  function goToReceipt() {
-    if (receiptNumber) navigate(`/portal/recus/${encodeURIComponent(receiptNumber)}`);
-    else navigate('/portal/recus');
+  const reminderWebSentence = topReminder
+    ? topReminder.kind === 'overdue'
+      ? t('reminders.overdueText')
+      : t('home.reminderWebBody', { rent: rentTitle.toLowerCase() })
+    : t('home.reminderNoneText');
+
+  const recentPayments = receipts.slice(0, 2);
+  const spaceDisplayOwner = tenantName || t('common.spaceFallback');
+
+  function handlePrimaryAction() {
+    if (hasPendingPayment) {
+      void refreshPending();
+      return;
+    }
+    if (current?.status === 'PAID') {
+      if (receiptNumber) navigate(`/portal/recus/${encodeURIComponent(receiptNumber)}`);
+      else navigate('/portal/recus');
+      return;
+    }
+    navigate('/portal/payer');
   }
 
+  const primaryLabel = hasPendingPayment
+    ? t('home.refresh')
+    : current?.status === 'PAID'
+      ? t('home.viewReceipt')
+      : t('home.pay');
+
   return (
-    <div className="op-page flex flex-1 flex-col">
-      <header className="op-page-header px-4 pt-5">
-        <div className="op-mobile-toolbar">
+    <div className="op-home-container">
+      {/* ==================== VERSION MOBILE (< 1024 px) ==================== */}
+      <div className="op-home-mobile-only">
+        <header className="op-mobile-header">
+          <div className="min-w-0">
+            <p className="op-mobile-greeting">{t('home.greeting')}</p>
+            <h1 className="op-mobile-name">{occupant.fullName}</h1>
+          </div>
           <button
             type="button"
-            className="op-space-pill min-w-0 flex-1"
-            onClick={onOpenSpaceSheet}
-            aria-haspopup="dialog"
+            className="op-mobile-lang-pill"
+            onClick={toggleLanguage}
+            aria-label={t('lang.label')}
           >
-            <span className="grid min-w-0 flex-1 gap-0.5 text-left">
-              <span className="text-mention text-encre-douce">{t('home.mySpaceLabel')}</span>
-              <span className="op-space-pill-text text-primaire">
-                {selectedView.space.code} · {tenantName || t('common.spaceFallback')}
-              </span>
-            </span>
-            <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true">
-              <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            FR · Wolof
           </button>
-          <LanguagePill />
-        </div>
+        </header>
 
-        <div className="op-home-greeting flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-corps text-encre-douce">{t('home.greeting')}</p>
-            <h1 className="mt-0.5 text-titre-1 text-primaire">{occupant.fullName}</h1>
-          </div>
-        </div>
-      </header>
+        <button
+          type="button"
+          className="op-mobile-space-card"
+          onClick={onOpenSpaceSheet}
+          aria-haspopup="dialog"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="op-mobile-space-label">{t('home.mySpaceLabel')}</span>
+            <span className="op-mobile-space-value">
+              {selectedView.space.code} · {spaceDisplayOwner}
+            </span>
+          </span>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0B3D91"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
 
-      <main className="op-home-grid px-4 pb-6 pt-4">
-        <div className="op-home-primary grid content-start gap-4">
+        <div className="op-mobile-stack">
           {current ? (
             <>
-              <section className="op-rent-card op-apparition" aria-labelledby="op-rent-title">
-                <div className="flex items-start justify-between gap-3">
-                  <h2 id="op-rent-title" className="text-corps-fort text-ciel-50">
+              <section className="op-hero-card" aria-labelledby="op-mobile-rent-title">
+                <div className="op-hero-top">
+                  <h2 id="op-mobile-rent-title" className="op-hero-period">
                     {rentTitle}
                   </h2>
-                  <RentStatusBadge status={current.status} />
+                  <StatusBadge status={current.status} label={statusLabel} />
                 </div>
-                <p className="mt-3 text-montant tabular-nums text-sur-primaire">
-                  {formatMontant(shownAmount)}
-                </p>
-                <p className="mt-1.5 text-corps text-ciel-100">{dueText}</p>
+                <p className="op-hero-amount">{formatMontant(shownAmount)}</p>
+                <p className="op-hero-due">{dueText}</p>
               </section>
 
-              <div className="grid gap-3">
-                {hasPendingPayment && (
-                  <Message ton="attente" titre={t('home.pendingTitle')}>
-                    {t('home.pendingText')}
-                  </Message>
-                )}
+              <button type="button" className="op-btn-primary" onClick={handlePrimaryAction}>
+                {primaryLabel}
+              </button>
 
-                {hasPendingPayment ? (
-                  <Button icone="historique" onClick={() => void refreshPending()}>
-                    {t('home.refresh')}
-                  </Button>
-                ) : current.status === 'PAID' ? (
-                  <Button icone="recu" onClick={goToReceipt}>
-                    {t('home.viewReceipt')}
-                  </Button>
-                ) : (
-                  <Button icone="payer" onClick={() => navigate('/portal/payer')}>
-                    {t('home.pay')}
-                  </Button>
-                )}
-
-                {!hasPendingPayment && current.status === 'PAID' && (
-                  <Message ton="succes" titre={t('home.paidMessage')} />
-                )}
-              </div>
+              {!hasPendingPayment && current.status === 'PAID' && (
+                <div className="op-paid-calm-msg" role="status">
+                  <StatusIcon status="PAID" />
+                  <span>{t('home.paidMessage')}</span>
+                </div>
+              )}
             </>
           ) : (
-            <Card className="grid gap-1">
-              <p className="text-corps-fort text-encre">{t('home.noRentTitle')}</p>
-              <p className="text-corps text-encre-douce">{t('home.noRentText')}</p>
-            </Card>
-          )}
-
-          {topReminder ? (
-            <section
-              className={`op-home-reminder ${
-                topReminder.kind === 'overdue'
-                  ? 'op-home-reminder--overdue'
-                  : 'op-home-reminder--upcoming'
-              }`}
-              aria-label={t('home.remindersTitle')}
-            >
-              <div className="flex items-start gap-3">
-                <Icon nom="rappel" className="mt-0.5 size-6 shrink-0" />
-                <div className="grid min-w-0 flex-1 gap-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      className="op-home-reminder-tab"
-                      onClick={() => navigate('/portal/rappels')}
-                    >
-                      <span>{t('home.remindersTitle')}</span>
-                      <span className="op-home-reminder-badge">{reminders.length}</span>
-                    </button>
-                    <Button
-                      variante="secondaire"
-                      taille="compact"
-                      icone="payer"
-                      onClick={() => navigate('/portal/payer')}
-                    >
-                      {t('reminders.pay')}
-                    </Button>
-                  </div>
-                  <p className="text-corps text-inherit">{reminderMessage}</p>
-                </div>
-              </div>
+            <section className="op-white-card">
+              <p className="op-local-name">{t('home.noRentTitle')}</p>
+              <p className="op-local-meta">{t('home.noRentText')}</p>
             </section>
-          ) : (
-            <button
-              type="button"
-              className="op-reminders-link"
-              onClick={() => navigate('/portal/rappels')}
-            >
-              <span className="inline-flex items-center gap-2.5 text-corps-fort text-primaire">
-                <Icon nom="rappel" className="size-5.5 shrink-0" />
-                <span>{t('home.remindersTitle')}</span>
-              </span>
-              <span className="text-aide text-encre-douce">{t('home.remindersEmptyPill')}</span>
-            </button>
           )}
-        </div>
 
-        <div className="op-home-secondary grid content-start gap-4">
-          <Card as="section" className="grid gap-2">
-            <div className="flex items-start justify-between gap-3">
-              <div className="grid min-w-0 gap-0.5">
-                <span className="text-mention text-encre-douce">{t('home.mySpace')}</span>
-                <h2 className="text-titre-3 text-primaire">
-                  {selectedView.space.code}
-                  <span className="font-normal text-encre-douce"> · {selectedView.space.category}</span>
-                </h2>
-              </div>
-              <span className="shrink-0 text-montant-liste tabular-nums text-encre">
-                {formatMontant(selectedView.space.monthlyRentFcfa)}
-              </span>
+          <button
+            type="button"
+            className="op-mobile-reminder"
+            onClick={() => navigate('/portal/rappels')}
+          >
+            <span className="shrink-0 text-[#0B3D91]" aria-hidden="true">
+              <NavSvgIcon id="rappels" size={24} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="op-mobile-reminder-title">{t('home.remindersTitle')}</span>
+              <span className="op-mobile-reminder-text">{reminderMobileSentence}</span>
+            </span>
+          </button>
+
+          <section className="op-white-card" aria-labelledby="op-mobile-local-title">
+            <p id="op-mobile-local-title" className="op-local-kicker">
+              {t('home.mySpace')}
+            </p>
+            <div className="op-local-row">
+              <p className="op-local-name">{selectedView.space.code}</p>
+              <p className="op-local-amount">{formatMontant(selectedView.space.monthlyRentFcfa)}</p>
             </div>
-            {selectedView.site || selectedView.zone ? (
-              <div className="grid gap-0.5 text-aide text-encre-douce">
-                {selectedView.site && (
-                  <p>
-                    {selectedView.site.name} · {selectedView.site.city}
-                  </p>
-                )}
-                {selectedView.zone && <p>{selectedView.zone.name}</p>}
-              </div>
-            ) : (
-              <p className="text-aide text-encre-douce">{t('common.addressUnknown')}</p>
-            )}
-          </Card>
-
-          <p className="px-1 text-[1rem] leading-6 text-encre-douce">{t('home.privacy')}</p>
-
-          <div className="op-mobile-only">
-            <button type="button" className="op-logout" onClick={() => void onLogout()}>
-              {t('home.logout')}
-            </button>
-          </div>
+            <p className="op-local-meta">{t('home.localProtectedMeta')}</p>
+          </section>
         </div>
-      </main>
+      </div>
+
+      {/* ==================== VERSION WEB (>= 1024 px) ==================== */}
+      <div className="op-home-web-only">
+        <header className="op-web-header">
+          <div className="min-w-0">
+            <p className="op-web-greeting">{t('home.greeting')}</p>
+            <h1 className="op-web-name">{occupant.fullName}</h1>
+          </div>
+          <button
+            type="button"
+            className="op-btn-secondary op-web-reminders-btn"
+            onClick={() => navigate('/portal/rappels')}
+          >
+            <NavSvgIcon id="rappels" size={24} />
+            <span>{t('home.remindersTitle')}</span>
+          </button>
+        </header>
+
+        <div className="op-web-grid">
+          <div className="op-web-left">
+            {current ? (
+              <section className="op-hero-card" aria-labelledby="op-web-rent-title">
+                <div className="min-w-0">
+                  <div className="op-hero-top">
+                    <h2 id="op-web-rent-title" className="op-hero-period">
+                      {rentTitle}
+                    </h2>
+                    <StatusBadge status={current.status} label={statusLabel} />
+                  </div>
+                  <p className="op-hero-amount">{formatMontant(shownAmount)}</p>
+                  <p className="op-hero-due">{dueText}</p>
+                  {!hasPendingPayment && current.status === 'PAID' && (
+                    <p className="mt-2 text-base font-semibold text-[#7FE7D6]">
+                      {t('home.paidMessage')}
+                    </p>
+                  )}
+                </div>
+                <button type="button" className="op-btn-white" onClick={handlePrimaryAction}>
+                  {primaryLabel}
+                </button>
+              </section>
+            ) : (
+              <section className="op-white-card">
+                <p className="op-local-name">{t('home.noRentTitle')}</p>
+                <p className="op-local-meta">{t('home.noRentText')}</p>
+              </section>
+            )}
+
+            <div className="op-web-subgrid">
+              <section className="op-white-card" aria-labelledby="op-web-reminders-title">
+                <h2 id="op-web-reminders-title" className="op-card-title">
+                  {t('home.remindersTitle')}
+                </h2>
+                <div className="op-web-reminder-box">
+                  <span className="shrink-0 text-[#0B3D91]" aria-hidden="true">
+                    <NavSvgIcon id="rappels" size={24} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="op-web-reminder-when">{reminderHeadline}</p>
+                    <p className="op-web-reminder-body">{reminderWebSentence}</p>
+                  </div>
+                </div>
+                <p className="op-web-reminder-note">{t('home.remindersStopNote')}</p>
+              </section>
+
+              <section className="op-white-card" aria-labelledby="op-web-payments-title">
+                <h2 id="op-web-payments-title" className="op-card-title">
+                  {t('home.recentPaymentsTitle')}
+                </h2>
+                {recentPayments.length === 0 ? (
+                  <p className="op-problem-text">{t('home.recentPaymentsEmpty')}</p>
+                ) : (
+                  <div className="op-payments-list">
+                    {recentPayments.map((receipt) => {
+                      const inst = selectedView.installments.find(
+                        (item) => item.installment.id === receipt.installmentId
+                      );
+                      const periodMonth = inst
+                        ? periodMonthLabel(inst.installment.periodLabel)
+                        : null;
+                      const periodTitle = periodMonth
+                        ? periodMonth.charAt(0).toUpperCase() + periodMonth.slice(1)
+                        : receipt.receiptNumber;
+                      const intent = intents.find((item) => item.id === receipt.paymentIntentId);
+                      const providerName = intent ? PROVIDER_LABELS[intent.provider] : 'Mobile Money';
+
+                      return (
+                        <div key={receipt.id} className="op-payment-row">
+                          <div className="min-w-0">
+                            <p className="op-payment-period">{periodTitle}</p>
+                            <p className="op-payment-meta">
+                              {formatShortDate(new Date(receipt.issuedAt))} · {providerName}
+                            </p>
+                          </div>
+                          <div className="op-payment-right">
+                            <span className="op-payment-amount">
+                              {formatMontant(receipt.amountPaidFcfa)}
+                            </span>
+                            <StatusBadge status="PAID" label={t('status.paid')} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          </div>
+
+          <aside className="op-web-right">
+            <section className="op-white-card" aria-labelledby="op-web-local-title">
+              <p id="op-web-local-title" className="op-local-kicker">
+                {t('home.mySpace')}
+              </p>
+              <div className="op-local-row">
+                <p className="op-local-name">{selectedView.space.code}</p>
+                <p className="op-local-amount">{formatMontant(selectedView.space.monthlyRentFcfa)}</p>
+              </div>
+              <p className="op-local-meta">{t('home.monthlyRent')}</p>
+            </section>
+
+            <section className="op-white-card" aria-labelledby="op-web-spaces-title">
+              <h2 id="op-web-spaces-title" className="op-card-title">
+                {t('home.spaceSheetTitle')}
+              </h2>
+              <div className="op-spaces-stack">
+                {spaceViews.map((view) => {
+                  const isActive = view.lease.id === selectedLeaseId;
+                  const cityLabel = view.site?.city ?? '';
+                  return (
+                    <button
+                      key={view.lease.id}
+                      type="button"
+                      className={`op-space-item ${isActive ? 'op-space-item--active' : ''}`}
+                      onClick={() => selectSpace(view.lease.id)}
+                    >
+                      <span className="min-w-0">
+                        <span className="op-space-item-name">{view.space.code}</span>
+                        <span className="op-space-item-meta">
+                          {spaceDisplayOwner}
+                          {cityLabel ? ` · ${cityLabel}` : ''}
+                        </span>
+                      </span>
+                      {isActive && (
+                        <span className="op-status-badge op-status-badge--paid">
+                          <StatusIcon status="PAID" />
+                          <span>{t('home.activeSpaceBadge')}</span>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                className="op-btn-secondary w-full"
+                onClick={() => navigate('/portal/rejoindre')}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>{t('home.addWithCode')}</span>
+              </button>
+            </section>
+
+            <section className="op-white-card" aria-labelledby="op-web-problem-title">
+              <h2 id="op-web-problem-title" className="op-card-title">
+                {t('home.problemTitle')}
+              </h2>
+              <p className="op-problem-text">{t('home.problemText')}</p>
+              <button
+                type="button"
+                className="op-btn-secondary w-full"
+                onClick={() => navigate('/portal/signaler')}
+              >
+                <NavSvgIcon id="signaler" size={24} />
+                <span>{t('nav.report')}</span>
+              </button>
+            </section>
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }
