@@ -30,6 +30,13 @@ const STATUS_LABELS: Record<TenantSubscription['status'], string> = {
   SUSPENDED: 'Suspendu',
 };
 
+const STATUS_CLASSES: Record<TenantSubscription['status'], string> = {
+  TRIAL: 'bg-attente-doux text-attente',
+  ACTIVE: 'bg-succes-doux text-succes-texte',
+  EXPIRED: 'bg-alerte-doux text-alerte',
+  SUSPENDED: 'bg-ardoise-100 text-encre-douce',
+};
+
 const PAYMENT_STATUS_LABELS: Record<PlatformPaymentStatus, string> = {
   PENDING: 'En attente',
   SUCCEEDED: 'Réussi',
@@ -234,21 +241,23 @@ export function SaasTenantDetailPage() {
     : false;
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Link to="/saas/tenants" className="text-sm font-semibold text-lien">← Espaces clients</Link>
-          {data && (
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-bold text-encre">{data.tenant.name}</h1>
-              <span className="rounded-full bg-ardoise-100 px-3 py-1 text-sm font-semibold text-encre-douce">{STATUS_LABELS[status]}</span>
-            </div>
-          )}
-        </div>
+    <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
+      <header className="rounded-2xl border border-bordure bg-carte p-5 shadow-sm sm:p-6">
+        <Link to="/saas/tenants" className="text-sm font-semibold text-lien">← Espaces clients</Link>
         {data && (
-          <Button taille="compact" variante="secondaire" onClick={() => { setSupportReason(''); setSupportDialogOpen(true); }}>
-            Assistance lecture seule
-          </Button>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-encre-douce">Fiche client</p>
+              <div className="mt-1 flex flex-wrap items-center gap-3">
+                <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight text-encre sm:text-3xl">{data.tenant.name}</h1>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_CLASSES[status]}`}>{STATUS_LABELS[status]}</span>
+              </div>
+              <p className="mt-1 text-sm text-encre-douce">{data.tenant.slug}</p>
+            </div>
+            <Button taille="compact" variante="secondaire" onClick={() => { setSupportReason(''); setSupportDialogOpen(true); }}>
+              Assistance lecture seule
+            </Button>
+          </div>
         )}
       </header>
 
@@ -263,35 +272,33 @@ export function SaasTenantDetailPage() {
       {data && (
         <>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card as="section" className="space-y-4 p-4 sm:p-5">
-              <div>
-                <h2 className="font-bold text-encre">Informations de l’espace</h2>
-                <p className="mt-1 text-sm text-encre-douce">{data.tenant.slug} · Créé le {formatDate(data.tenant.createdAt)}</p>
+            <Card as="section" className="space-y-4 p-4 sm:p-5" aria-labelledby="tenant-info-title">
+              <div className="border-b border-bordure pb-3">
+                <h2 id="tenant-info-title" className="text-lg font-bold text-encre">Informations du client</h2>
+                <p className="mt-1 text-xs text-encre-douce">Créé le {formatDate(data.tenant.createdAt)}</p>
               </div>
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                <div><dt className="text-encre-douce">Propriétaire</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.fullName ?? 'Non renseigné'}</dd></div>
-                <div><dt className="text-encre-douce">Téléphone</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.phone ?? 'Non renseigné'}</dd></div>
-                <div><dt className="text-encre-douce">Type d’organisation</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.type}</dd></div>
-                <div><dt className="text-encre-douce">Localité</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.region ?? 'Non renseignée'}</dd></div>
-                <div><dt className="text-encre-douce">Statut du compte</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.status === 'ACTIVE' ? 'Ouvert' : 'Suspendu'}</dd></div>
+              <dl className="grid gap-x-5 gap-y-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-xs font-medium text-encre-douce">Propriétaire</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.fullName ?? 'Non renseigné'}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Téléphone</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.phone ?? 'Non renseigné'}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Type d’organisation</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.type}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Localité</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.region ?? 'Non renseignée'}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Statut du compte</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.status === 'ACTIVE' ? 'Ouvert' : 'Suspendu'}</dd></div>
               </dl>
             </Card>
 
-            <Card as="section" className="space-y-4 p-4 sm:p-5">
-              <div>
-                <h2 className="font-bold text-encre">Abonnement</h2>
-                <p className="mt-1 text-sm text-encre-douce">Offre et limites appliquées à cet espace.</p>
+            <Card as="section" className="space-y-4 p-4 sm:p-5" aria-labelledby="tenant-subscription-title">
+              <div className="border-b border-bordure pb-3">
+                <h2 id="tenant-subscription-title" className="text-lg font-bold text-encre">Abonnement</h2>
               </div>
-              <p className="text-lg font-bold text-primaire">{currentPlan?.name ?? data.tenant.plan}</p>
-              <p className="text-sm text-encre-douce">
-                {data.tenant.maxSpacesQuota} locaux maximum · {data.tenant.maxAgentsQuota} membres maximum
-              </p>
-              {data.subscription && (
-                <p className="text-sm text-encre-douce">
-                  {data.subscription.status === 'TRIAL' ? 'Essai commencé' : 'Souscription commencée'} le {formatDate(data.subscription.startsAt)}
-                  {data.subscription.endsAt ? ` · Fin prévue le ${formatDate(data.subscription.endsAt)}` : ''}
-                </p>
-              )}
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <p className="text-xl font-bold text-primaire">{currentPlan?.name ?? data.tenant.plan}</p>
+                {currentPlan && <p className="text-sm font-semibold text-encre">{formatFcfa(currentPlan.priceFcfa)} <span className="font-normal text-encre-douce">/ {currentPlan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}</span></p>}
+              </div>
+              <dl className="grid grid-cols-2 gap-3 rounded-xl bg-fond p-3 text-sm">
+                <div><dt className="text-xs text-encre-douce">Locaux maximum</dt><dd className="mt-0.5 font-semibold text-encre">{data.tenant.maxSpacesQuota}</dd></div>
+                <div><dt className="text-xs text-encre-douce">Membres maximum</dt><dd className="mt-0.5 font-semibold text-encre">{data.tenant.maxAgentsQuota}</dd></div>
+              </dl>
+              {data.subscription && <p className="text-xs text-encre-douce">{data.subscription.status === 'TRIAL' ? 'Essai commencé' : 'Souscription commencée'} le {formatDate(data.subscription.startsAt)}{data.subscription.endsAt ? ` · Fin prévue le ${formatDate(data.subscription.endsAt)}` : ''}</p>}
               {data.subscription && (
                 <div className="flex flex-col gap-3 border-t border-bordure pt-4 sm:flex-row sm:items-end">
                   <SelectField
@@ -311,8 +318,8 @@ export function SaasTenantDetailPage() {
           <Card as="section" className="space-y-4 p-4 sm:p-5" aria-labelledby="tenant-modules-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 id="tenant-modules-title" className="font-bold text-encre">Modules activés</h2>
-                <p className="mt-1 text-sm text-encre-douce">Fonctionnalités autorisées pour cet espace client.</p>
+                <h2 id="tenant-modules-title" className="text-lg font-bold text-encre">Modules activés</h2>
+                <p className="mt-1 text-xs text-encre-douce">Fonctionnalités autorisées pour cet espace client.</p>
               </div>
               <Button taille="compact" variante="secondaire" disabled={isSaving || !modulesChanged} onClick={() => setModulesDialogOpen(true)}>
                 Enregistrer les modules
@@ -335,8 +342,8 @@ export function SaasTenantDetailPage() {
           <Card as="section" className="space-y-3 p-4 sm:p-5" aria-labelledby="tenant-payments-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 id="tenant-payments-title" className="font-bold text-encre">Paiements associés (démo)</h2>
-                <p className="mt-1 text-sm text-encre-douce">Règlements d’abonnement rattachés à ce client.</p>
+                <h2 id="tenant-payments-title" className="text-lg font-bold text-encre">Paiements associés</h2>
+                <p className="mt-1 text-xs text-encre-douce">Transactions d’abonnement</p>
               </div>
               <Link to={`/saas/payments?tenantId=${data.tenant.id}`} className="text-sm font-semibold text-lien">
                 Voir dans Paiements →
@@ -347,7 +354,7 @@ export function SaasTenantDetailPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[540px] border-collapse text-left text-sm">
-                  <thead className="bg-fond text-xs uppercase tracking-wide text-encre-douce">
+                  <thead className="bg-[#e8f5ff] text-xs uppercase tracking-wide text-[#536579]">
                     <tr>
                       <th className="px-3 py-2">Date</th>
                       <th className="px-3 py-2">Moyen</th>
@@ -371,7 +378,7 @@ export function SaasTenantDetailPage() {
           </Card>
 
           <Card as="section" className="p-4 sm:p-5" aria-labelledby="tenant-history-title">
-            <h2 id="tenant-history-title" className="font-bold text-encre">Historique</h2>
+            <h2 id="tenant-history-title" className="border-b border-bordure pb-3 text-lg font-bold text-encre">Historique</h2>
             {timeline.length === 0 ? (
               <p className="mt-3 text-sm text-encre-douce">Aucun événement enregistré.</p>
             ) : (
