@@ -29,6 +29,31 @@ const fieldClass = 'min-h-11 w-full rounded-xl border border-bordure-champ bg-ca
 const labelClass = 'grid gap-1.5 text-xs font-semibold text-encre-douce';
 const optionalInteger = (value: string) => value.trim() ? Number(value) : null;
 
+function PlanMultiSelect({ label, plans, value, onChange }: {
+  label: string;
+  plans: SubscriptionPlan[];
+  value: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const selected = plans.filter((plan) => value.includes(plan.id));
+  return <details className="group relative md:col-span-2">
+    <summary className={`${labelClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+      <span>{label}</span>
+      <span className={`${fieldClass} flex items-center justify-between gap-3`}>
+        <span className="truncate text-encre">{selected.length ? selected.map((plan) => plan.name).join(', ') : 'Sélectionner les offres'}</span>
+        <span className="shrink-0 text-encre-douce">{selected.length} sélectionnée(s)⌄</span>
+      </span>
+    </summary>
+    <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border border-bordure bg-carte p-2 shadow-lg">
+      {plans.map((plan) => <label key={plan.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-encre hover:bg-fond">
+        <input type="checkbox" className="size-4 accent-primaire" checked={value.includes(plan.id)} onChange={(event) => onChange(event.target.checked ? [...value, plan.id] : value.filter((id) => id !== plan.id))} />
+        <span className="min-w-0 flex-1">{plan.name}</span>
+        <span className="shrink-0 text-xs text-encre-douce">{plan.priceFcfa.toLocaleString('fr-SN')} FCFA</span>
+      </label>)}
+    </div>
+  </details>;
+}
+
 export function SaasPromotionsPage() {
   const { listPromotions, savePromotion, listPromoCodes, savePromoCode, listPlans } = useSaasTenants();
   const [promotions, setPromotions] = useState<PlatformPromotion[]>([]);
@@ -134,7 +159,7 @@ export function SaasPromotionsPage() {
         <label className={labelClass}>Limite par client (vide = illimitée)<input className={fieldClass} type="number" min="1" step="1" value={promotionDraft.perClientLimit} onChange={(e) => setPromotionDraft({ ...promotionDraft, perClientLimit: e.target.value })} /></label>
         <label className={labelClass}>Début<input className={fieldClass} type="datetime-local" required value={promotionDraft.startsAt} onChange={(e) => setPromotionDraft({ ...promotionDraft, startsAt: e.target.value })} /></label>
         <label className={labelClass}>Fin (facultative)<input className={fieldClass} type="datetime-local" min={promotionDraft.startsAt} value={promotionDraft.endsAt} onChange={(e) => setPromotionDraft({ ...promotionDraft, endsAt: e.target.value })} /></label>
-        <fieldset className="grid gap-2 md:col-span-2"><legend className="mb-2 text-xs font-semibold text-encre-douce">Offres concernées</legend>{plans.map((plan) => <label key={plan.id} className="flex min-h-10 items-center gap-2 text-sm text-encre"><input type="checkbox" checked={promotionDraft.planIds.includes(plan.id)} onChange={(e) => setPromotionDraft({ ...promotionDraft, planIds: e.target.checked ? [...promotionDraft.planIds, plan.id] : promotionDraft.planIds.filter((id) => id !== plan.id) })} />{plan.name} · {plan.priceFcfa.toLocaleString('fr-SN')} FCFA</label>)}</fieldset>
+        <PlanMultiSelect label="Offres concernées" plans={plans} value={promotionDraft.planIds} onChange={(planIds) => setPromotionDraft({ ...promotionDraft, planIds })} />
         <div className="flex gap-2 md:col-span-2"><Button type="submit">Aperçu et confirmer</Button><Button type="button" variante="secondaire" onClick={() => setPromotionDraft(null)}>Annuler</Button></div>
       </> : codeDraft && <>
         <h2 className="text-lg font-bold text-encre md:col-span-2">{codeDraft.id ? 'Modifier le code' : 'Nouveau code promo autonome'}</h2>
@@ -142,7 +167,7 @@ export function SaasPromotionsPage() {
         <label className={labelClass}>Type de réduction<select className={fieldClass} value={codeDraft.discountType} onChange={(e) => setCodeDraft({ ...codeDraft, discountType: e.target.value as CodeDraft['discountType'] })}><option value="PERCENTAGE">Pourcentage</option><option value="FIXED_AMOUNT">Montant fixe en FCFA</option></select></label>
         <label className={labelClass}>Réduction {codeDraft.discountType === 'PERCENTAGE' ? '(%)' : '(FCFA)'}<input className={fieldClass} type="number" min="0.01" step={codeDraft.discountType === 'PERCENTAGE' ? '0.01' : '1'} required value={codeDraft.discountValue} onChange={(e) => setCodeDraft({ ...codeDraft, discountValue: e.target.value })} /></label>
         <label className={labelClass}>Statut<select className={fieldClass} value={codeDraft.status} onChange={(e) => setCodeDraft({ ...codeDraft, status: e.target.value as CodeDraft['status'] })}>{(['ACTIVE','PAUSED','ARCHIVED'] as const).map((status) => <option key={status} value={status}>{status}</option>)}</select></label>
-        <fieldset className="grid gap-2 md:col-span-2"><legend className="mb-1 text-xs font-semibold text-encre-douce">Offres concernées par ce code</legend>{plans.map((plan) => <label key={plan.id} className="flex min-h-10 items-center gap-2 text-sm text-encre"><input type="checkbox" checked={codeDraft.planIds.includes(plan.id)} onChange={(e) => setCodeDraft({ ...codeDraft, planIds: e.target.checked ? [...codeDraft.planIds, plan.id] : codeDraft.planIds.filter((id) => id !== plan.id) })} />{plan.name} · {plan.priceFcfa.toLocaleString('fr-SN')} FCFA</label>)}</fieldset>
+        <PlanMultiSelect label="Offres concernées par ce code" plans={plans} value={codeDraft.planIds} onChange={(planIds) => setCodeDraft({ ...codeDraft, planIds })} />
         <label className={labelClass}>Limite totale (vide = illimitée)<input className={fieldClass} type="number" min="1" step="1" value={codeDraft.maxRedemptions} onChange={(e) => setCodeDraft({ ...codeDraft, maxRedemptions: e.target.value })} /></label>
         <label className={labelClass}>Limite par client (vide = illimitée)<input className={fieldClass} type="number" min="1" step="1" value={codeDraft.perClientLimit} onChange={(e) => setCodeDraft({ ...codeDraft, perClientLimit: e.target.value })} /></label>
         <label className={labelClass}>Début<input className={fieldClass} type="datetime-local" required value={codeDraft.startsAt} onChange={(e) => setCodeDraft({ ...codeDraft, startsAt: e.target.value })} /></label>
