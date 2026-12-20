@@ -223,12 +223,6 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout 
             ) : (
               <p className="text-aide text-encre-douce">{t('common.addressUnknown')}</p>
             )}
-            <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-bordure pt-2.5">
-              <span className="text-aide text-encre-douce">{t('home.monthlyRent')}</span>
-              <span className="text-corps-fort tabular-nums text-encre">
-                {formatMontant(selectedView.space.monthlyRentFcfa)}
-              </span>
-            </div>
           </Card>
 
           <p className="px-1 text-[1rem] leading-6 text-encre-douce">{t('home.privacy')}</p>
