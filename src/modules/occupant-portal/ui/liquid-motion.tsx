@@ -1,7 +1,7 @@
 /* =====================================================================
    Portail occupant — mouvement « liquide »
    Tokens, appui/ondulation des boutons, transitions d'étapes et compteur.
-   Uniquement transform / opacity / clip-path / filter (+ border-radius
+   Uniquement transform / opacity / clip-path (+ border-radius
    du disque de réussite, explicitement demandé).
    ===================================================================== */
 
@@ -49,6 +49,25 @@ export function usePrefersReducedMotion(): boolean {
   }, []);
 
   return reduced;
+}
+
+/** Suit une media query sans flash au premier rendu (le portail est rendu côté client). */
+export function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia(query).matches;
+  });
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, [query]);
+
+  return matches;
 }
 
 /* ---------------------------------------------------------------------
@@ -363,15 +382,14 @@ export function useStepStage(initial: number, reduced: boolean): StepStage {
         return;
       }
 
-      el.style.willChange = 'transform, opacity, filter';
+      el.style.willChange = 'transform, opacity';
       const main = el.animate(
         [
           {
             transform: `translate3d(${dir > 0 ? 32 : -32}px, 0, 0)`,
             opacity: 0,
-            filter: 'blur(2px)',
           },
-          { transform: 'translate3d(0, 0, 0)', opacity: 1, filter: 'blur(0px)' },
+          { transform: 'translate3d(0, 0, 0)', opacity: 1 },
         ],
         { duration: T_STEP, easing: EASE_LIQUID, fill: 'backwards' }
       );
@@ -442,7 +460,6 @@ export function useStepStage(initial: number, reduced: boolean): StepStage {
           ? {
               transform: getComputedStyle(el).transform,
               opacity: Number(getComputedStyle(el).opacity),
-              filter: getComputedStyle(el).filter,
             }
           : null;
         cancelAnims();
@@ -464,15 +481,14 @@ export function useStepStage(initial: number, reduced: boolean): StepStage {
           }
           return;
         }
-        el.style.willChange = 'transform, opacity, filter';
+        el.style.willChange = 'transform, opacity';
         const back = el.animate(
           [
             {
               transform: captured.transform === 'none' ? 'translate3d(0,0,0)' : captured.transform,
               opacity: captured.opacity,
-              filter: captured.filter === 'none' ? 'blur(0px)' : captured.filter,
             },
-            { transform: 'translate3d(0, 0, 0)', opacity: 1, filter: 'blur(0px)' },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 },
           ],
           { duration: 320, easing: EASE_LIQUID }
         );
@@ -507,14 +523,13 @@ export function useStepStage(initial: number, reduced: boolean): StepStage {
         swapToTarget(token);
         return;
       }
-      el.style.willChange = 'transform, opacity, filter';
+      el.style.willChange = 'transform, opacity';
       const out = el.animate(
         [
-          { transform: 'translate3d(0, 0, 0)', opacity: 1, filter: 'blur(0px)' },
+          { transform: 'translate3d(0, 0, 0)', opacity: 1 },
           {
             transform: `translate3d(${dir > 0 ? -24 : 24}px, 0, 0)`,
             opacity: 0,
-            filter: 'blur(2px)',
           },
         ],
         { duration: T_EXIT, easing: EASE_OUT, fill: 'forwards' }
