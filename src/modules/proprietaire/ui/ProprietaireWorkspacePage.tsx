@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -10,6 +10,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Receipt,
   ShieldCheck,
   SlidersHorizontal,
@@ -26,7 +27,7 @@ import type {
   SetupPort,
 } from '@core/contracts/ports';
 import { getActiveLocale, switchAppLocale } from '@core/i18n';
-import { Button, Card, EmptyState, LanguageSwitch } from '@shared/design-system';
+import { Button, Card, EmptyState, Field, LanguageSwitch, Message, Modal } from '@shared/design-system';
 import { ProprietaireBiensPage } from './ProprietaireBiensPage';
 import { ProprietaireDashboardPage } from './ProprietaireDashboardPage';
 import { ProprietaireEncaissementPage } from './ProprietaireEncaissementPage';
@@ -114,19 +115,81 @@ export function ProprietaireWorkspacePage({
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  type OwnerProfile = {
+    fullName: string;
+    phone: string;
+    email: string;
+    organization: string;
+    nationalId: string;
+  };
+
+  const profileStorageKey = `samaplace:proprietaire:profile:v1:${ctx.tenantId ?? 'default'}`;
+  const [profile, setProfile] = useState<OwnerProfile>(() => {
+    const fallback: OwnerProfile = {
+      fullName: ownerName,
+      phone: '',
+      email: '',
+      organization: '',
+      nationalId: '',
+    };
+    if (typeof window === 'undefined') return fallback;
+    try {
+      const raw = window.localStorage.getItem(profileStorageKey);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw) as Partial<OwnerProfile>;
+      return {
+        fullName: parsed.fullName?.trim() || ownerName,
+        phone: parsed.phone ?? '',
+        email: parsed.email ?? '',
+        organization: parsed.organization ?? '',
+        nationalId: parsed.nationalId ?? '',
+      };
+    } catch {
+      return fallback;
+    }
+  });
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileDraft, setProfileDraft] = useState<OwnerProfile>(profile);
+  const [profileSaved, setProfileSaved] = useState(false);
+
   useEffect(() => {
     sessionStorage.removeItem('samaplace:next_route');
   }, []);
 
+  const displayOwnerName = profile.fullName.trim() || ownerName;
   const allSidebarItems = SIDEBAR_GROUPS.flatMap((group) => group.items);
   const toggleLabel = collapsed ? t('workspace.expandMenu') : t('workspace.collapseMenu');
   const initials =
-    ownerName
+    displayOwnerName
       .split(/\s+/)
       .slice(0, 2)
       .map((part) => part[0] ?? '')
       .join('')
       .toUpperCase() || 'PR';
+
+  function openProfileModal() {
+    setProfileDraft(profile);
+    setProfileSaved(false);
+    setProfileOpen(true);
+  }
+
+  function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next: OwnerProfile = {
+      fullName: profileDraft.fullName.trim() || ownerName,
+      phone: profileDraft.phone.trim(),
+      email: profileDraft.email.trim(),
+      organization: profileDraft.organization.trim(),
+      nationalId: profileDraft.nationalId.trim(),
+    };
+    setProfile(next);
+    try {
+      window.localStorage.setItem(profileStorageKey, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+    setProfileSaved(true);
+  }
 
   function selectSection(next: OwnerSection) {
     setSection(next);
@@ -247,19 +310,27 @@ export function ProprietaireWorkspacePage({
               collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'
             }`}
           >
-            <div
-              className={`flex min-w-0 items-center rounded-xl bg-fond p-2 ${
+            <button
+              type="button"
+              onClick={openProfileModal}
+              aria-label={t('workspace.profile.editButton')}
+              title={t('workspace.profile.editButton')}
+              className={`flex w-full min-w-0 items-center rounded-xl bg-fond p-2 text-left transition hover:bg-accent-doux ${
                 collapsed ? 'justify-center' : 'gap-2.5'
               }`}
-              title={collapsed ? ownerName : undefined}
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primaire text-xs font-bold text-sur-primaire">
                 {initials}
               </span>
               {!collapsed && (
-                <span className="min-w-0 truncate text-xs font-semibold text-encre">{ownerName}</span>
+                <>
+                  <span className="min-w-0 flex-1 truncate text-xs font-semibold text-encre">
+                    {displayOwnerName}
+                  </span>
+                  <Pencil size={14} className="shrink-0 text-primaire" aria-hidden="true" />
+                </>
               )}
-            </div>
+            </button>
             <div className={`flex ${collapsed ? 'flex-col' : 'items-center'} gap-1`}>
               <button
                 type="button"
@@ -307,9 +378,16 @@ export function ProprietaireWorkspacePage({
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="hidden max-w-52 truncate text-xs font-medium text-encre-douce lg:inline">
-                  {ownerName}
-                </span>
+                <button
+                  type="button"
+                  onClick={openProfileModal}
+                  aria-label={t('workspace.profile.editButton')}
+                  title={t('workspace.profile.editButton')}
+                  className="hidden max-w-56 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-primaire transition hover:bg-accent-doux lg:inline-flex"
+                >
+                  <span className="truncate">{displayOwnerName}</span>
+                  <Pencil size={13} className="shrink-0" aria-hidden="true" />
+                </button>
                 <LanguageSwitch
                   value={locale}
                   onChange={switchAppLocale}
@@ -423,6 +501,61 @@ export function ProprietaireWorkspacePage({
           </main>
         </div>
       </div>
+
+      <Modal
+        open={profileOpen}
+        titre={t('workspace.profile.modalTitle')}
+        closeLabel={t('properties.close')}
+        onClose={() => setProfileOpen(false)}
+      >
+        <form onSubmit={handleSaveProfile} className="grid gap-3">
+          {profileSaved && (
+            <Message ton="succes" titre={tCommon('feedback.successTitle')}>
+              {t('workspace.profile.savedNotice')}
+            </Message>
+          )}
+          <Field
+            libelle={t('workspace.profile.fullName')}
+            required
+            maxLength={100}
+            value={profileDraft.fullName}
+            onChange={(event) => setProfileDraft({ ...profileDraft, fullName: event.target.value })}
+          />
+          <Field
+            libelle={t('workspace.profile.phone')}
+            maxLength={30}
+            value={profileDraft.phone}
+            onChange={(event) => setProfileDraft({ ...profileDraft, phone: event.target.value })}
+          />
+          <Field
+            type="email"
+            libelle={t('workspace.profile.email')}
+            maxLength={120}
+            value={profileDraft.email}
+            onChange={(event) => setProfileDraft({ ...profileDraft, email: event.target.value })}
+          />
+          <Field
+            libelle={t('workspace.profile.organization')}
+            maxLength={100}
+            value={profileDraft.organization}
+            onChange={(event) => setProfileDraft({ ...profileDraft, organization: event.target.value })}
+          />
+          <Field
+            libelle={t('workspace.profile.nationalId')}
+            maxLength={50}
+            value={profileDraft.nationalId}
+            onChange={(event) => setProfileDraft({ ...profileDraft, nationalId: event.target.value })}
+          />
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <Button type="button" taille="compact" variante="secondaire" onClick={() => setProfileOpen(false)}>
+              {t('workspace.profile.cancel')}
+            </Button>
+            <Button type="submit" taille="compact">
+              {t('workspace.profile.save')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

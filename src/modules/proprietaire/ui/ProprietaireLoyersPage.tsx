@@ -385,10 +385,15 @@ export function ProprietaireLoyersPage({
           <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('loyers.subtitle')}</p>
         </div>
         {filteredRows.length > 0 && (
-          <Button taille="compact" variante="secondaire" onClick={handleExportCsv}>
-            <Download size={16} aria-hidden="true" />
-            <span>{t('loyers.exportCsv')}</span>
-          </Button>
+          <button
+            type="button"
+            aria-label={t('loyers.exportCsv')}
+            title={t('loyers.exportCsv')}
+            onClick={handleExportCsv}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
+          >
+            <Download size={18} aria-hidden="true" />
+          </button>
         )}
       </header>
 

@@ -364,10 +364,15 @@ export function ProprietaireRetardsPage({
           <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('retards.subtitle')}</p>
         </div>
         {filteredGroups.length > 0 && (
-          <Button taille="compact" variante="secondaire" onClick={handleExportCsv}>
-            <Download size={16} aria-hidden="true" />
-            <span>{t('retards.exportCsv')}</span>
-          </Button>
+          <button
+            type="button"
+            aria-label={t('retards.exportCsv')}
+            title={t('retards.exportCsv')}
+            onClick={handleExportCsv}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
+          >
+            <Download size={18} aria-hidden="true" />
+          </button>
         )}
       </header>
 

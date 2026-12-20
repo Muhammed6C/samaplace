@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, FileSpreadsheet } from 'lucide-react';
+import { Download, FileSpreadsheet, X } from 'lucide-react';
 import type { Space, Zone } from '@core/contracts/domain-types';
 import type { ExecutionContext, SetupPort } from '@core/contracts/ports';
 import {
@@ -191,35 +191,43 @@ export function ProprietaireImportPage({ ctx, setupPort }: ProprietaireImportPag
           <h1 className="text-titre-1 font-extrabold text-primaire">{t('import.title')}</h1>
           <p className="mt-1 max-w-2xl text-corps text-encre-douce">{t('import.subtitle')}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            taille="compact"
-            variante="secondaire"
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            aria-label={t('import.loadSample')}
+            title={t('import.loadSample')}
             onClick={() => {
               setError(null);
               setNotice(null);
               setRawText(SAMPLE_SPACES_CSV);
             }}
+            className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
           >
             <FileSpreadsheet size={18} aria-hidden="true" />
-            <span>{t('import.loadSample')}</span>
-          </Button>
-          <Button taille="compact" variante="secondaire" onClick={handleDownloadSample}>
+          </button>
+          <button
+            type="button"
+            aria-label={t('import.downloadSample')}
+            title={t('import.downloadSample')}
+            onClick={handleDownloadSample}
+            className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
+          >
             <Download size={18} aria-hidden="true" />
-            <span>{t('import.downloadSample')}</span>
-          </Button>
+          </button>
           {rawText && (
-            <Button
-              taille="compact"
-              variante="discret"
+            <button
+              type="button"
+              aria-label={t('import.clearPreview')}
+              title={t('import.clearPreview')}
               onClick={() => {
                 setRawText('');
                 setError(null);
                 setNotice(null);
               }}
+              className="inline-flex size-11 items-center justify-center rounded-bouton bg-alerte-doux text-alerte transition hover:bg-corail-100"
             >
-              <span>{t('import.clearPreview')}</span>
-            </Button>
+              <X size={18} aria-hidden="true" />
+            </button>
           )}
         </div>
       </header>
@@ -228,10 +236,9 @@ export function ProprietaireImportPage({ ctx, setupPort }: ProprietaireImportPag
       {notice && <Message ton="succes" titre={tCommon('feedback.successTitle')}>{notice}</Message>}
       {zones.length === 0 && <Message ton="attente" titre={t('import.noZoneWarning')} />}
 
-      <Card as="section" className="grid gap-4 border border-bordure p-5 md:grid-cols-2 md:items-end">
+      <Card as="section" className="grid gap-4 border border-bordure p-5 md:grid-cols-2 md:items-start">
         <FileField
           libelle={t('import.chooseFile')}
-          aide={t('import.chooseHelp')}
           accept=".csv,.txt"
           onChange={(event) => void handleFileChange(event)}
         />

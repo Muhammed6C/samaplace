@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, ShieldCheck } from 'lucide-react';
+import { Download, FileSpreadsheet, ShieldCheck } from 'lucide-react';
 import type { AuditLogEntry } from '@core/contracts/domain-types';
 import type { AuditPort, ExecutionContext } from '@core/contracts/ports';
 import { formatLocalizedDate, getActiveLocale } from '@core/i18n';
 import {
   Badge,
-  Button,
   Card,
   ConfirmDialog,
   DataTable,
@@ -227,15 +226,25 @@ export function ProprietaireSecuritePage({ ctx, auditPort }: ProprietaireSecurit
         </div>
 
         <div className="grid gap-4 md:grid-cols-[auto_auto_1fr] md:items-end">
-          <Button taille="compact" onClick={() => void handleExportBackup()}>
+          <button
+            type="button"
+            aria-label={t('securite.exportButton')}
+            title={t('securite.exportButton')}
+            onClick={() => void handleExportBackup()}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-primaire text-white transition hover:bg-primaire/90"
+          >
             <Download size={18} aria-hidden="true" />
-            <span>{t('securite.exportButton')}</span>
-          </Button>
+          </button>
           {filteredEntries.length > 0 && (
-            <Button taille="compact" variante="secondaire" onClick={handleExportAuditCsv}>
-              <Download size={18} aria-hidden="true" />
-              <span>{t('securite.exportAuditCsv')}</span>
-            </Button>
+            <button
+              type="button"
+              aria-label={t('securite.exportAuditCsv')}
+              title={t('securite.exportAuditCsv')}
+              onClick={handleExportAuditCsv}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
+            >
+              <FileSpreadsheet size={18} aria-hidden="true" />
+            </button>
           )}
           <FileField
             libelle={t('securite.restoreLabel')}
