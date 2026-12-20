@@ -129,6 +129,12 @@ export interface PlatformPaymentAdminPort {
 export interface PlatformAccountAdminPort {
   listPlatformAccounts(): Promise<PlatformAdminAccount[]>;
   getPlatformAccount(id: EntityId): Promise<PlatformAdminAccount | null>;
+  invitePlatformAccount(input: {
+    fullName: string;
+    phone: string;
+    email?: string;
+    roleIds: EntityId[];
+  }): Promise<PlatformAdminAccount>;
   updatePlatformAccountStatus(id: EntityId, status: PlatformAdminAccount['status'], reason?: string): Promise<PlatformAdminAccount>;
 }
 
@@ -230,12 +236,15 @@ export interface PaymentPort {
       installmentId: EntityId;
       provider: MobileMoneyProvider;
       payerPhone: string;
+      /** Part du loyer à payer. Absent = tout le reste dû. */
+      amountFcfa?: FcfaAmount;
       idempotencyKey: string;
       initiatedByRole: AuthSession['user']['role'];
     }
   ): Promise<PaymentIntent>;
   simulateWebhook(ctx: ExecutionContext, paymentIntentId: EntityId, outcome: WebhookOutcome): Promise<PaymentIntent>;
   listPaymentIntents(ctx: ExecutionContext, installmentId?: EntityId): Promise<PaymentIntent[]>;
+  listReceipts(ctx: ExecutionContext, installmentId?: EntityId): Promise<Receipt[]>;
   getReceiptByNumber(receiptNumber: string): Promise<Receipt | null>;
   getPublicLink(token: string): Promise<{ link: PublicPaymentLink; installment: Installment; occupant: Occupant; space: Space } | null>;
 }
@@ -258,6 +267,7 @@ export interface IncidentPort {
     compressedPhoto?: Blob
   ): Promise<Incident>;
   updateIncidentStatus(ctx: ExecutionContext, incidentId: EntityId, status: Incident['status']): Promise<Incident>;
+  getMediaBlob?(ctx: ExecutionContext, mediaBlobId: string): Promise<Blob | null>;
 }
 
 export interface AuditPort {

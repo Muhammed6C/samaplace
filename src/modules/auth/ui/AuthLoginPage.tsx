@@ -2,7 +2,7 @@ import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { Button } from '@shared/ui-primitives/Button';
 
 const DEMO_PROFILES = [
-  { phone: '+221770000001', label: 'Admin SamaPlace (Console SaaS)' },
+  { phone: '+221770000001', label: 'Admin (Console SaaS)' },
   { phone: '+221770000002', label: 'Gestionnaire-Comptable (Sandaga)' },
   { phone: '+221770000003', label: 'Décideur Lecture Seule (Sandaga)' },
   { phone: '+221770000004', label: 'Agent de Terrain Hors-Ligne (Sandaga)' },

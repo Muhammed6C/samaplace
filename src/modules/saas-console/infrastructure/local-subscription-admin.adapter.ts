@@ -8,6 +8,9 @@ import type { SubscriptionAdminPort } from '@core/contracts/ports';
 import { assertIntegerFcfa } from '@core/domain-engines/fcfa-money';
 import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
+import { localPrefs } from '@core/persistence/local-storage';
+import { assertAnyPlatformPermission, assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { auditService } from '@core/audit';
 
 export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
   async listPlans(includeInactive = false): Promise<SubscriptionPlan[]> {
@@ -20,6 +23,7 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
     input: Omit<SubscriptionPlan, 'id' | 'createdAt' | 'updatedAt'> & { id?: EntityId }
   ): Promise<SubscriptionPlan> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'subscriptions:manage');
     if (!input.name.trim()) throw new Error('Le nom de l’offre est obligatoire.');
     assertIntegerFcfa(input.priceFcfa, 'prix de l’offre');
     if (input.priceFcfa < 0) throw new Error('Le prix de l’offre ne peut pas être négatif.');
@@ -39,6 +43,8 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
       updatedAt: now,
     };
     await db.subscriptionPlans.put(plan);
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor) await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: existing ? 'PLATFORM_PLAN_UPDATED' : 'PLATFORM_PLAN_CREATED', entityType: 'SubscriptionPlan', entityId: plan.id, beforeSummary: existing ? JSON.stringify({ name: existing.name, priceFcfa: existing.priceFcfa, billingPeriod: existing.billingPeriod, limits: existing.limits, status: existing.status }) : null, afterSummary: JSON.stringify({ name: plan.name, priceFcfa: plan.priceFcfa, billingPeriod: plan.billingPeriod, limits: plan.limits, status: plan.status }) });
     return plan;
   }
 
@@ -50,6 +56,7 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
 
   async saveTrialPolicy(input: Omit<TrialPolicy, 'updatedAt'>): Promise<TrialPolicy> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'settings:manage');
     if (!Number.isInteger(input.durationDays) || input.durationDays < 1 || input.durationDays > 365) {
       throw new Error('La durée d’essai doit être comprise entre 1 et 365 jours.');
     }
@@ -58,11 +65,14 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
     }
     const policy: TrialPolicy = { ...input, updatedAt: new Date().toISOString() };
     await db.trialPolicies.put(policy);
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor) await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: 'PLATFORM_TRIAL_POLICY_UPDATED', entityType: 'TrialPolicy', entityId: policy.id, beforeSummary: null, afterSummary: JSON.stringify({ enabled: policy.enabled, durationDays: policy.durationDays, defaultPlanId: policy.defaultPlanId }) });
     return policy;
   }
 
   async listSubscriptions(): Promise<TenantSubscription[]> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(localPrefs.getSession()?.user.id, ['subscriptions:read', 'subscriptions:manage', 'clients:read', 'clients:manage', 'dashboard:read']);
     return db.subscriptions.toArray();
   }
 
@@ -72,9 +82,12 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
     reason?: string
   ): Promise<TenantSubscription> {
     await simulateNetworkLatency();
-    return db.transaction('rw', [db.subscriptions], async () => {
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'subscriptions:manage');
+    let previousStatus: TenantSubscription['status'] | undefined;
+    const updated = await db.transaction('rw', [db.subscriptions], async () => {
       const current = await db.subscriptions.get(subscriptionId);
       if (!current) throw new Error('Souscription introuvable.');
+      previousStatus = current.status;
       if (current.status === status) return current;
       const now = new Date().toISOString();
       const history = [...(current.history ?? []), {
@@ -94,11 +107,15 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
       await db.subscriptions.put(updated);
       return updated;
     });
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor && previousStatus !== status) await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: status === 'SUSPENDED' ? 'PLATFORM_SUBSCRIPTION_SUSPENDED' : 'PLATFORM_SUBSCRIPTION_STATUS_CHANGED', entityType: 'TenantSubscription', entityId: subscriptionId, beforeSummary: JSON.stringify({ status: previousStatus }), afterSummary: JSON.stringify({ status, reason: reason?.trim() || null }) });
+    return updated;
   }
 
   async changeSubscriptionPlan(subscriptionId: EntityId, planId: EntityId): Promise<TenantSubscription> {
     await simulateNetworkLatency();
-    return db.transaction('rw', [db.subscriptions, db.subscriptionPlans, db.tenants], async () => {
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'subscriptions:manage');
+    const updated = await db.transaction('rw', [db.subscriptions, db.subscriptionPlans, db.tenants], async () => {
       const subscription = await db.subscriptions.get(subscriptionId);
       if (!subscription) throw new Error('Souscription introuvable.');
       const plan = await db.subscriptionPlans.get(planId);
@@ -128,6 +145,9 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
       await db.subscriptions.put(updated);
       return updated;
     });
+    const actor = localPrefs.getSession()?.user.id;
+    if (actor && updated) await auditService.append({ tenant_id: 'PLATFORM', actorUserId: actor, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null, action: 'PLATFORM_PLAN_CHANGED', entityType: 'TenantSubscription', entityId: updated.id, beforeSummary: null, afterSummary: JSON.stringify({ planId: updated.planId }) });
+    return updated;
   }
 }
 
