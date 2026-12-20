@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -14,27 +14,6 @@ import { NetworkStatusPill } from '@shared/feedback/NetworkStatusPill';
 import type { SupportedLocale } from '@core/contracts/domain-types';
 
 type AdminNavItem = { label: string; to: string; icon: LucideIcon; end?: boolean };
-
-function IconTooltipButton({ label, onClick, children, placement = 'bottom', className = '' }: {
-  label: string;
-  onClick: () => void;
-  children: ReactNode;
-  placement?: 'bottom' | 'right';
-  className?: string;
-}) {
-  const tooltipId = useId();
-  const position = placement === 'right'
-    ? 'left-full top-1/2 ml-2 -translate-y-1/2'
-    : 'left-1/2 top-full mt-2 -translate-x-1/2';
-  return <span className="group relative inline-flex">
-    <button type="button" onClick={onClick} aria-label={label} aria-describedby={tooltipId} title={label} className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire ${className}`}>
-      {children}
-    </button>
-    <span id={tooltipId} role="tooltip" className={`pointer-events-none absolute z-[100] whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 ${position}`}>
-      {label}
-    </span>
-  </span>;
-}
 
 const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
   { label: 'Pilotage', items: [{ label: 'Vue d’ensemble', to: '/saas', icon: LayoutDashboard, end: true }] },
@@ -218,22 +197,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link to="/register" className="text-encre-douce hover:text-primaire no-underline">
                 Créer mon espace
               </Link>
-            )}
-            {session?.user.role === 'SAMAPLACE_ADMIN' && (
-              <>
-                <Link to="/saas" className="text-encre-douce hover:text-primaire no-underline">
-                  Console SaaS
-                </Link>
-                <Link to="/saas/tenants" className="text-encre-douce hover:text-primaire no-underline">
-                  Espaces clients
-                </Link>
-                <Link to="/saas/plans" className="text-encre-douce hover:text-primaire no-underline">
-                  Offres
-                </Link>
-                <Link to="/saas/settings/trial" className="text-encre-douce hover:text-primaire no-underline">
-                  Essai gratuit
-                </Link>
-              </>
             )}
             {(session?.user.role === 'INSTITUTION_ADMIN' || session?.user.role === 'DECIDER') && (
               <>

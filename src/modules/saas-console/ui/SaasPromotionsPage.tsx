@@ -71,7 +71,7 @@ export function SaasPromotionsPage() {
       } else {
         const value = preview.value as CodeDraft;
         await savePromoCode({ id: value.id, promotionId: value.promotionId, code: value.code, status: value.status,
-          maxRedemptions: optionalInteger(value.maxRedemptions), redemptionCount: 0, startsAt: new Date(value.startsAt).toISOString(), endsAt: value.endsAt ? new Date(value.endsAt).toISOString() : null });
+          maxRedemptions: optionalInteger(value.maxRedemptions), startsAt: new Date(value.startsAt).toISOString(), endsAt: value.endsAt ? new Date(value.endsAt).toISOString() : null });
         setCodeDraft(null);
       }
       await refresh(); setPreview(null); setNotice('Les paramètres promotionnels sont enregistrés.');

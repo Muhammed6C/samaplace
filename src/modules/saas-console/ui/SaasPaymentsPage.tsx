@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { PlatformPaymentStatus, PlatformPaymentTransaction, Tenant } from '@core/contracts/domain-types';
-import { Card, SelectField } from '@shared/design-system';
+import { Card, Message, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
 const statusLabels: Record<PlatformPaymentStatus, string> = { PENDING: 'En attente', SUCCEEDED: 'Réussi', FAILED: 'Échoué', REFUNDED: 'Remboursé', DISPUTED: 'Contesté' };
@@ -38,7 +38,7 @@ export function SaasPaymentsPage() {
 
   return <main className="mx-auto w-full max-w-6xl space-y-6">
     <header><p className="text-sm font-semibold text-primaire">Administration SamaPlace</p><h1 className="mt-1 text-2xl font-bold text-encre">Paiements d’abonnement</h1><p className="mt-1 text-sm text-encre-douce">Transactions de démonstration associées aux clients et abonnements, sans données de paiement sensibles.</p></header>
-    {error && <Card className="border-alerte bg-alerte-doux p-4 text-sm text-alerte" role="alert">{error}</Card>}
+    {error && <Message ton="erreur" titre="Chargement impossible">{error}</Message>}
     <Card className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-4">
       <SelectField libelle="Statut" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} options={[{ valeur: 'ALL', libelle: 'Tous les statuts' }, ...Object.entries(statusLabels).map(([value, libelle]) => ({ valeur: value, libelle }))]} />
       <SelectField libelle="Client" value={tenantId} onChange={(e) => setTenantId(e.target.value)} options={[{ valeur: 'ALL', libelle: 'Tous les clients' }, ...tenants.map((tenant) => ({ valeur: tenant.id, libelle: tenant.name }))]} />

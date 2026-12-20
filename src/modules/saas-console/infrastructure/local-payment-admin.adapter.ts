@@ -12,7 +12,8 @@ const statuses: PlatformPaymentTransaction['status'][] = ['SUCCEEDED', 'SUCCEEDE
 /** Transactions fictives pour explorer les vues du prototype ; elles ne correspondent à aucun mouvement financier réel. */
 const demoTransactions: PlatformPaymentTransaction[] = adminDashboardDemoTenants.slice(0, 24).map((tenant, index) => {
   const occurredAt = new Date(Date.UTC(2026, 11 - (index % 12), 2 + (index * 3) % 26, 9 + index % 9)).toISOString();
-  const status = statuses[index % statuses.length];
+  const status = statuses[index % statuses.length] ?? 'SUCCEEDED';
+  const provider = providers[index % providers.length] ?? 'WAVE';
   const amountFcfa = 15_000 + (index * 7_500) % 90_000;
   return {
     id: `pay_demo_${String(index + 1).padStart(3, '0')}`,
@@ -21,7 +22,7 @@ const demoTransactions: PlatformPaymentTransaction[] = adminDashboardDemoTenants
     amountFcfa,
     feeFcfa: Math.round(amountFcfa * 0.01),
     currencyCode: 'XOF',
-    provider: providers[index % providers.length],
+    provider,
     status,
     occurredAt,
     settledAt: status === 'SUCCEEDED' || status === 'REFUNDED' ? new Date(Date.parse(occurredAt) + 90_000).toISOString() : null,

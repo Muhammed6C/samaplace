@@ -150,8 +150,9 @@ export function SpacesImportPage({ ctx }: { ctx: ExecutionContext }) {
     setFileName(file.name);
     try {
       const table = await readTabularFile(file);
-      if (table.length < 2) throw new Error('Le fichier doit contenir une ligne d’en-tête et au moins un local.');
-      const nextHeaders = table[0].map((header, index) => header.trim() || `Colonne ${index + 1}`);
+      const headerRow = table[0];
+      if (table.length < 2 || !headerRow) throw new Error('Le fichier doit contenir une ligne d’en-tête et au moins un local.');
+      const nextHeaders = headerRow.map((header, index) => header.trim() || `Colonne ${index + 1}`);
       const nextRows = table.slice(1).filter((row) => row.some((cell) => cell.trim()));
       if (nextRows.length === 0) throw new Error('Aucune ligne de local n’a été trouvée dans le fichier.');
       setHeaders(nextHeaders);

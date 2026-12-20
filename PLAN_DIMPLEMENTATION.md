@@ -296,7 +296,7 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 Les incohérences ci-dessous ont été relevées lors de l’audit du code existant par rapport aux sections 3 à 7 du présent plan et doivent être corrigées une à une :
 
-- [ ] **ISSUE-20 — Corriger le câblage de `savePlan` et les erreurs TypeScript bloquantes**  
+- [x] **ISSUE-20 — Corriger le câblage de `savePlan` et les erreurs TypeScript bloquantes**  
   Exposer `savePlan` dans `useSaasTenants.ts` (crash runtime actuel sur `SaasPlansPage`), corriger les erreurs TS du backoffice (`SaasPaymentSettingsPage`, `SaasRolesPage`, `SaasPaymentsPage`, `SaasPromotionsPage`, `SaasConsolePage`, `local-payment-admin.adapter.ts`, `AppShell.tsx`) ainsi que les erreurs bloquantes hors module (`seed-loader/index.ts`, `SpacesImportPage.tsx`).  
   **Terminé quand :** `npm run typecheck` et `npm run build` réussissent sans erreur et la création/édition/désactivation d’offre fonctionne.
 
