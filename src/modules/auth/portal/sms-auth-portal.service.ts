@@ -1,4 +1,5 @@
-import type { SupportedLocale, UserRole } from '@core/contracts/domain-types';
+import type { SubscriptionPlan, SupportedLocale, UserRole } from '@core/contracts/domain-types';
+import { db } from '@core/persistence/indexeddb/schema';
 
 export interface PortalSpaceMembership {
   tenantId: string;
@@ -12,6 +13,11 @@ export interface PortalAccount {
   id: string;
   fullName: string;
   phone: string;
+  loginId: string;
+  password: string;
+  mustChangePassword: boolean;
+  selectedPlanId?: string;
+  selectedPlanName?: string;
   role: UserRole;
   demoLoginPhone: string;
   spaces: PortalSpaceMembership[];
@@ -48,6 +54,9 @@ export const DEMO_ACCOUNTS: PortalAccount[] = [
     id: 'acc_saas_admin',
     fullName: 'Administrateur SaaS SamaPlace',
     phone: '+221 77 000 00 01',
+    loginId: 'SP-ADM-0001',
+    password: 'Sama@2026',
+    mustChangePassword: false,
     role: 'SAMAPLACE_ADMIN',
     demoLoginPhone: '+221770000001',
     spaces: [
@@ -64,6 +73,9 @@ export const DEMO_ACCOUNTS: PortalAccount[] = [
     id: 'acc_owner_sandaga',
     fullName: 'Fatou Ndiaye (Propriétaire)',
     phone: '+221 77 000 00 02',
+    loginId: 'SP-PRO-0002',
+    password: 'Sama@0002',
+    mustChangePassword: true,
     role: 'INSTITUTION_ADMIN',
     demoLoginPhone: '+221770000002',
     spaces: [
@@ -80,6 +92,9 @@ export const DEMO_ACCOUNTS: PortalAccount[] = [
     id: 'acc_occupant_multi',
     fullName: 'Aminata Fall (Occupant)',
     phone: '+221 77 123 45 67',
+    loginId: 'SP-OCC-4567',
+    password: 'Sama@4567',
+    mustChangePassword: true,
     role: 'OCCUPANT',
     demoLoginPhone: '+221771234567',
     spaces: [
@@ -156,6 +171,74 @@ export function phoneKey(raw: string): string {
   return digits.length === 12 && digits.startsWith('221') ? digits.slice(3) : digits;
 }
 
+function buildDefaultCredentials(role: UserRole, phone: string): { loginId: string; password: string } {
+  const digits = phone.replace(/\D/g, '');
+  const tail = digits.slice(-4) || String(Math.floor(1000 + Math.random() * 9000));
+  const prefix = role === 'INSTITUTION_ADMIN' ? 'SP-PRO' : role === 'OCCUPANT' ? 'SP-OCC' : 'SP-ADM';
+  return {
+    loginId: `${prefix}-${tail}`,
+    password: `Sama@${tail}`,
+  };
+}
+
+export function verifyPasswordLogin(
+  accounts: PortalAccount[],
+  identifier: string,
+  password: string
+): PortalAccount | null {
+  const cleanId = identifier.trim().toLowerCase();
+  const cleanPhone = phoneKey(identifier);
+  return (
+    accounts.find((acc) => {
+      const idMatch =
+        acc.loginId.toLowerCase() === cleanId ||
+        (cleanPhone.length >= 9 && phoneKey(acc.phone) === cleanPhone);
+      return idMatch && acc.password === password;
+    }) ?? null
+  );
+}
+
+export function updateAccountPassword(
+  accounts: PortalAccount[],
+  accountId: string,
+  currentPassword: string,
+  newPassword: string
+): { accounts: PortalAccount[]; updated: PortalAccount } {
+  const target = accounts.find((a) => a.id === accountId);
+  if (!target) throw new Error('ACCOUNT_NOT_FOUND');
+  if (target.password !== currentPassword) throw new Error('INVALID_CURRENT_PASSWORD');
+  if (newPassword.trim().length < 6) throw new Error('PASSWORD_TOO_SHORT');
+
+  const updated: PortalAccount = {
+    ...target,
+    password: newPassword.trim(),
+    mustChangePassword: false,
+  };
+  const next = accounts.map((a) => (a.id === accountId ? updated : a));
+  savePortalAccounts(next);
+  return { accounts: next, updated };
+}
+
+export function setActivePortalAccountId(accountId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem('samaplace:auth-portal:active-account-id', accountId);
+  } catch {
+    // ignore
+  }
+}
+
+export function getActivePortalAccount(): PortalAccount | null {
+  if (typeof window === 'undefined') return null;
+  const accounts = loadPortalAccounts();
+  const activeId = window.localStorage.getItem('samaplace:auth-portal:active-account-id');
+  if (activeId) {
+    const found = accounts.find((a) => a.id === activeId);
+    if (found) return found;
+  }
+  return accounts.find((a) => a.role === 'INSTITUTION_ADMIN') ?? null;
+}
+
 export function loadPortalAccounts(): PortalAccount[] {
   if (typeof window === 'undefined') return DEMO_ACCOUNTS;
   try {
@@ -163,7 +246,16 @@ export function loadPortalAccounts(): PortalAccount[] {
     if (!raw) return DEMO_ACCOUNTS;
     const saved = JSON.parse(raw) as PortalAccount[];
     if (!Array.isArray(saved) || saved.length === 0) return DEMO_ACCOUNTS;
-    return saved;
+    return saved.map((acc) => {
+      if (acc.loginId && acc.password) return acc;
+      const creds = buildDefaultCredentials(acc.role, acc.phone);
+      return {
+        ...acc,
+        loginId: acc.loginId || creds.loginId,
+        password: acc.password || creds.password,
+        mustChangePassword: acc.mustChangePassword ?? true,
+      };
+    });
   } catch {
     return DEMO_ACCOUNTS;
   }
@@ -270,35 +362,103 @@ export function verifySmsOtpCode(
   };
 }
 
-/** #2 — Inscription du Propriétaire via lien d'invitation temporaire SaaS */
-export function registerOwnerWithInviteToken(
+export const FALLBACK_SAAS_PLANS: Array<{
+  id: string;
+  name: string;
+  description: string;
+  priceFcfa: number;
+  maxSpaces: number;
+}> = [
+  {
+    id: 'plan_essentiel',
+    name: 'Essentiel',
+    description: 'Idéal pour un premier immeuble ou marché.',
+    priceFcfa: 15000,
+    maxSpaces: 25,
+  },
+  {
+    id: 'plan_pro',
+    name: 'Pro',
+    description: 'Multi-sites, rappels automatiques et exports.',
+    priceFcfa: 35000,
+    maxSpaces: 150,
+  },
+  {
+    id: 'plan_entreprise',
+    name: 'Entreprise',
+    description: 'Patrimoine étendu et gestion d’équipe avancée.',
+    priceFcfa: 75000,
+    maxSpaces: 1000,
+  },
+];
+
+export interface PortalSaasOffer {
+  id: string;
+  name: string;
+  description: string;
+  priceFcfa: number;
+  maxSpaces: number;
+}
+
+export async function loadActiveSaasOffers(): Promise<PortalSaasOffer[]> {
+  try {
+    const plans: SubscriptionPlan[] = await db.subscriptionPlans.toArray();
+    const active = plans.filter((p) => p.status === 'ACTIVE');
+    if (active.length > 0) {
+      return active.map((p) => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        priceFcfa: p.priceFcfa,
+        maxSpaces: p.limits.maxSpaces,
+      }));
+    }
+  } catch {
+    // fallback below
+  }
+  return FALLBACK_SAAS_PLANS;
+}
+
+/** #2 — Inscription du Propriétaire avec choix d'offre SaaS et mot de passe choisi */
+export function registerOwnerWithSaasPlan(
   accounts: PortalAccount[],
   input: {
-    inviteToken: string;
+    planId: string;
+    planName: string;
     fullName: string;
     phone: string;
-    spaceName: string;
-    city: string;
+    spaceName?: string;
+    city?: string;
+    password: string;
   }
 ): { account: PortalAccount; accounts: PortalAccount[] } {
-  const token = input.inviteToken.trim();
   const fullName = input.fullName.trim();
   const phone = normalizePhone221(input.phone);
-  const spaceName = input.spaceName.trim();
-  const city = input.city.trim() || 'Dakar';
+  const spaceName = (input.spaceName ?? '').trim() || `Espace ${fullName}`;
+  const city = (input.city ?? '').trim() || 'Dakar';
+  const password = input.password.trim();
 
-  if (token.length < 6) throw new Error('INVALID_OWNER_INVITE');
-  if (!fullName || !spaceName || !isValidPhone221(phone)) {
+  if (!input.planId) throw new Error('PLAN_REQUIRED');
+  if (!fullName || !isValidPhone221(phone)) {
     throw new Error('INVALID_FORM');
+  }
+  if (password.length < 6) {
+    throw new Error('PASSWORD_TOO_SHORT');
   }
 
   const existing = findAccountByPhone(accounts, phone);
   if (existing) throw new Error('PHONE_EXISTS');
 
+  const creds = buildDefaultCredentials('INSTITUTION_ADMIN', phone);
   const account: PortalAccount = {
     id: `acc_owner_${Date.now()}`,
     fullName,
     phone,
+    loginId: creds.loginId,
+    password,
+    mustChangePassword: false,
+    selectedPlanId: input.planId,
+    selectedPlanName: input.planName,
     role: 'INSTITUTION_ADMIN',
     demoLoginPhone: '+221770000002',
     spaces: [
@@ -356,10 +516,14 @@ export function registerOccupantWithSpaceCode(
     return { account: updated, accounts: next };
   }
 
+  const creds = buildDefaultCredentials('OCCUPANT', phone);
   const account: PortalAccount = {
     id: `acc_occ_${Date.now()}`,
     fullName,
     phone,
+    loginId: creds.loginId,
+    password: creds.password,
+    mustChangePassword: true,
     role: 'OCCUPANT',
     demoLoginPhone: '+221771234567',
     spaces: [newMembership],

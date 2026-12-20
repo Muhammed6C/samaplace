@@ -1,12 +1,15 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Building2,
+  Check,
   ChevronDown,
+  Eye,
+  EyeOff,
   KeyRound,
+  Lock,
   LogIn,
-  Phone,
   ShieldCheck,
   Smartphone,
   Store,
@@ -17,29 +20,32 @@ import {
 import type { SupportedLocale } from '@core/contracts/domain-types';
 import { getActiveLocale, switchAppLocale } from '@core/i18n';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
-import { Badge, LanguageSwitch, Message } from '@shared/design-system';
+import { Badge, LanguageSwitch, Message, formatMontant } from '@shared/design-system';
 import { AUTH_PORTAL_COPY } from './sms-auth-portal.i18n';
 import {
+  FALLBACK_SAAS_PLANS,
   createSmsOtpChallenge,
-  findAccountByPhone,
   getInitialQueryInviteParams,
-  getPhoneLockUntil,
   isValidPhone221,
+  loadActiveSaasOffers,
   loadPortalAccounts,
   loadPortalDevices,
   normalizePhone221,
   registerOccupantWithSpaceCode,
-  registerOwnerWithInviteToken,
+  registerOwnerWithSaasPlan,
   savePortalAccounts,
   savePortalDevices,
+  setActivePortalAccountId,
+  verifyPasswordLogin,
   verifySmsOtpCode,
   type OtpChallengeState,
   type PortalAccount,
   type PortalDeviceSession,
+  type PortalSaasOffer,
   type PortalSpaceMembership,
 } from './sms-auth-portal.service';
 
-type PortalView = 'login' | 'signup' | 'spaces' | 'security';
+type PortalView = 'login' | 'signup' | 'credentials' | 'spaces' | 'security';
 type SignupTab = 'occupant' | 'owner';
 
 export interface SamaPlaceAuthPortalPageProps {
@@ -48,12 +54,12 @@ export interface SamaPlaceAuthPortalPageProps {
 }
 
 /**
- * Porte d'entrée complète SamaPlace (nouveau fichier isolé) :
- * 1. Connexion par numéro +221 et code SMS (avec blocage anti-piratage après 5 essais)
- * 2. Inscription du Propriétaire via lien/jeton d'invitation temporaire SaaS
- * 3. Inscription de l'Occupant avec code d'invitation (pré-rempli depuis l'URL si présent)
- * 4. Redirection selon le rôle (Admin SaaS, Propriétaire, Occupant avec choix d'espace)
- * 5. Bonus : Changement sécurisé de numéro +221 & déconnexion à distance d'un appareil
+ * Porte d'entrée SamaPlace :
+ * - Connexion : uniquement Identifiant (ou numéro +221) + Mot de passe (+ Accès rapide démo)
+ * - Inscription Occupant : Nom + Numéro +221 + Code d'invitation + vérification SMS -> envoi ID & mot de passe par défaut
+ * - Inscription Propriétaire : Choix d'une offre SaaS active + Nom / Numéro / Espace + création du mot de passe
+ * - Redirection selon rôle (Admin SaaS, Propriétaire, Occupant avec choix d'espace si multi-espaces)
+ * - Gestion sécurisée du numéro +221 et des appareils connectés
  */
 export function SamaPlaceAuthPortalPage({
   onClose,
@@ -69,37 +75,54 @@ export function SamaPlaceAuthPortalPage({
 
   const [accounts, setAccounts] = useState<PortalAccount[]>(() => loadPortalAccounts());
   const [devices, setDevices] = useState<PortalDeviceSession[]>(() => loadPortalDevices());
+  const [saasOffers, setSaasOffers] = useState<PortalSaasOffer[]>(FALLBACK_SAAS_PLANS);
 
   const [view, setView] = useState<PortalView>(() =>
-    initialQuery.occupantCode || initialQuery.ownerToken ? 'signup' : 'login'
+    initialQuery.occupantCode ? 'signup' : 'login'
   );
-  const [signupTab, setSignupTab] = useState<SignupTab>(() =>
-    initialQuery.ownerToken ? 'owner' : 'occupant'
-  );
+  const [signupTab, setSignupTab] = useState<SignupTab>('occupant');
 
-  // #1 Connexion +221 + OTP SMS
+  // Connexion : ID & Mot de passe uniquement
   const [selectedProfileId, setSelectedProfileId] = useState('');
-  const [phoneInput, setPhoneInput] = useState('+221 ');
-  const [otpInput, setOtpInput] = useState('');
+  const [loginIdInput, setLoginIdInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [challenge, setChallenge] = useState<OtpChallengeState | null>(null);
   const [pendingAccount, setPendingAccount] = useState<PortalAccount | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // #2 & #3 Inscription
+  // Inscription Occupant (avec vérification SMS) & Propriétaire (offres SaaS + mot de passe)
   const [signupName, setSignupName] = useState('');
   const [signupPhone, setSignupPhone] = useState('+221 ');
   const [occupantCode, setOccupantCode] = useState(initialQuery.occupantCode);
-  const [ownerToken, setOwnerToken] = useState(initialQuery.ownerToken);
-  const [ownerSpaceName, setOwnerSpaceName] = useState('');
-  const [ownerCity, setOwnerCity] = useState('Dakar');
+  const [occupantSmsChallenge, setOccupantSmsChallenge] = useState<OtpChallengeState | null>(null);
+  const [occupantSmsOtp, setOccupantSmsOtp] = useState('');
 
-  // #5 Bonus : changement de numéro sécurisé + appareils
+  const [selectedPlanId, setSelectedPlanId] = useState<string>(FALLBACK_SAAS_PLANS[0]?.id ?? '');
+  const [ownerStep, setOwnerStep] = useState<1 | 2>(1);
+  const [ownerPassword, setOwnerPassword] = useState('');
+  const [showOwnerPassword, setShowOwnerPassword] = useState(false);
+
+  // Bonus : changement de numéro sécurisé + appareils
   const [currentPhoneForChange, setCurrentPhoneForChange] = useState('+221 77 000 00 02');
   const [newPhoneInput, setNewPhoneInput] = useState('+221 ');
   const [newPhoneChallenge, setNewPhoneChallenge] = useState<OtpChallengeState | null>(null);
   const [newPhoneOtp, setNewPhoneOtp] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    void loadActiveSaasOffers().then((offers) => {
+      if (!active || offers.length === 0) return;
+      setSaasOffers(offers);
+      setSelectedPlanId((current) =>
+        offers.some((o) => o.id === current) ? current : (offers[0]?.id ?? '')
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleSwitchLocale(next: SupportedLocale) {
     setLocale(next);
@@ -112,13 +135,12 @@ export function SamaPlaceAuthPortalPage({
     setNotice(null);
     const chosen = accounts.find((acc) => acc.id === accountId);
     if (!chosen) return;
-    setPhoneInput(chosen.phone);
-    const nextChallenge = createSmsOtpChallenge(chosen.phone);
-    setChallenge(nextChallenge);
-    setOtpInput(nextChallenge.code);
+    setLoginIdInput(chosen.loginId);
+    setPasswordInput(chosen.password);
   }
 
   function completeLoginRedirect(account: PortalAccount, membership: PortalSpaceMembership) {
+    setActivePortalAccountId(account.id);
     if (membership.route === '/proprietaire') {
       sessionStorage.setItem('samaplace:next_route', '/proprietaire');
     } else {
@@ -131,7 +153,7 @@ export function SamaPlaceAuthPortalPage({
     void loginDemo(account.demoLoginPhone);
   }
 
-  function proceedAfterVerifiedAccount(account: PortalAccount) {
+  function enterAfterCredentials(account: PortalAccount) {
     if (account.spaces.length > 1) {
       setPendingAccount(account);
       setView('spaces');
@@ -143,71 +165,23 @@ export function SamaPlaceAuthPortalPage({
     }
   }
 
-  function handleRequestSmsCode(event: FormEvent<HTMLFormElement>) {
+  function handlePasswordLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setNotice(null);
-
-    if (!isValidPhone221(phoneInput)) {
-      setError(copy.invalidPhoneError);
+    const matched = verifyPasswordLogin(accounts, loginIdInput, passwordInput);
+    if (!matched) {
+      setError(copy.invalidCredentialsError);
       return;
     }
-    const normalized = normalizePhone221(phoneInput);
-    const lockUntil = getPhoneLockUntil(normalized);
-    if (lockUntil) {
-      setError(copy.lockedError);
-      return;
-    }
-
-    const account = findAccountByPhone(accounts, normalized);
-    if (!account) {
-      setError(copy.accountNotFoundError);
-      return;
-    }
-
-    const nextChallenge = createSmsOtpChallenge(normalized);
-    setPhoneInput(normalized);
-    setChallenge(nextChallenge);
-    setOtpInput('');
-  }
-
-  function handleVerifyOtpAndLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!challenge) return;
-    setError(null);
-    setNotice(null);
-
-    const result = verifySmsOtpCode(challenge, otpInput);
-    setChallenge(result.nextChallenge);
-
-    if (!result.ok) {
-      if (result.reason === 'LOCKED') {
-        setError(copy.lockedError);
-      } else if (result.reason === 'EXPIRED') {
-        setError(copy.expiredOtpError);
-      } else {
-        setError(
-          copy.invalidOtpError.replace('{{attempts}}', String(result.nextChallenge.attemptsLeft))
-        );
-      }
-      return;
-    }
-
-    const account = findAccountByPhone(accounts, challenge.phone);
-    if (!account) {
-      setError(copy.accountNotFoundError);
-      return;
-    }
-
     if (rememberMe && typeof window !== 'undefined') {
       try {
-        window.localStorage.setItem('samaplace:remembered_phone', account.phone);
+        window.localStorage.setItem('samaplace:remembered_id', matched.loginId);
       } catch {
         // ignore
       }
     }
-
-    proceedAfterVerifiedAccount(account);
+    enterAfterCredentials(matched);
   }
 
   function handleSignupSubmit(event: FormEvent<HTMLFormElement>) {
@@ -215,30 +189,79 @@ export function SamaPlaceAuthPortalPage({
     setError(null);
     setNotice(null);
 
-    try {
-      if (signupTab === 'occupant') {
+    if (signupTab === 'occupant') {
+      if (!signupName.trim() || !isValidPhone221(signupPhone)) {
+        setError(copy.invalidPhoneError);
+        return;
+      }
+      const cleanCode = occupantCode.trim().toUpperCase();
+      if (!/^SP-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(cleanCode) && cleanCode.length < 6) {
+        setError(copy.invalidCodeError);
+        return;
+      }
+
+      // Étape 1 : envoi code SMS de première connexion
+      if (!occupantSmsChallenge) {
+        const challenge = createSmsOtpChallenge(signupPhone);
+        setSignupPhone(challenge.phone);
+        setOccupantSmsChallenge(challenge);
+        setOccupantSmsOtp('');
+        return;
+      }
+
+      // Étape 2 : vérification du code SMS puis création du compte + envoi ID/mot de passe par défaut
+      const check = verifySmsOtpCode(occupantSmsChallenge, occupantSmsOtp);
+      setOccupantSmsChallenge(check.nextChallenge);
+      if (!check.ok) {
+        if (check.reason === 'LOCKED') setError(copy.lockedError);
+        else if (check.reason === 'EXPIRED') setError(copy.expiredOtpError);
+        else {
+          setError(
+            copy.invalidOtpError.replace('{{attempts}}', String(check.nextChallenge.attemptsLeft))
+          );
+        }
+        return;
+      }
+
+      try {
         const res = registerOccupantWithSpaceCode(accounts, {
           fullName: signupName,
           phone: signupPhone,
-          inviteCode: occupantCode,
+          inviteCode: cleanCode,
         });
         setAccounts(res.accounts);
-        proceedAfterVerifiedAccount(res.account);
-      } else {
-        const res = registerOwnerWithInviteToken(accounts, {
-          inviteToken: ownerToken,
-          fullName: signupName,
-          phone: signupPhone,
-          spaceName: ownerSpaceName,
-          city: ownerCity,
-        });
-        setAccounts(res.accounts);
-        proceedAfterVerifiedAccount(res.account);
+        setOccupantSmsChallenge(null);
+        setOccupantSmsOtp('');
+        setPendingAccount(res.account);
+        setView('credentials');
+      } catch (reason) {
+        const code = reason instanceof Error ? reason.message : '';
+        setError(code === 'INVALID_SPACE_CODE' ? copy.invalidCodeError : copy.invalidPhoneError);
       }
+      return;
+    }
+
+    // Inscription Propriétaire : choix d'offre SaaS + mot de passe choisi
+    const chosenOffer = saasOffers.find((o) => o.id === selectedPlanId);
+    if (!chosenOffer) {
+      setError(copy.ownerPlanRequired);
+      return;
+    }
+    try {
+      const res = registerOwnerWithSaasPlan(accounts, {
+        planId: chosenOffer.id,
+        planName: chosenOffer.name,
+        fullName: signupName,
+        phone: signupPhone,
+        password: ownerPassword,
+      });
+      setAccounts(res.accounts);
+      setPendingAccount(res.account);
+      setView('credentials');
     } catch (reason) {
       const code = reason instanceof Error ? reason.message : '';
-      if (code === 'INVALID_SPACE_CODE') setError(copy.invalidCodeError);
-      else if (code === 'INVALID_OWNER_INVITE') setError(copy.invalidOwnerTokenError);
+      if (code === 'PLAN_REQUIRED') setError(copy.ownerPlanRequired);
+      else if (code === 'PASSWORD_TOO_SHORT') setError(copy.ownerPasswordTooShort);
       else if (code === 'PHONE_EXISTS') setError(copy.phoneExistsError);
       else setError(copy.invalidPhoneError);
     }
@@ -300,49 +323,67 @@ export function SamaPlaceAuthPortalPage({
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-fond px-4 py-8">
-      <div className="relative w-full max-w-[440px] rounded-carte border border-bordure bg-carte p-6 shadow-carte sm:p-8">
-        {/* Barre supérieure : switch langue + bouton fermer optionnel */}
-        <div className="mb-4 flex items-center justify-between gap-2">
-          {view !== 'login' ? (
-            <button
-              type="button"
-              onClick={() => {
-                setView('login');
-                setError(null);
-                setNotice(null);
-              }}
-              aria-label={copy.backToLoginLink}
-              className="inline-flex size-9 items-center justify-center rounded-xl border border-bordure bg-carte text-primaire transition hover:bg-glace-50"
-            >
-              <ArrowLeft size={17} aria-hidden="true" />
-            </button>
-          ) : (
-            <span />
+    <div className="flex min-h-dvh flex-col bg-fond">
+      {/* En-tête épuré : logo SamaPlace à gauche, langue FR/WO sur la même ligne à droite */}
+      <header className="w-full border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-primaire">
+            <img
+              src="/apple-touch-icon.png"
+              alt="SamaPlace"
+              width="32"
+              height="32"
+              className="shrink-0 rounded-xl"
+            />
+            <span className="text-base font-extrabold tracking-tight">SamaPlace</span>
+          </div>
+          <LanguageSwitch
+            value={locale}
+            onChange={handleSwitchLocale}
+            groupLabel="Langue"
+            frLabel="FR"
+            woLabel="WO"
+          />
+        </div>
+      </header>
+
+      <div className="flex flex-1 items-center justify-center px-4 py-8">
+        <div className="relative w-full max-w-[460px] rounded-carte border border-bordure bg-carte p-6 shadow-carte sm:p-8">
+          {/* Barre supérieure interne : retour ou fermer uniquement si besoin */}
+          {(view !== 'login' || onClose) && (
+            <div className="mb-3 flex items-center justify-between gap-2">
+              {view !== 'login' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView('login');
+                    setOccupantSmsChallenge(null);
+                    setError(null);
+                    setNotice(null);
+                  }}
+                  aria-label={copy.backToLoginLink}
+                  className="inline-flex size-9 items-center justify-center rounded-xl border border-bordure bg-carte text-primaire transition hover:bg-glace-50"
+                >
+                  <ArrowLeft size={17} aria-hidden="true" />
+                </button>
+              ) : (
+                <span />
+              )}
+
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Fermer"
+                  className="inline-flex size-9 items-center justify-center rounded-xl text-encre-douce transition hover:bg-glace-50 hover:text-encre"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <LanguageSwitch
-              value={locale}
-              onChange={handleSwitchLocale}
-              groupLabel="Langue"
-              frLabel="FR"
-              woLabel="WO"
-            />
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Fermer"
-                className="inline-flex size-9 items-center justify-center rounded-xl text-encre-douce transition hover:bg-glace-50 hover:text-encre"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* En-tête centré (style maquette CrousSpace adapté aux couleurs SamaPlace) */}
+        {/* En-tête centré */}
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3.5 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-doux text-primaire">
             {view === 'security' ? (
@@ -358,18 +399,22 @@ export function SamaPlaceAuthPortalPage({
               ? copy.welcomeTitle
               : view === 'signup'
                 ? copy.signupTitle
-                : view === 'spaces'
-                  ? copy.chooseSpaceTitle
-                  : copy.securityTitle}
+                : view === 'credentials'
+                  ? copy.credentialsSentTitle
+                  : view === 'spaces'
+                    ? copy.chooseSpaceTitle
+                    : copy.securityTitle}
           </h1>
           <p className="mt-1.5 text-aide text-encre-douce">
             {view === 'login'
               ? copy.welcomeSubtitle
               : view === 'signup'
                 ? copy.signupSubtitle
-                : view === 'spaces'
-                  ? copy.chooseSpaceSubtitle
-                  : copy.securitySubtitle}
+                : view === 'credentials'
+                  ? copy.credentialsSentSubtitle
+                  : view === 'spaces'
+                    ? copy.chooseSpaceSubtitle
+                    : copy.securitySubtitle}
           </p>
         </div>
 
@@ -384,10 +429,10 @@ export function SamaPlaceAuthPortalPage({
           </div>
         )}
 
-        {/* ==================== VUE 1 : CONNEXION (+221 + CODE SMS) ==================== */}
+        {/* ==================== VUE 1 : CONNEXION (UNIQUEMENT ID & MOT DE PASSE) ==================== */}
         {view === 'login' && (
           <div className="space-y-5">
-            {/* ACCÈS RAPIDE (Compte de démonstration) */}
+            {/* ACCÈS RAPIDE (sans Admin SaaS) */}
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold tracking-wide">
                 <span className="text-primaire">{copy.quickAccessLabel}</span>
@@ -418,122 +463,88 @@ export function SamaPlaceAuthPortalPage({
               </div>
             </div>
 
-            {!challenge ? (
-              <form onSubmit={handleRequestSmsCode} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="portal-phone-input"
-                    className="mb-1.5 block text-[11px] font-bold tracking-wide text-primaire"
-                  >
-                    {copy.phoneLabel}
-                  </label>
-                  <div className="flex items-center rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-3 transition focus-within:border-primaire focus-within:bg-carte focus-within:ring-2 focus-within:ring-primaire/15">
-                    <Phone size={17} className="mr-2.5 shrink-0 text-encre-douce" aria-hidden="true" />
-                    <input
-                      id="portal-phone-input"
-                      type="tel"
-                      required
-                      value={phoneInput}
-                      onChange={(event) => setPhoneInput(event.target.value)}
-                      placeholder={copy.phonePlaceholder}
-                      className="w-full bg-transparent text-corps font-medium text-encre placeholder:text-encre-douce/60 focus:outline-none"
-                    />
-                  </div>
+            <form onSubmit={handlePasswordLogin} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="portal-login-id"
+                  className="mb-1.5 block text-[11px] font-bold tracking-wide text-primaire"
+                >
+                  {copy.loginIdLabel}
+                </label>
+                <div className="flex items-center rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-3 transition focus-within:border-primaire focus-within:bg-carte focus-within:ring-2 focus-within:ring-primaire/15">
+                  <UserCheck size={17} className="mr-2.5 shrink-0 text-encre-douce" aria-hidden="true" />
+                  <input
+                    id="portal-login-id"
+                    type="text"
+                    required
+                    value={loginIdInput}
+                    onChange={(event) => setLoginIdInput(event.target.value)}
+                    placeholder={copy.loginIdPlaceholder}
+                    className="w-full bg-transparent text-corps font-medium text-encre placeholder:text-encre-douce/60 focus:outline-none"
+                  />
                 </div>
+              </div>
 
-                <div className="flex items-center justify-between gap-2 text-aide">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-encre-douce">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(event) => setRememberMe(event.target.checked)}
-                      className="size-4 rounded border-bordure accent-primaire"
-                    />
-                    <span>{copy.rememberMe}</span>
-                  </label>
+              <div>
+                <label
+                  htmlFor="portal-password-input"
+                  className="mb-1.5 block text-[11px] font-bold tracking-wide text-primaire"
+                >
+                  {copy.passwordLabel}
+                </label>
+                <div className="flex items-center rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-3 transition focus-within:border-primaire focus-within:bg-carte focus-within:ring-2 focus-within:ring-primaire/15">
+                  <Lock size={17} className="mr-2.5 shrink-0 text-encre-douce" aria-hidden="true" />
+                  <input
+                    id="portal-password-input"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={passwordInput}
+                    onChange={(event) => setPasswordInput(event.target.value)}
+                    placeholder={copy.passwordPlaceholder}
+                    className="w-full bg-transparent text-corps font-medium text-encre placeholder:text-encre-douce/60 focus:outline-none"
+                  />
                   <button
                     type="button"
-                    onClick={() => {
-                      setView('security');
-                      setError(null);
-                      setNotice(null);
-                    }}
-                    className="font-semibold text-primaire hover:underline"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Masquer' : 'Afficher'}
+                    className="ml-2 text-encre-douce hover:text-primaire"
                   >
-                    {copy.securityManageLink}
+                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
-                >
-                  <span>{copy.sendCodeBtn}</span>
-                  <ArrowRight size={18} aria-hidden="true" />
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleVerifyOtpAndLogin} className="space-y-4">
-                <div className="rounded-xl border border-primaire/20 bg-accent-doux/70 px-3.5 py-2.5 text-center text-xs font-semibold text-primaire">
-                  {copy.demoCodeBanner.replace('{{code}}', challenge.code)}
-                </div>
-
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold tracking-wide">
-                    <label htmlFor="portal-otp-input" className="text-primaire">
-                      {copy.smsCodeLabel}
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setChallenge(null);
-                        setOtpInput('');
-                        setError(null);
-                      }}
-                      className="font-semibold text-encre-douce hover:text-primaire"
-                    >
-                      {copy.changePhoneBtn}
-                    </button>
-                  </div>
-                  <div className="flex items-center rounded-xl border-2 border-primaire bg-carte px-3.5 py-3 shadow-sm">
-                    <KeyRound size={17} className="mr-2.5 shrink-0 text-primaire" aria-hidden="true" />
-                    <input
-                      id="portal-otp-input"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      required
-                      value={otpInput}
-                      onChange={(event) => setOtpInput(event.target.value.replace(/\D/g, ''))}
-                      placeholder={copy.smsCodePlaceholder}
-                      className="w-full bg-transparent font-mono text-corps-fort font-bold tracking-[0.25em] text-encre placeholder:tracking-normal placeholder:font-sans placeholder:font-normal placeholder:text-encre-douce/60 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={Boolean(challenge.lockedUntil && challenge.lockedUntil > Date.now())}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90 disabled:cursor-not-allowed disabled:bg-desactive disabled:text-desactive-texte"
-                >
-                  <span>{copy.loginBtn}</span>
-                  <LogIn size={18} aria-hidden="true" />
-                </button>
-
+              <div className="flex items-center justify-between gap-2 text-aide">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-encre-douce">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(event) => setRememberMe(event.target.checked)}
+                    className="size-4 rounded border-bordure accent-primaire"
+                  />
+                  <span>{copy.rememberMe}</span>
+                </label>
                 <button
                   type="button"
                   onClick={() => {
-                    const refreshed = createSmsOtpChallenge(challenge.phone);
-                    setChallenge(refreshed);
-                    setOtpInput('');
+                    setView('security');
                     setError(null);
+                    setNotice(null);
                   }}
-                  className="w-full text-center text-aide font-semibold text-primaire hover:underline"
+                  className="font-semibold text-primaire hover:underline"
                 >
-                  {copy.resendCodeBtn}
+                  {copy.securityManageLink}
                 </button>
-              </form>
-            )}
+              </div>
+
+              <button
+                type="submit"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
+              >
+                <span>{copy.loginBtn}</span>
+                <LogIn size={18} aria-hidden="true" />
+              </button>
+            </form>
 
             <p className="pt-2 text-center text-aide text-encre-douce">
               {copy.noAccountYet}{' '}
@@ -541,6 +552,7 @@ export function SamaPlaceAuthPortalPage({
                 type="button"
                 onClick={() => {
                   setView('signup');
+                  setOccupantSmsChallenge(null);
                   setError(null);
                   setNotice(null);
                 }}
@@ -552,138 +564,352 @@ export function SamaPlaceAuthPortalPage({
           </div>
         )}
 
-        {/* ==================== VUE 2 : INSCRIPTION (#2 PROPRIÉTAIRE & #3 OCCUPANT) ==================== */}
+        {/* ==================== VUE 2 : INSCRIPTION (OCCUPANT SMS / PROPRIÉTAIRE OFFRES SAAS) ==================== */}
         {view === 'signup' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-glace-50 p-1">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
+                aria-pressed={signupTab === 'occupant'}
                 onClick={() => {
                   setSignupTab('occupant');
+                  setOccupantSmsChallenge(null);
                   setError(null);
                 }}
-                className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
                   signupTab === 'occupant'
-                    ? 'bg-primaire text-white shadow-sm'
-                    : 'text-encre-douce hover:text-primaire'
+                    ? 'border-primaire bg-accent-doux/35 ring-1 ring-primaire shadow-sm'
+                    : 'border-bordure bg-carte hover:border-primaire/40 hover:bg-glace-50/50'
                 }`}
               >
-                {copy.tabOccupant}
+                <span className="mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-accent-doux text-primaire">
+                  <KeyRound size={20} aria-hidden="true" />
+                </span>
+                <span className="text-corps-fort font-extrabold text-encre">{copy.tabOccupant}</span>
+                <span className="mt-1 text-xs leading-relaxed text-encre-douce">
+                  {copy.tabOccupantDesc}
+                </span>
               </button>
+
               <button
                 type="button"
+                aria-pressed={signupTab === 'owner'}
                 onClick={() => {
                   setSignupTab('owner');
+                  setOccupantSmsChallenge(null);
                   setError(null);
                 }}
-                className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
                   signupTab === 'owner'
-                    ? 'bg-primaire text-white shadow-sm'
-                    : 'text-encre-douce hover:text-primaire'
+                    ? 'border-primaire bg-accent-doux/35 ring-1 ring-primaire shadow-sm'
+                    : 'border-bordure bg-carte hover:border-primaire/40 hover:bg-glace-50/50'
                 }`}
               >
-                {copy.tabOwner}
+                <span className="mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-glace-100 text-primaire">
+                  <Building2 size={20} aria-hidden="true" />
+                </span>
+                <span className="text-corps-fort font-extrabold text-encre">{copy.tabOwner}</span>
+                <span className="mt-1 text-xs leading-relaxed text-encre-douce">
+                  {copy.tabOwnerDesc}
+                </span>
               </button>
             </div>
 
             <form onSubmit={handleSignupSubmit} className="space-y-3.5">
-              <div>
-                <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
-                  {copy.fullNameLabel}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={signupName}
-                  onChange={(event) => setSignupName(event.target.value)}
-                  placeholder={copy.fullNamePlaceholder}
-                  className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 text-corps text-encre focus:border-primaire focus:bg-carte focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
-                  {copy.phoneLabel}
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={signupPhone}
-                  onChange={(event) => setSignupPhone(event.target.value)}
-                  placeholder={copy.phonePlaceholder}
-                  className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 text-corps text-encre focus:border-primaire focus:bg-carte focus:outline-none"
-                />
-              </div>
-
+              {/* Formulaire Occupant (avec code d'invitation + vérification SMS) */}
               {signupTab === 'occupant' ? (
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
-                    {copy.occupantCodeLabel}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={occupantCode}
-                    onChange={(event) => setOccupantCode(event.target.value.toUpperCase())}
-                    placeholder={copy.occupantCodePlaceholder}
-                    className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 font-mono text-corps font-bold uppercase text-primaire focus:border-primaire focus:bg-carte focus:outline-none"
-                  />
-                </div>
+                !occupantSmsChallenge ? (
+                  <>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
+                        {copy.fullNameLabel}
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={signupName}
+                        onChange={(event) => setSignupName(event.target.value)}
+                        placeholder={copy.fullNamePlaceholder}
+                        className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 text-corps text-encre focus:border-primaire focus:bg-carte focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
+                        {copy.phoneLabel}
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={signupPhone}
+                        onChange={(event) => setSignupPhone(event.target.value)}
+                        placeholder={copy.phonePlaceholder}
+                        className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 text-corps text-encre focus:border-primaire focus:bg-carte focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
+                        {copy.occupantCodeLabel}
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={occupantCode}
+                        onChange={(event) => setOccupantCode(event.target.value.toUpperCase())}
+                        placeholder={copy.occupantCodePlaceholder}
+                        className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 font-mono text-corps font-bold uppercase text-primaire focus:border-primaire focus:bg-carte focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
+                    >
+                      <span>{copy.sendCodeBtn}</span>
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="rounded-xl border border-primaire/20 bg-accent-doux/70 px-3.5 py-2.5 text-center text-xs font-semibold text-primaire">
+                      {copy.demoCodeBanner.replace('{{code}}', occupantSmsChallenge.code)}
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
+                        {copy.smsCodeLabel}
+                      </label>
+                      <div className="flex items-center rounded-xl border-2 border-primaire bg-carte px-3.5 py-2.5">
+                        <KeyRound size={17} className="mr-2.5 shrink-0 text-primaire" aria-hidden="true" />
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          required
+                          value={occupantSmsOtp}
+                          onChange={(event) => setOccupantSmsOtp(event.target.value.replace(/\D/g, ''))}
+                          placeholder={copy.smsCodePlaceholder}
+                          className="w-full bg-transparent font-mono text-corps-fort font-bold tracking-[0.25em] text-encre focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
+                    >
+                      <UserCheck size={18} aria-hidden="true" />
+                      <span>{copy.createOccupantBtn}</span>
+                    </button>
+                  </>
+                )
               ) : (
+                /* Formulaire Propriétaire en 2 étapes : 1. Abonnement · 2. Compte & mot de passe */
                 <>
-                  <div>
-                    <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
-                      {copy.ownerTokenLabel}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={ownerToken}
-                      onChange={(event) => setOwnerToken(event.target.value)}
-                      placeholder={copy.ownerTokenPlaceholder}
-                      className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 font-mono text-aide font-semibold text-primaire focus:border-primaire focus:bg-carte focus:outline-none"
-                    />
+                  {/* Indicateur 2 points */}
+                  <div className="flex items-center justify-center gap-3 pb-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOwnerStep(1);
+                        setError(null);
+                      }}
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold transition ${
+                        ownerStep === 1 ? 'text-primaire' : 'text-encre-douce'
+                      }`}
+                    >
+                      <span
+                        className={`inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                          ownerStep === 1
+                            ? 'bg-primaire text-white'
+                            : 'bg-accent-doux text-primaire'
+                        }`}
+                      >
+                        1
+                      </span>
+                      <span>{copy.ownerStep1Label}</span>
+                    </button>
+                    <span className="h-0.5 w-6 rounded-full bg-bordure" aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedPlanId) {
+                          setOwnerStep(2);
+                          setError(null);
+                        }
+                      }}
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold transition ${
+                        ownerStep === 2 ? 'text-primaire' : 'text-encre-douce'
+                      }`}
+                    >
+                      <span
+                        className={`inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                          ownerStep === 2
+                            ? 'bg-primaire text-white'
+                            : 'bg-glace-100 text-encre-douce'
+                        }`}
+                      >
+                        2
+                      </span>
+                      <span>{copy.ownerStep2Label}</span>
+                    </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
-                        {copy.ownerSpaceNameLabel}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={ownerSpaceName}
-                        onChange={(event) => setOwnerSpaceName(event.target.value)}
-                        placeholder={copy.ownerSpaceNamePlaceholder}
-                        className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3 py-2.5 text-aide text-encre focus:border-primaire focus:bg-carte focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
-                        {copy.ownerCityLabel}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={ownerCity}
-                        onChange={(event) => setOwnerCity(event.target.value)}
-                        placeholder={copy.ownerCityPlaceholder}
-                        className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3 py-2.5 text-aide text-encre focus:border-primaire focus:bg-carte focus:outline-none"
-                      />
-                    </div>
-                  </div>
+
+                  {ownerStep === 1 ? (
+                    <>
+                      <div>
+                        <p className="mb-1.5 text-[11px] font-bold tracking-wide text-primaire">
+                          {copy.ownerPlanLabel}
+                        </p>
+                        <div className="space-y-2">
+                          {saasOffers.map((offer) => {
+                            const selected = selectedPlanId === offer.id;
+                            return (
+                              <button
+                                key={offer.id}
+                                type="button"
+                                onClick={() => setSelectedPlanId(offer.id)}
+                                className={`flex w-full items-start justify-between gap-3 rounded-xl border p-3 text-left transition ${
+                                  selected
+                                    ? 'border-primaire bg-accent-doux/55 ring-1 ring-primaire'
+                                    : 'border-bordure bg-glace-50/50 hover:border-primaire/50'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-bold text-primaire">{offer.name}</span>
+                                    {selected && (
+                                      <span className="inline-flex size-4 items-center justify-center rounded-full bg-primaire text-white">
+                                        <Check size={11} aria-hidden="true" />
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="mt-0.5 text-xs text-encre-douce">{offer.description}</p>
+                                  <p className="mt-0.5 text-[11px] font-semibold text-primaire/80">
+                                    {copy.ownerPlanMaxSpaces.replace('{{count}}', String(offer.maxSpaces))}
+                                  </p>
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  <p className="font-extrabold tabular-nums text-primaire">
+                                    {formatMontant(offer.priceFcfa)}
+                                  </p>
+                                  <p className="text-[11px] text-encre-douce">{copy.ownerPlanPerMonth}</p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!selectedPlanId) {
+                            setError(copy.ownerPlanRequired);
+                            return;
+                          }
+                          setError(null);
+                          setOwnerStep(2);
+                        }}
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
+                      >
+                        <span>{copy.ownerContinueBtn}</span>
+                        <ArrowRight size={18} aria-hidden="true" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {/* Rappel compact de l'offre sélectionnée */}
+                      {(() => {
+                        const chosen = saasOffers.find((o) => o.id === selectedPlanId);
+                        if (!chosen) return null;
+                        return (
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-primaire/20 bg-accent-doux/50 px-3.5 py-2.5 text-xs">
+                            <span className="font-bold text-primaire">
+                              {chosen.name} · {formatMontant(chosen.priceFcfa)} {copy.ownerPlanPerMonth}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setOwnerStep(1)}
+                              className="font-bold text-primaire underline"
+                            >
+                              {copy.ownerChangePlanBtn}
+                            </button>
+                          </div>
+                        );
+                      })()}
+
+                      <div>
+                        <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
+                          {copy.fullNameLabel}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={signupName}
+                          onChange={(event) => setSignupName(event.target.value)}
+                          placeholder={copy.fullNamePlaceholder}
+                          className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 text-corps text-encre focus:border-primaire focus:bg-carte focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
+                          {copy.phoneLabel}
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={signupPhone}
+                          onChange={(event) => setSignupPhone(event.target.value)}
+                          placeholder={copy.phonePlaceholder}
+                          className="w-full rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 text-corps text-encre focus:border-primaire focus:bg-carte focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-[11px] font-bold tracking-wide text-primaire">
+                          {copy.ownerPasswordLabel}
+                        </label>
+                        <div className="flex items-center rounded-xl border border-bordure bg-glace-50/70 px-3.5 py-2.5 focus-within:border-primaire focus-within:bg-carte">
+                          <Lock size={16} className="mr-2.5 shrink-0 text-encre-douce" aria-hidden="true" />
+                          <input
+                            type={showOwnerPassword ? 'text' : 'password'}
+                            required
+                            minLength={6}
+                            value={ownerPassword}
+                            onChange={(event) => setOwnerPassword(event.target.value)}
+                            placeholder={copy.ownerPasswordPlaceholder}
+                            className="w-full bg-transparent text-corps text-encre focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowOwnerPassword((v) => !v)}
+                            aria-label={showOwnerPassword ? 'Masquer' : 'Afficher'}
+                            className="ml-2 text-encre-douce hover:text-primaire"
+                          >
+                            {showOwnerPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-[auto_1fr] gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setOwnerStep(1)}
+                          className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-bordure bg-carte px-4 text-aide font-bold text-primaire transition hover:bg-glace-50"
+                        >
+                          <ArrowLeft size={16} aria-hidden="true" />
+                          <span>{copy.ownerBackBtn}</span>
+                        </button>
+                        <button
+                          type="submit"
+                          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
+                        >
+                          <UserCheck size={18} aria-hidden="true" />
+                          <span>{copy.createOwnerBtn}</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </>
               )}
-
-              <button
-                type="submit"
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
-              >
-                <UserCheck size={18} aria-hidden="true" />
-                <span>
-                  {signupTab === 'occupant' ? copy.createOccupantBtn : copy.createOwnerBtn}
-                </span>
-              </button>
             </form>
 
             <p className="pt-1 text-center text-aide text-encre-douce">
@@ -692,6 +918,7 @@ export function SamaPlaceAuthPortalPage({
                 type="button"
                 onClick={() => {
                   setView('login');
+                  setOccupantSmsChallenge(null);
                   setError(null);
                 }}
                 className="font-bold text-primaire hover:underline"
@@ -702,7 +929,38 @@ export function SamaPlaceAuthPortalPage({
           </div>
         )}
 
-        {/* ==================== VUE 3 : CHOIX D'ESPACE MULTI-ESPACES (#4) ==================== */}
+        {/* ==================== VUE 2B : IDENTIFIANTS ENVOYÉS APRÈS INSCRIPTION ==================== */}
+        {view === 'credentials' && pendingAccount && (
+          <div className="space-y-4">
+            <div className="space-y-3 rounded-xl border border-primaire/20 bg-glace-50 p-4">
+              <div className="flex items-center justify-between gap-2 border-b border-bordure pb-2.5">
+                <span className="text-xs font-semibold text-encre-douce">{copy.yourLoginId}</span>
+                <span className="font-mono text-corps-fort font-extrabold text-primaire">
+                  {pendingAccount.loginId}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-encre-douce">
+                  {copy.yourDefaultPassword}
+                </span>
+                <span className="font-mono text-corps-fort font-extrabold text-primaire">
+                  {pendingAccount.password}
+                </span>
+              </div>
+            </div>
+            <p className="text-center text-xs text-encre-douce">{copy.credentialsHint}</p>
+            <button
+              type="button"
+              onClick={() => enterAfterCredentials(pendingAccount)}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primaire px-5 text-corps-fort font-bold text-white shadow-sm transition hover:bg-primaire/90"
+            >
+              <span>{copy.continueToSpaceBtn}</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {/* ==================== VUE 3 : CHOIX D'ESPACE MULTI-ESPACES ==================== */}
         {view === 'spaces' && pendingAccount && (
           <div className="space-y-3">
             {pendingAccount.spaces.map((membership) => (
@@ -727,7 +985,7 @@ export function SamaPlaceAuthPortalPage({
           </div>
         )}
 
-        {/* ==================== VUE 4 : NUMÉRO & APPAREILS CONNECTÉS (#5 BONUS) ==================== */}
+        {/* ==================== VUE 4 : NUMÉRO & APPAREILS CONNECTÉS ==================== */}
         {view === 'security' && (
           <div className="space-y-5">
             <div className="space-y-3 rounded-xl border border-bordure bg-glace-50/60 p-4">
@@ -812,6 +1070,7 @@ export function SamaPlaceAuthPortalPage({
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

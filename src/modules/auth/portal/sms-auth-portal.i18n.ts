@@ -30,13 +30,27 @@ export interface AuthPortalCopy {
   signupTitle: string;
   signupSubtitle: string;
   tabOccupant: string;
+  tabOccupantDesc: string;
   tabOwner: string;
+  tabOwnerDesc: string;
   fullNameLabel: string;
   fullNamePlaceholder: string;
   occupantCodeLabel: string;
   occupantCodePlaceholder: string;
   ownerTokenLabel: string;
   ownerTokenPlaceholder: string;
+  ownerPlanLabel: string;
+  ownerPlanMaxSpaces: string;
+  ownerPlanPerMonth: string;
+  ownerPasswordLabel: string;
+  ownerPasswordPlaceholder: string;
+  ownerPasswordTooShort: string;
+  ownerPlanRequired: string;
+  ownerStep1Label: string;
+  ownerStep2Label: string;
+  ownerContinueBtn: string;
+  ownerBackBtn: string;
+  ownerChangePlanBtn: string;
   ownerSpaceNameLabel: string;
   ownerSpaceNamePlaceholder: string;
   ownerCityLabel: string;
@@ -66,6 +80,20 @@ export interface AuthPortalCopy {
   deviceRevokedBadge: string;
   disconnectDeviceBtn: string;
   deviceDisconnectedNotice: string;
+  // Login mode & default credentials sent
+  loginTabSms: string;
+  loginTabPassword: string;
+  loginIdLabel: string;
+  loginIdPlaceholder: string;
+  passwordLabel: string;
+  passwordPlaceholder: string;
+  invalidCredentialsError: string;
+  credentialsSentTitle: string;
+  credentialsSentSubtitle: string;
+  yourLoginId: string;
+  yourDefaultPassword: string;
+  credentialsHint: string;
+  continueToSpaceBtn: string;
 }
 
 export const AUTH_PORTAL_COPY: Record<SupportedLocale, AuthPortalCopy> = {
@@ -97,14 +125,28 @@ export const AUTH_PORTAL_COPY: Record<SupportedLocale, AuthPortalCopy> = {
     lockedError: 'Trop de tentatives échouées. Connexion bloquée temporairement (5 min) par sécurité.',
     signupTitle: 'Créer un compte SamaPlace',
     signupSubtitle: 'Rejoignez un espace avec un code d’invitation ou activez votre espace Propriétaire.',
-    tabOccupant: 'Occupant (avec code)',
-    tabOwner: 'Propriétaire (lien SaaS)',
+    tabOccupant: 'Occupant',
+    tabOccupantDesc: 'Je rejoins un espace avec le code de mon propriétaire.',
+    tabOwner: 'Propriétaire',
+    tabOwnerDesc: 'Je choisis une offre SaaS pour gérer mes locaux et loyers.',
     fullNameLabel: 'NOM COMPLET',
     fullNamePlaceholder: 'Ex. Aminata Fall',
     occupantCodeLabel: 'CODE D’INVITATION DU PROPRIÉTAIRE',
     occupantCodePlaceholder: 'Ex. SP-4K9M-2X8P',
-    ownerTokenLabel: 'LIEN OU JETON D’INVITATION SAAS',
-    ownerTokenPlaceholder: 'Ex. INV-SAAS-2026-SANDAGA',
+    ownerTokenLabel: 'OFFRE SAAS',
+    ownerTokenPlaceholder: '',
+    ownerPlanLabel: 'CHOISISSEZ VOTRE OFFRE SAAS',
+    ownerPlanMaxSpaces: 'Jusqu’à {{count}} locaux',
+    ownerPlanPerMonth: '/ mois',
+    ownerPasswordLabel: 'CRÉER VOTRE MOT DE PASSE',
+    ownerPasswordPlaceholder: 'Min. 6 caractères',
+    ownerPasswordTooShort: 'Le mot de passe doit contenir au moins 6 caractères.',
+    ownerPlanRequired: 'Veuillez choisir une offre SaaS.',
+    ownerStep1Label: 'Abonnement',
+    ownerStep2Label: 'Compte & mot de passe',
+    ownerContinueBtn: 'Continuer',
+    ownerBackBtn: 'Retour',
+    ownerChangePlanBtn: 'Changer',
     ownerSpaceNameLabel: 'NOM DE VOTRE ESPACE / SITE',
     ownerSpaceNamePlaceholder: 'Ex. Marché Tilène',
     ownerCityLabel: 'VILLE',
@@ -132,6 +174,19 @@ export const AUTH_PORTAL_COPY: Record<SupportedLocale, AuthPortalCopy> = {
     deviceRevokedBadge: 'Déconnecté',
     disconnectDeviceBtn: 'Déconnecter',
     deviceDisconnectedNotice: 'Appareil déconnecté à distance avec succès.',
+    loginTabSms: 'Première connexion (SMS)',
+    loginTabPassword: 'ID & Mot de passe',
+    loginIdLabel: 'IDENTIFIANT OU NUMÉRO (+221)',
+    loginIdPlaceholder: 'Ex. SP-PRO-0002 ou +221 77…',
+    passwordLabel: 'MOT DE PASSE',
+    passwordPlaceholder: '••••••••',
+    invalidCredentialsError: 'Identifiant ou mot de passe incorrect.',
+    credentialsSentTitle: 'Identifiants par défaut envoyés',
+    credentialsSentSubtitle: 'Conservez ces accès envoyés par SMS. Vous pourrez modifier votre mot de passe une fois dans votre espace.',
+    yourLoginId: 'Votre identifiant',
+    yourDefaultPassword: 'Mot de passe par défaut',
+    credentialsHint: 'Pour vos prochaines connexions, utilisez cet identifiant et votre mot de passe.',
+    continueToSpaceBtn: 'Accéder à mon espace',
   },
   wo: {
     welcomeTitle: 'Dalal ak jàmm ci SamaPlace',
@@ -161,14 +216,28 @@ export const AUTH_PORTAL_COPY: Record<SupportedLocale, AuthPortalCopy> = {
     lockedError: 'Jéem yu bari yu juum. Dugg gi taxaw na 5 simili ngir kàraange.',
     signupTitle: 'Sos kont ci SamaPlace',
     signupSubtitle: 'Bokk ci benn bërab ak koodu wooté walla ubbi sa bërabu Boroom pal.',
-    tabOccupant: 'Jëfandikukat (ak kood)',
-    tabOwner: 'Boroom pal (lëkkalekaay SaaS)',
+    tabOccupant: 'Jëfandikukat',
+    tabOccupantDesc: 'Ma ngi bokk ci bërab ak koodu sama boroom pal.',
+    tabOwner: 'Boroom pal',
+    tabOwnerDesc: 'Ma ngi tànn jotay SaaS ngir saytu samay pal ak fey yi.',
     fullNameLabel: 'TUR WU MAT',
     fullNamePlaceholder: 'Misaal : Aminata Fall',
     occupantCodeLabel: 'KOODU WOOTÉ BOROOM PAL BI',
     occupantCodePlaceholder: 'Misaal : SP-4K9M-2X8P',
-    ownerTokenLabel: 'LËKKALEKAAY WALLA KOODU SAAS',
-    ownerTokenPlaceholder: 'Misaal : INV-SAAS-2026-SANDAGA',
+    ownerTokenLabel: 'JOTAY SAAS',
+    ownerTokenPlaceholder: '',
+    ownerPlanLabel: 'TÀNNAL SA JOTAY SAAS',
+    ownerPlanMaxSpaces: 'Ba {{count}} pal',
+    ownerPlanPerMonth: '/ weer',
+    ownerPasswordLabel: 'SOS SA BAATU JÀLL',
+    ownerPasswordPlaceholder: '6 araf walla lu ko ëpp',
+    ownerPasswordTooShort: 'Baatu jàll bi war na am 6 araf walla lu ko ëpp.',
+    ownerPlanRequired: 'Tànnal benn jotay SaaS.',
+    ownerStep1Label: 'Jotay SaaS',
+    ownerStep2Label: 'Kont & baatu jàll',
+    ownerContinueBtn: 'Wéy',
+    ownerBackBtn: 'Dellu',
+    ownerChangePlanBtn: 'Soppi',
     ownerSpaceNameLabel: 'TURU SA BËRAB',
     ownerSpaceNamePlaceholder: 'Misaal : Marsee Tilène',
     ownerCityLabel: 'DËKK BI',
@@ -196,5 +265,18 @@ export const AUTH_PORTAL_COPY: Record<SupportedLocale, AuthPortalCopy> = {
     deviceRevokedBadge: 'Taxaw na',
     disconnectDeviceBtn: 'Taxawal',
     deviceDisconnectedNotice: 'Taxawal nañu jumtukaay bi.',
+    loginTabSms: 'Dugg gu njëkk (SMS)',
+    loginTabPassword: 'ID ak Baatu jàll',
+    loginIdLabel: 'IDENTIFIANT WALLA NIMERO (+221)',
+    loginIdPlaceholder: 'Misaal : SP-PRO-0002 walla +221 77…',
+    passwordLabel: 'BAATU JÀLL',
+    passwordPlaceholder: '••••••••',
+    invalidCredentialsError: 'Identifiant walla baatu jàll bi baaxul.',
+    credentialsSentTitle: 'Yónnee nañu say accès ci SMS',
+    credentialsSentSubtitle: 'Dencal say accès. Bo duggee ci sa bërab mën nga soppi sa baatu jàll.',
+    yourLoginId: 'Sa identifiant',
+    yourDefaultPassword: 'Baatu jàll bu njëkk',
+    credentialsHint: 'Ci sa yoon yi ñëw, jëfandikool identifiant bii ak sa baatu jàll.',
+    continueToSpaceBtn: 'Dugg ci sama bërab',
   },
 };
