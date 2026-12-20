@@ -266,7 +266,7 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 ### Étape 4 — Configuration dynamique et audit
 
-- [ ] **ISSUE-15 — Construire les paramètres dynamiques**  
+- [x] **ISSUE-15 — Construire les paramètres dynamiques**  
   Regrouper les réglages de plateforme, valider les valeurs et présenter un aperçu avant sauvegarde.  
   **Terminé quand :** l’auteur et la date des changements sont enregistrés et les valeurs sensibles restent masquées.
 

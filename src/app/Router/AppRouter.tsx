@@ -40,6 +40,9 @@ const SaasAccountsPage = lazy(() =>
 const SaasRolesPage = lazy(() =>
   import('@modules/saas-console/ui/SaasRolesPage').then((m) => ({ default: m.SaasRolesPage }))
 );
+const SaasPlatformSettingsPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasPlatformSettingsPage').then((m) => ({ default: m.SaasPlatformSettingsPage }))
+);
 const SaasTrialSettingsPage = lazy(() =>
   import('@modules/saas-console/ui/SaasTrialSettingsPage').then((m) => ({ default: m.SaasTrialSettingsPage }))
 );
@@ -231,6 +234,14 @@ export function AppRouter() {
               element={
                 <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="roles:read">
                   <SaasRolesPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/settings"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="settings:manage">
+                  <SaasPlatformSettingsPage />
                 </RouteGuard>
               }
             />
