@@ -20,6 +20,12 @@ export const occupantPortalFr = {
     receipts: 'Reçus',
     report: 'Signaler',
   },
+  portal: {
+    title: 'Mon espace locataire',
+    openSpace: 'Changer d’espace',
+    collapseNav: 'Réduire la navigation',
+    expandNav: 'Développer la navigation',
+  },
   status: {
     upcoming: 'À venir',
     due: 'À payer',
@@ -248,6 +254,12 @@ export const occupantPortalWo = {
     pay: 'Fey',
     receipts: 'Kayit yi',
     report: 'Yégal',
+  },
+  portal: {
+    title: 'Sama espace occupant',
+    openSpace: 'Soppi espace',
+    collapseNav: 'Wàññi navigation bi',
+    expandNav: 'Yaatal navigation bi',
   },
   status: {
     upcoming: 'Ñëw na',
