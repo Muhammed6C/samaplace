@@ -2,8 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
 import {
+  BellRing,
   Building2,
   CalendarClock,
+  ClipboardCheck,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -14,6 +16,7 @@ import {
   Receipt,
   ShieldCheck,
   SlidersHorizontal,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
@@ -27,12 +30,22 @@ import type {
   SetupPort,
 } from '@core/contracts/ports';
 import { getActiveLocale, switchAppLocale } from '@core/i18n';
+import {
+  getActivePortalAccount,
+  loadPortalAccounts,
+  updateAccountPassword,
+  type PortalAccount,
+} from '@modules/auth/portal/sms-auth-portal.service';
 import { Button, Card, EmptyState, Field, LanguageSwitch, Message, Modal } from '@shared/design-system';
+import { OWNER_PRIMARY_TABS, OwnerLiquidNav } from './OwnerLiquidNav';
 import { ProprietaireBiensPage } from './ProprietaireBiensPage';
 import { ProprietaireDashboardPage } from './ProprietaireDashboardPage';
 import { ProprietaireEncaissementPage } from './ProprietaireEncaissementPage';
 import { ProprietaireImportPage } from './ProprietaireImportPage';
 import { ProprietaireLoyersPage } from './ProprietaireLoyersPage';
+import { ProprietaireOccupantsPage } from './ProprietaireOccupantsPage';
+import { ProprietaireRappelsPage } from './ProprietaireRappelsPage';
+import { ProprietaireReclamationsPage } from './ProprietaireReclamationsPage';
 import { ProprietaireReglesPage } from './ProprietaireReglesPage';
 import { ProprietaireRetardsPage } from './ProprietaireRetardsPage';
 import { ProprietaireSecuritePage } from './ProprietaireSecuritePage';
@@ -40,6 +53,9 @@ import { ProprietaireSecuritePage } from './ProprietaireSecuritePage';
 type HeaderSection = 'dashboard' | 'configuration' | 'biens' | 'echeances' | 'impayes';
 type OwnerSection =
   | HeaderSection
+  | 'occupants'
+  | 'reclamations'
+  | 'rappels'
   | 'regles'
   | 'encaissement'
   | 'import'
@@ -59,12 +75,16 @@ const SIDEBAR_GROUPS: Array<{
 }> = [
   {
     groupKey: 'overview',
-    items: [{ id: 'dashboard', ready: true, icon: LayoutDashboard }],
+    items: [
+      { id: 'dashboard', ready: true, icon: LayoutDashboard },
+      { id: 'reclamations', ready: true, icon: ClipboardCheck },
+    ],
   },
   {
     groupKey: 'patrimoine',
     items: [
       { id: 'biens', ready: true, icon: Building2 },
+      { id: 'occupants', ready: true, icon: Users },
       { id: 'regles', ready: true, icon: SlidersHorizontal },
       { id: 'import', ready: true, icon: FileSpreadsheet },
     ],
@@ -74,6 +94,7 @@ const SIDEBAR_GROUPS: Array<{
     items: [
       { id: 'loyers', ready: true, icon: Receipt },
       { id: 'retards', ready: true, icon: CalendarClock },
+      { id: 'rappels', ready: true, icon: BellRing },
       { id: 'encaissement', ready: true, icon: Wallet },
       { id: 'securite', ready: true, icon: ShieldCheck },
     ],
@@ -151,6 +172,13 @@ export function ProprietaireWorkspacePage({
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileDraft, setProfileDraft] = useState<OwnerProfile>(profile);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [portalAccount, setPortalAccount] = useState<PortalAccount | null>(() =>
+    getActivePortalAccount()
+  );
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSaved, setPasswordSaved] = useState(false);
 
   useEffect(() => {
     sessionStorage.removeItem('samaplace:next_route');
@@ -158,19 +186,45 @@ export function ProprietaireWorkspacePage({
 
   const displayOwnerName = profile.fullName.trim() || ownerName;
   const allSidebarItems = SIDEBAR_GROUPS.flatMap((group) => group.items);
+  const primaryMobileTabIds = new Set<string>(OWNER_PRIMARY_TABS.map((tab) => tab.id));
+  const secondaryMobileItems = allSidebarItems.filter((item) => !primaryMobileTabIds.has(item.id));
   const toggleLabel = collapsed ? t('workspace.expandMenu') : t('workspace.collapseMenu');
-  const initials =
-    displayOwnerName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0] ?? '')
-      .join('')
-      .toUpperCase() || 'PR';
 
   function openProfileModal() {
     setProfileDraft(profile);
     setProfileSaved(false);
+    setPortalAccount(getActivePortalAccount());
+    setCurrentPassword('');
+    setNewPassword('');
+    setPasswordError(null);
+    setPasswordSaved(false);
     setProfileOpen(true);
+  }
+
+  function handleChangePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!portalAccount) return;
+    setPasswordError(null);
+    setPasswordSaved(false);
+    try {
+      const { updated } = updateAccountPassword(
+        loadPortalAccounts(),
+        portalAccount.id,
+        currentPassword,
+        newPassword
+      );
+      setPortalAccount(updated);
+      setCurrentPassword('');
+      setNewPassword('');
+      setPasswordSaved(true);
+    } catch (reason) {
+      const code = reason instanceof Error ? reason.message : '';
+      if (code === 'INVALID_CURRENT_PASSWORD') {
+        setPasswordError(t('workspace.profile.passwordInvalidCurrent'));
+      } else {
+        setPasswordError(t('workspace.profile.passwordTooShort'));
+      }
+    }
   }
 
   function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
@@ -251,7 +305,7 @@ export function ProprietaireWorkspacePage({
           <nav
             id="owner-sidebar-navigation"
             aria-label={t('workspace.sidebarLabel')}
-            className="flex-1 space-y-6 overflow-y-auto px-2 py-5"
+            className="flex-1 space-y-4 overflow-y-auto px-2 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {SIDEBAR_GROUPS.map((group) => (
               <section key={group.groupKey} aria-label={t(`workspace.groups.${group.groupKey}`)}>
@@ -273,7 +327,7 @@ export function ProprietaireWorkspacePage({
                           aria-current={active ? 'page' : undefined}
                           title={collapsed ? label : undefined}
                           onClick={() => selectSection(item.id)}
-                          className={`group relative flex min-h-11 w-full items-center rounded-xl text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire ${
+                          className={`group relative flex min-h-10 w-full items-center rounded-xl text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire ${
                             collapsed ? 'justify-center px-0' : 'gap-3 px-3'
                           } ${
                             active
@@ -304,48 +358,6 @@ export function ProprietaireWorkspacePage({
               </section>
             ))}
           </nav>
-
-          <div
-            className={`border-t border-bordure p-3 ${
-              collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={openProfileModal}
-              aria-label={t('workspace.profile.editButton')}
-              title={t('workspace.profile.editButton')}
-              className={`flex w-full min-w-0 items-center rounded-xl bg-fond p-2 text-left transition hover:bg-accent-doux ${
-                collapsed ? 'justify-center' : 'gap-2.5'
-              }`}
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primaire text-xs font-bold text-sur-primaire">
-                {initials}
-              </span>
-              {!collapsed && (
-                <>
-                  <span className="min-w-0 flex-1 truncate text-xs font-semibold text-encre">
-                    {displayOwnerName}
-                  </span>
-                  <Pencil size={14} className="shrink-0 text-primaire" aria-hidden="true" />
-                </>
-              )}
-            </button>
-            <div className={`flex ${collapsed ? 'flex-col' : 'items-center'} gap-1`}>
-              <button
-                type="button"
-                onClick={onLogout}
-                aria-label={tCommon('nav.logout')}
-                title={collapsed ? tCommon('nav.logout') : undefined}
-                className={`flex min-h-10 items-center rounded-xl text-xs font-semibold text-alerte transition hover:bg-alerte-doux ${
-                  collapsed ? 'w-10 justify-center' : 'flex-1 justify-center gap-2 px-2'
-                }`}
-              >
-                <LogOut size={17} aria-hidden="true" />
-                {!collapsed && tCommon('nav.logout')}
-              </button>
-            </div>
-          </div>
         </aside>
 
         {/* Colonne droite : Header épuré + Contenu */}
@@ -410,7 +422,7 @@ export function ProprietaireWorkspacePage({
             {mobileNavOpen && (
               <div id="owner-mobile-navigation" className="mt-3 border-t border-bordure pt-3 md:hidden">
                 <nav aria-label={t('workspace.sidebarLabel')} className="flex flex-col space-y-1">
-                  {allSidebarItems.map((item) => {
+                  {secondaryMobileItems.map((item) => {
                     const ItemIcon = item.icon;
                     const active = section === item.id;
                     return (
@@ -450,7 +462,7 @@ export function ProprietaireWorkspacePage({
             )}
           </header>
 
-          <main className="mx-auto min-h-0 w-full max-w-[1600px] min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-6 xl:p-8">
+          <main className="mx-auto min-h-0 w-full max-w-[1600px] min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 xl:p-8">
             {section === 'dashboard' ? (
               <ProprietaireDashboardPage
                 ctx={ctx}
@@ -463,6 +475,12 @@ export function ProprietaireWorkspacePage({
               />
             ) : section === 'biens' ? (
               <ProprietaireBiensPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
+            ) : section === 'occupants' ? (
+              <ProprietaireOccupantsPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
+            ) : section === 'reclamations' ? (
+              <ProprietaireReclamationsPage ctx={ctx} />
+            ) : section === 'rappels' ? (
+              <ProprietaireRappelsPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
             ) : section === 'regles' ? (
               <ProprietaireReglesPage ctx={ctx} setupPort={setupPort} />
             ) : section === 'loyers' ? (
@@ -501,6 +519,13 @@ export function ProprietaireWorkspacePage({
           </main>
         </div>
       </div>
+
+      <OwnerLiquidNav
+        activeSection={section}
+        locale={locale}
+        ariaLabel={t('workspace.navLabel')}
+        onSelect={(id) => selectSection(id)}
+      />
 
       <Modal
         open={profileOpen}
@@ -555,6 +580,52 @@ export function ProprietaireWorkspacePage({
             </Button>
           </div>
         </form>
+
+        {portalAccount && (
+          <form
+            onSubmit={handleChangePassword}
+            className="mt-5 grid gap-3 border-t border-bordure pt-4"
+          >
+            <p className="text-corps-fort font-bold text-primaire">
+              {t('workspace.profile.passwordSectionTitle')}
+            </p>
+            <div className="flex items-center justify-between rounded-xl bg-glace-50 px-3.5 py-2 text-xs">
+              <span className="text-encre-douce">{t('workspace.profile.loginIdLabel')}</span>
+              <span className="font-mono font-extrabold text-primaire">{portalAccount.loginId}</span>
+            </div>
+            {portalAccount.mustChangePassword && (
+              <Message ton="attente" titre={t('workspace.profile.defaultPasswordAlert')} />
+            )}
+            {passwordError && (
+              <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>
+                {passwordError}
+              </Message>
+            )}
+            {passwordSaved && (
+              <Message ton="succes" titre={tCommon('feedback.successTitle')}>
+                {t('workspace.profile.passwordUpdatedNotice')}
+              </Message>
+            )}
+            <Field
+              type="password"
+              libelle={t('workspace.profile.currentPasswordLabel')}
+              required
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+            />
+            <Field
+              type="password"
+              libelle={t('workspace.profile.newPasswordLabel')}
+              required
+              minLength={6}
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+            />
+            <Button type="submit" taille="compact" variante="secondaire" className="w-full">
+              {t('workspace.profile.changePasswordBtn')}
+            </Button>
+          </form>
+        )}
       </Modal>
     </div>
   );

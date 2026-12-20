@@ -579,7 +579,6 @@ export function ProprietaireDashboardPage({
           onClick={() => onNavigate('biens')}
           className="group relative overflow-hidden rounded-carte border border-bordure bg-carte p-4 text-left shadow-carte transition hover:-translate-y-0.5 hover:border-primaire"
         >
-          <span className="absolute inset-x-0 top-0 h-1 bg-primaire" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-aide font-medium text-encre-douce">{t('dashboard.kpiOccupancy')}</p>
@@ -598,7 +597,6 @@ export function ProprietaireDashboardPage({
           onClick={() => onNavigate('loyers')}
           className="group relative overflow-hidden rounded-carte border border-bordure bg-carte p-4 text-left shadow-carte transition hover:-translate-y-0.5 hover:border-primaire"
         >
-          <span className="absolute inset-x-0 top-0 h-1 bg-primaire/60" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-aide font-medium text-encre-douce">{t('dashboard.kpiExpected')}</p>
@@ -617,7 +615,6 @@ export function ProprietaireDashboardPage({
           onClick={() => onNavigate('loyers')}
           className="group relative overflow-hidden rounded-carte border border-bordure bg-carte p-4 text-left shadow-carte transition hover:-translate-y-0.5 hover:border-succes-texte"
         >
-          <span className="absolute inset-x-0 top-0 h-1 bg-succes" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-aide font-medium text-encre-douce">{t('dashboard.kpiCollected')}</p>
@@ -636,11 +633,10 @@ export function ProprietaireDashboardPage({
           onClick={() => onNavigate('retards')}
           className="group relative overflow-hidden rounded-carte border border-bordure bg-carte p-4 text-left shadow-carte transition hover:-translate-y-0.5 hover:border-alerte"
         >
-          <span className="absolute inset-x-0 top-0 h-1 bg-alerte" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-aide font-medium text-encre-douce">{t('dashboard.kpiArrears')}</p>
-              <p className="mt-1 text-titre-1 font-extrabold tabular-nums text-alerte">
+              <p className="mt-1 inline-block rounded-xl bg-alerte-doux px-2.5 py-0.5 text-titre-1 font-extrabold tabular-nums text-alerte">
                 {formatMontant(metrics.totalArrearsFcfa)}
               </p>
             </div>
@@ -795,20 +791,21 @@ export function ProprietaireDashboardPage({
                             prev === item.category ? 'ALL' : item.category
                           )
                         }
-                        className={`flex w-full items-center justify-between gap-2 rounded-petit px-2.5 py-1.5 text-aide transition ${
+                        className={`flex w-full items-center justify-between gap-3 rounded-petit px-2.5 py-1.5 text-left text-aide transition ${
                           active ? 'bg-accent-doux font-bold' : 'hover:bg-glace-50'
                         }`}
                       >
-                        <span className="flex items-center gap-2 font-medium text-encre">
+                        <span className="flex min-w-0 flex-1 items-center gap-2 font-medium text-encre">
                           <span
                             className="inline-block size-3 shrink-0 rounded-full"
                             style={{ backgroundColor: item.color }}
                             aria-hidden="true"
                           />
-                          {item.label}
+                          <span className="truncate">{item.label}</span>
                         </span>
-                        <span className="font-bold tabular-nums text-primaire">
-                          {item.percent}% <span className="font-normal text-encre-douce">({item.count})</span>
+                        <span className="shrink-0 whitespace-nowrap font-bold tabular-nums text-primaire">
+                          {item.percent}%{' '}
+                          <span className="font-normal text-encre-douce">({item.count})</span>
                         </span>
                       </button>
                     </li>

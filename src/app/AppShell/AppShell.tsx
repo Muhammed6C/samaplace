@@ -280,8 +280,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { session, logout, endSupport } = useAuthStore();
 
-  // Le portail occupant est une expérience mobile plein écran : pas de bandeau ni de navigation desktop.
-  if (pathname === '/portal' || pathname.startsWith('/portal/')) {
+  // Le portail occupant et la page de connexion sont plein écran : pas de bandeau bac à sable ni liens dev.
+  if (pathname === '/portal' || pathname.startsWith('/portal/') || pathname === '/login') {
     return <>{children}</>;
   }
 
