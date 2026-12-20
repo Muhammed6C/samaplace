@@ -1,9 +1,23 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Building2, History, MapPin } from 'lucide-react';
+import { Archive, Building2, ChevronDown, ChevronRight, MapPin, Pencil, Phone, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Site, Space, SpacePriceHistoryEntry, Zone } from '@core/contracts/domain-types';
-import type { ExecutionContext, SetupPort } from '@core/contracts/ports';
+import type {
+  Lease,
+  Occupant,
+  Site,
+  Space,
+  SpacePriceHistoryEntry,
+  SupportedLocale,
+  Zone,
+} from '@core/contracts/domain-types';
+import type { ExecutionContext, OccupantLeasePort, SetupPort } from '@core/contracts/ports';
 import { formatLocalizedDate, getActiveLocale } from '@core/i18n';
+import {
+  assignOccupantToSpace,
+  loadSiteMetaMap,
+  saveSiteMeta,
+  type SiteAssignmentMeta,
+} from '../domain/lease-assignment';
 import {
   AmountField,
   Badge,
@@ -29,6 +43,8 @@ type PropertyData = {
   zones: Zone[];
   spaces: Space[];
   priceHistory: SpacePriceHistoryEntry[];
+  occupants: Occupant[];
+  leases: Lease[];
 };
 type StatusFilter = 'ALL' | Space['occupancyStatus'];
 type EditorKind = 'site' | 'zone' | 'space';
@@ -37,12 +53,25 @@ type EditorForm = {
   id?: string;
   name: string;
   city: string;
+  siteAddress: string;
+  siteManagerName: string;
+  siteManagerPhone: string;
   siteId: string;
   zoneId: string;
   code: string;
   category: string;
   monthlyRentFcfa: number | null;
   occupancyStatus: Space['occupancyStatus'];
+};
+type AssignForm = {
+  space: Space;
+  fullName: string;
+  phone: string;
+  nationalId: string;
+  activity: string;
+  preferredLocale: SupportedLocale;
+  startDate: string;
+  monthlyRentFcfa: number | null;
 };
 type ArchiveTarget = { kind: EditorKind; id: string; label: string };
 type FlattenedSpaceRow = {
@@ -68,14 +97,19 @@ const SPACE_BADGE_STATUS: Record<Space['occupancyStatus'], 'paye' | 'nouveau' | 
 export interface ProprietaireBiensPageProps {
   ctx: ExecutionContext;
   setupPort: SetupPort;
+  leasesPort?: OccupantLeasePort;
 }
 
-export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageProps) {
+export function ProprietaireBiensPage({ ctx, setupPort, leasesPort }: ProprietaireBiensPageProps) {
   const { t, i18n } = useTranslation('proprietaire');
   const { t: tCommon } = useTranslation('common');
   const activeLocale = i18n.language?.startsWith('wo') ? 'wo' : getActiveLocale();
 
+  const tenantKey = ctx.tenantId ?? 'default';
   const [data, setData] = useState<PropertyData | null>(null);
+  const [siteMetaMap, setSiteMetaMap] = useState<Record<string, SiteAssignmentMeta>>(() =>
+    loadSiteMetaMap(tenantKey)
+  );
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -86,17 +120,33 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
   const [activeView, setActiveView] = useState<'tree' | 'table'>('tree');
   const [editor, setEditor] = useState<EditorForm | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
+  const [assignForm, setAssignForm] = useState<AssignForm | null>(null);
+  const [assignError, setAssignError] = useState<string | null>(null);
+  const [isAssigning, setIsAssigning] = useState(false);
   const [historySpace, setHistorySpace] = useState<Space | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<ArchiveTarget | null>(null);
+  const [expandedSiteIds, setExpandedSiteIds] = useState<Record<string, boolean>>({});
+  const [expandedSpaceIds, setExpandedSpaceIds] = useState<Record<string, boolean>>({});
+
+  function toggleSite(siteId: string) {
+    setExpandedSiteIds((prev) => ({ ...prev, [siteId]: !prev[siteId] }));
+  }
+
+  function toggleSpace(spaceId: string) {
+    setExpandedSpaceIds((prev) => ({ ...prev, [spaceId]: !prev[spaceId] }));
+  }
 
   async function refresh() {
-    const [sites, zones, spaces, priceHistory] = await Promise.all([
+    const [sites, zones, spaces, priceHistory, occupants, leases] = await Promise.all([
       setupPort.listSites(ctx),
       setupPort.listZones(ctx),
       setupPort.listSpaces(ctx),
       setupPort.listSpacePriceHistory(ctx),
+      leasesPort ? leasesPort.listOccupants(ctx) : Promise.resolve([]),
+      leasesPort ? leasesPort.listLeases(ctx) : Promise.resolve([]),
     ]);
-    setData({ sites, zones, spaces, priceHistory });
+    setData({ sites, zones, spaces, priceHistory, occupants, leases });
+    setSiteMetaMap(loadSiteMetaMap(tenantKey));
   }
 
   useEffect(() => {
@@ -243,6 +293,18 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
     });
   }, [data, historySpace]);
 
+  const activeOccupantBySpace = useMemo(() => {
+    const map = new Map<string, { occupant: Occupant; lease: Lease }>();
+    if (!data) return map;
+    const occupantById = new Map(data.occupants.map((occ) => [occ.id, occ]));
+    for (const lease of data.leases) {
+      if (lease.status !== 'ACTIVE') continue;
+      const occupant = occupantById.get(lease.occupantId);
+      if (occupant) map.set(lease.spaceId, { occupant, lease });
+    }
+    return map;
+  }, [data]);
+
   const hasActiveFilters = Boolean(query.trim()) || siteFilter !== 'ALL' || statusFilter !== 'ALL';
 
   function resetFilters() {
@@ -259,6 +321,9 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
       kind,
       name: '',
       city: '',
+      siteAddress: '',
+      siteManagerName: '',
+      siteManagerPhone: '',
       siteId: data?.sites[0]?.id ?? '',
       zoneId: data?.zones[0]?.id ?? '',
       code: '',
@@ -268,7 +333,16 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
     };
     if (kind === 'site') {
       const site = value as Site | undefined;
-      setEditor({ ...base, id: site?.id, name: site?.name ?? '', city: site?.city ?? '' });
+      const meta = site ? siteMetaMap[site.id] : undefined;
+      setEditor({
+        ...base,
+        id: site?.id,
+        name: site?.name ?? '',
+        city: site?.city ?? '',
+        siteAddress: meta?.address ?? '',
+        siteManagerName: meta?.managerName ?? '',
+        siteManagerPhone: meta?.managerPhone ?? '',
+      });
       return;
     }
     if (kind === 'zone') {
@@ -291,6 +365,70 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
       monthlyRentFcfa: space ? space.monthlyRentFcfa : null,
       occupancyStatus: space?.occupancyStatus ?? 'AVAILABLE',
     });
+  }
+
+  function openAssignModal(space: Space) {
+    setError(null);
+    setNotice(null);
+    setAssignError(null);
+    setAssignForm({
+      space,
+      fullName: '',
+      phone: '',
+      nationalId: '',
+      activity: space.category,
+      preferredLocale: activeLocale === 'wo' ? 'wo' : 'fr',
+      startDate: new Date().toISOString().slice(0, 10),
+      monthlyRentFcfa: space.monthlyRentFcfa,
+    });
+  }
+
+  async function submitAssign(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!assignForm) return;
+    setAssignError(null);
+    setError(null);
+    setNotice(null);
+
+    if (
+      !assignForm.fullName.trim() ||
+      !assignForm.phone.trim() ||
+      !assignForm.nationalId.trim() ||
+      !assignForm.activity.trim() ||
+      !assignForm.startDate.trim() ||
+      assignForm.monthlyRentFcfa === null ||
+      assignForm.monthlyRentFcfa <= 0
+    ) {
+      setAssignError(t('properties.assignValidationError'));
+      return;
+    }
+
+    setIsAssigning(true);
+    try {
+      const result = await assignOccupantToSpace(ctx, setupPort, {
+        space: assignForm.space,
+        fullName: assignForm.fullName,
+        phone: assignForm.phone,
+        nationalId: assignForm.nationalId,
+        activity: assignForm.activity,
+        preferredLocale: assignForm.preferredLocale,
+        startDate: assignForm.startDate,
+        monthlyRentFcfa: assignForm.monthlyRentFcfa,
+      });
+      await refresh();
+      setAssignForm(null);
+      setNotice(t('properties.assignSuccess', { code: result.space.code, name: result.occupant.fullName }));
+    } catch (reason) {
+      setAssignError(
+        reason instanceof Error && reason.message === 'ASSIGN_VALIDATION_ERROR'
+          ? t('properties.assignValidationError')
+          : reason instanceof Error
+            ? reason.message
+            : t('properties.saveError')
+      );
+    } finally {
+      setIsAssigning(false);
+    }
   }
 
   async function saveEditor(event: FormEvent<HTMLFormElement>) {
@@ -319,8 +457,14 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
     try {
       if (editor.kind === 'site') {
         const input = { name: editor.name, city: editor.city };
-        if (editor.id) await setupPort.updateSite(ctx, editor.id, input);
-        else await setupPort.createSite(ctx, input);
+        const savedSite = editor.id
+          ? await setupPort.updateSite(ctx, editor.id, input)
+          : await setupPort.createSite(ctx, input);
+        saveSiteMeta(tenantKey, savedSite.id, {
+          address: editor.siteAddress,
+          managerName: editor.siteManagerName,
+          managerPhone: editor.siteManagerPhone,
+        });
       } else if (editor.kind === 'zone') {
         const input = { siteId: editor.siteId, name: editor.name };
         if (editor.id) await setupPort.updateZone(ctx, editor.id, input);
@@ -404,43 +548,60 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
         key: 'status',
         header: t('properties.statusColumn'),
         sortValue: (row) => statusLabels[row.space.occupancyStatus],
-        render: (row) => (
-          <Badge statut={SPACE_BADGE_STATUS[row.space.occupancyStatus]}>
-            {statusLabels[row.space.occupancyStatus]}
-          </Badge>
-        ),
+        render: (row) => {
+          const active = activeOccupantBySpace.get(row.space.id);
+          return (
+            <div className="space-y-1">
+              <Badge statut={SPACE_BADGE_STATUS[row.space.occupancyStatus]}>
+                {statusLabels[row.space.occupancyStatus]}
+              </Badge>
+              {active && (
+                <p className="text-aide font-medium text-encre-douce">
+                  {t('properties.assignedTo', { name: active.occupant.fullName })}
+                </p>
+              )}
+            </div>
+          );
+        },
       },
       {
         key: 'actions',
         header: t('properties.actionsColumn'),
         mobileRole: 'action',
         render: (row) => (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              taille="compact"
-              variante="secondaire"
-              icone="historique"
-              onClick={() => setHistorySpace(row.space)}
-            >
-              {t('properties.priceHistory')} ({row.historyCount})
-            </Button>
-            <Button
-              taille="compact"
-              variante="discret"
+          <div className="flex items-center gap-2">
+            {row.space.occupancyStatus === 'AVAILABLE' && (
+              <button
+                type="button"
+                aria-label={t('properties.assignTenant')}
+                title={t('properties.assignTenant')}
+                onClick={() => openAssignModal(row.space)}
+                className="inline-flex size-11 items-center justify-center rounded-bouton bg-succes-doux text-succes-texte transition hover:bg-menthe-100"
+              >
+                <UserPlus size={18} aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={t('properties.edit')}
+              title={t('properties.edit')}
               onClick={() => openEditor('space', row.space)}
+              className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
             >
-              {t('properties.edit')}
-            </Button>
-            <Button
-              taille="compact"
-              variante="discret"
+              <Pencil size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('properties.archive')}
               disabled={row.space.occupancyStatus === 'OCCUPIED'}
+              title={row.space.occupancyStatus === 'OCCUPIED' ? t('properties.archiveSpaceHint') : t('properties.archive')}
               onClick={() =>
                 setArchiveTarget({ kind: 'space', id: row.space.id, label: row.space.code })
               }
+              className="inline-flex size-11 items-center justify-center rounded-bouton bg-alerte-doux text-alerte transition hover:bg-corail-100 disabled:cursor-not-allowed disabled:bg-desactive disabled:text-desactive-texte"
             >
-              {t('properties.archive')}
-            </Button>
+              <Trash2 size={18} aria-hidden="true" />
+            </button>
           </div>
         ),
       },
@@ -520,41 +681,86 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
 
   const treeContent = (
     <section aria-label={t('properties.treeAria')} className="space-y-4">
-      {tree.map(({ site, zones }) => (
+      {tree.map(({ site, zones }) => {
+        const siteMeta = siteMetaMap[site.id];
+        const isSiteOpen = Boolean(expandedSiteIds[site.id]);
+        return (
         <Card as="article" key={site.id} className="overflow-hidden p-0">
-          <header className="flex flex-wrap items-center gap-3 border-b border-bordure bg-glace-50 p-4">
+          <header
+            role="button"
+            tabIndex={0}
+            aria-expanded={isSiteOpen}
+            onClick={() => toggleSite(site.id)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleSite(site.id);
+              }
+            }}
+            className={`flex cursor-pointer flex-wrap items-center gap-3 bg-glace-50 py-4 pl-4 pr-8 transition hover:bg-glace-100/70 ${
+              isSiteOpen ? 'border-b border-bordure' : ''
+            }`}
+          >
+            <span className="text-primaire" aria-hidden="true">
+              {isSiteOpen ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+            </span>
             <span className="rounded-xl bg-accent-doux p-2.5 text-primaire" aria-hidden="true">
               <Building2 size={20} />
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-titre-3 font-bold text-primaire">{site.name}</h2>
-              <p className="mt-0.5 flex items-center gap-1 text-aide text-encre-douce">
-                <MapPin size={15} aria-hidden="true" />
-                <span>{site.city}</span>
-              </p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-aide text-encre-douce">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={15} aria-hidden="true" />
+                  <span>{siteMeta?.address ? `${site.city} · ${siteMeta.address}` : site.city}</span>
+                </span>
+                {siteMeta?.managerName && (
+                  <span className="inline-flex items-center gap-1 font-medium text-primaire">
+                    <UserCheck size={14} aria-hidden="true" />
+                    <span>{t('properties.siteManagerBadge', { name: siteMeta.managerName })}</span>
+                  </span>
+                )}
+                {siteMeta?.managerPhone && (
+                  <span className="inline-flex items-center gap-1">
+                    <Phone size={14} aria-hidden="true" />
+                    <span>{siteMeta.managerPhone}</span>
+                  </span>
+                )}
+              </div>
             </div>
             <span className="rounded-full bg-carte px-3 py-1 text-aide font-semibold text-encre-douce">
               {t('properties.zoneCount', { count: zones.length })}
             </span>
-            <div className="flex flex-wrap gap-2">
+            <div
+              className="flex flex-wrap items-center gap-2"
+              onClick={(event) => event.stopPropagation()}
+            >
               <Button taille="compact" variante="secondaire" icone="plus" onClick={() => openEditor('zone', undefined, site.id)}>
                 {t('properties.addZone')}
               </Button>
-              <Button taille="compact" variante="discret" onClick={() => openEditor('site', site)}>
-                {t('properties.edit')}
-              </Button>
-              <Button
-                taille="compact"
-                variante="discret"
-                disabled={data?.zones.some((zone) => zone.siteId === site.id) ?? false}
-                title={(data?.zones.some((zone) => zone.siteId === site.id) ?? false) ? t('properties.archiveSiteHint') : undefined}
-                onClick={() => setArchiveTarget({ kind: 'site', id: site.id, label: site.name })}
+              <button
+                type="button"
+                aria-label={t('properties.edit')}
+                title={t('properties.edit')}
+                onClick={() => openEditor('site', site)}
+                className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
               >
-                {t('properties.archive')}
-              </Button>
+                <Pencil size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label={t('properties.archive')}
+                disabled={data?.zones.some((zone) => zone.siteId === site.id) ?? false}
+                title={(data?.zones.some((zone) => zone.siteId === site.id) ?? false) ? t('properties.archiveSiteHint') : t('properties.archive')}
+                onClick={() => setArchiveTarget({ kind: 'site', id: site.id, label: site.name })}
+                className="inline-flex size-11 items-center justify-center rounded-bouton bg-alerte-doux text-alerte transition hover:bg-corail-100 disabled:cursor-not-allowed disabled:bg-desactive disabled:text-desactive-texte"
+              >
+                <Archive size={18} aria-hidden="true" />
+              </button>
             </div>
           </header>
 
+          {isSiteOpen && (
           <div className="space-y-4 p-4">
             {zones.length === 0 ? (
               <p className="rounded-petit bg-fond p-3 text-aide text-encre-douce">
@@ -563,7 +769,7 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
             ) : (
               zones.map(({ zone, spaces }) => (
                 <section key={zone.id} aria-label={`${t('properties.zone')} ${zone.name}`}>
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <div className="mb-3 flex flex-wrap items-center gap-2 pl-0 pr-4">
                     <h3 className="mr-auto text-corps-fort font-bold text-encre">{zone.name}</h3>
                     <span className="text-aide font-medium text-encre-douce">
                       {t('properties.spaceCount', { count: spaces.length })}
@@ -571,18 +777,25 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
                     <Button taille="compact" variante="secondaire" icone="plus" onClick={() => openEditor('space', undefined, zone.id)}>
                       {t('properties.addSpace')}
                     </Button>
-                    <Button taille="compact" variante="discret" onClick={() => openEditor('zone', zone)}>
-                      {t('properties.edit')}
-                    </Button>
-                    <Button
-                      taille="compact"
-                      variante="discret"
-                      disabled={data?.spaces.some((space) => space.zoneId === zone.id) ?? false}
-                      title={(data?.spaces.some((space) => space.zoneId === zone.id) ?? false) ? t('properties.archiveZoneHint') : undefined}
-                      onClick={() => setArchiveTarget({ kind: 'zone', id: zone.id, label: zone.name })}
+                    <button
+                      type="button"
+                      aria-label={t('properties.edit')}
+                      title={t('properties.edit')}
+                      onClick={() => openEditor('zone', zone)}
+                      className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
                     >
-                      {t('properties.archive')}
-                    </Button>
+                      <Pencil size={18} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t('properties.archive')}
+                      disabled={data?.spaces.some((space) => space.zoneId === zone.id) ?? false}
+                      title={(data?.spaces.some((space) => space.zoneId === zone.id) ?? false) ? t('properties.archiveZoneHint') : t('properties.archive')}
+                      onClick={() => setArchiveTarget({ kind: 'zone', id: zone.id, label: zone.name })}
+                      className="inline-flex size-11 items-center justify-center rounded-bouton bg-alerte-doux text-alerte transition hover:bg-corail-100 disabled:cursor-not-allowed disabled:bg-desactive disabled:text-desactive-texte"
+                    >
+                      <Archive size={18} aria-hidden="true" />
+                    </button>
                   </div>
 
                   {spaces.length === 0 ? (
@@ -592,55 +805,165 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
                   ) : (
                     <ul className="divide-y divide-bordure rounded-carte border border-bordure bg-carte">
                       {spaces.map((space) => {
-                        const historyCount =
-                          data?.priceHistory.filter((entry) => entry.spaceId === space.id).length ?? 0;
+                        const active = activeOccupantBySpace.get(space.id);
+                        const isSpaceOpen = Boolean(expandedSpaceIds[space.id]);
                         return (
-                          <li
-                            key={space.id}
-                            className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between"
-                          >
-                            <div className="min-w-0 flex-1 space-y-1.5">
-                              <div className="flex flex-wrap items-center gap-2.5">
-                                <p className="text-corps-fort font-bold text-primaire">{space.code}</p>
-                                <span className="text-aide text-encre-douce">· {space.category}</span>
-                                <Badge statut={SPACE_BADGE_STATUS[space.occupancyStatus]}>
-                                  {statusLabels[space.occupancyStatus]}
-                                </Badge>
+                          <li key={space.id} className="overflow-hidden">
+                            <div
+                              role="button"
+                              tabIndex={0}
+                              aria-expanded={isSpaceOpen}
+                              onClick={() => toggleSpace(space.id)}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault();
+                                  toggleSpace(space.id);
+                                }
+                              }}
+                              className="flex cursor-pointer flex-col gap-3 p-4 transition hover:bg-glace-50/60 lg:flex-row lg:items-center lg:justify-between"
+                            >
+                              <div className="flex min-w-0 flex-1 items-start gap-3">
+                                <span className="mt-1 shrink-0 text-primaire" aria-hidden="true">
+                                  {isSpaceOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                                </span>
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                  <div className="flex flex-wrap items-center gap-2.5">
+                                    <p className="text-corps-fort font-bold text-primaire">{space.code}</p>
+                                    <span className="text-aide text-encre-douce">· {space.category}</span>
+                                    <Badge statut={SPACE_BADGE_STATUS[space.occupancyStatus]}>
+                                      {statusLabels[space.occupancyStatus]}
+                                    </Badge>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                    <p className="text-corps text-encre">
+                                      {t('properties.referenceRent')} :{' '}
+                                      <strong className="font-extrabold tabular-nums text-primaire">
+                                        {formatMontant(space.monthlyRentFcfa)}
+                                      </strong>
+                                    </p>
+                                    {active && (
+                                      <p className="inline-flex items-center gap-1.5 text-aide font-medium text-encre-douce">
+                                        <UserCheck size={14} className="text-primaire" aria-hidden="true" />
+                                        <span>{t('properties.assignedTo', { name: active.occupant.fullName })}</span>
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
-                              <p className="text-corps text-encre">
-                                {t('properties.referenceRent')} :{' '}
-                                <strong className="font-extrabold tabular-nums text-primaire">
-                                  {formatMontant(space.monthlyRentFcfa)}
-                                </strong>
-                              </p>
+
+                              <div
+                                className="flex shrink-0 items-center gap-2"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                {space.occupancyStatus === 'AVAILABLE' && (
+                                  <button
+                                    type="button"
+                                    aria-label={t('properties.assignTenant')}
+                                    title={t('properties.assignTenant')}
+                                    onClick={() => openAssignModal(space)}
+                                    className="inline-flex size-11 items-center justify-center rounded-bouton bg-succes-doux text-succes-texte transition hover:bg-menthe-100"
+                                  >
+                                    <UserPlus size={18} aria-hidden="true" />
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  aria-label={t('properties.edit')}
+                                  title={t('properties.edit')}
+                                  onClick={() => openEditor('space', space)}
+                                  className="inline-flex size-11 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
+                                >
+                                  <Pencil size={18} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={t('properties.archive')}
+                                  disabled={space.occupancyStatus === 'OCCUPIED'}
+                                  title={space.occupancyStatus === 'OCCUPIED' ? t('properties.archiveSpaceHint') : t('properties.archive')}
+                                  onClick={() =>
+                                    setArchiveTarget({ kind: 'space', id: space.id, label: space.code })
+                                  }
+                                  className="inline-flex size-11 items-center justify-center rounded-bouton bg-alerte-doux text-alerte transition hover:bg-corail-100 disabled:cursor-not-allowed disabled:bg-desactive disabled:text-desactive-texte"
+                                >
+                                  <Trash2 size={18} aria-hidden="true" />
+                                </button>
+                              </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Button
-                                taille="compact"
-                                variante="secondaire"
-                                onClick={() => setHistorySpace(space)}
-                              >
-                                <History size={18} aria-hidden="true" />
-                                <span>
-                                  {t('properties.priceHistory')} ({historyCount})
-                                </span>
-                              </Button>
-                              <Button taille="compact" variante="discret" onClick={() => openEditor('space', space)}>
-                                {t('properties.edit')}
-                              </Button>
-                              <Button
-                                taille="compact"
-                                variante="discret"
-                                disabled={space.occupancyStatus === 'OCCUPIED'}
-                                title={space.occupancyStatus === 'OCCUPIED' ? t('properties.archiveSpaceHint') : undefined}
-                                onClick={() =>
-                                  setArchiveTarget({ kind: 'space', id: space.id, label: space.code })
-                                }
-                              >
-                                {t('properties.archive')}
-                              </Button>
-                            </div>
+                            {isSpaceOpen && (
+                              <div className="border-t border-bordure bg-glace-50/70 px-4 py-3.5 pl-11">
+                                <p className="mb-2.5 text-aide font-bold uppercase tracking-wide text-primaire">
+                                  {t('properties.spaceDetailsTitle')}
+                                </p>
+                                <dl className="grid gap-3 text-aide sm:grid-cols-2 lg:grid-cols-4">
+                                  <div>
+                                    <dt className="text-encre-douce">{t('properties.spaceCodeLabel')}</dt>
+                                    <dd className="font-semibold text-encre">{space.code}</dd>
+                                  </div>
+                                  <div>
+                                    <dt className="text-encre-douce">{t('properties.spaceCategoryLabel')}</dt>
+                                    <dd className="font-semibold text-encre">{space.category}</dd>
+                                  </div>
+                                  <div>
+                                    <dt className="text-encre-douce">{t('properties.statusColumn')}</dt>
+                                    <dd className="font-semibold text-encre">{statusLabels[space.occupancyStatus]}</dd>
+                                  </div>
+                                  <div>
+                                    <dt className="text-encre-douce">{t('properties.referenceRent')}</dt>
+                                    <dd className="font-bold tabular-nums text-primaire">
+                                      {formatMontant(space.monthlyRentFcfa)}
+                                    </dd>
+                                  </div>
+                                </dl>
+
+                                {active ? (
+                                  <dl className="mt-3 grid gap-3 border-t border-bordure pt-3 text-aide sm:grid-cols-2 lg:grid-cols-3">
+                                    <div>
+                                      <dt className="text-encre-douce">{t('properties.tenantFullName')}</dt>
+                                      <dd className="font-bold text-primaire">{active.occupant.fullName}</dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-encre-douce">{t('properties.tenantPhone')}</dt>
+                                      <dd className="font-semibold text-encre">{active.occupant.phone}</dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-encre-douce">{t('properties.tenantNationalId')}</dt>
+                                      <dd className="font-semibold text-encre">{active.occupant.nationalId}</dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-encre-douce">{t('properties.tenantActivity')}</dt>
+                                      <dd className="font-semibold text-encre">{active.occupant.activity}</dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-encre-douce">{t('properties.leaseStartDate')}</dt>
+                                      <dd className="font-semibold text-encre">
+                                        {formatLocalizedDate(active.lease.startDate)}
+                                      </dd>
+                                    </div>
+                                    <div>
+                                      <dt className="text-encre-douce">{t('properties.leaseMonthlyRent')}</dt>
+                                      <dd className="font-bold tabular-nums text-primaire">
+                                        {formatMontant(active.lease.monthlyRentFcfa)}
+                                      </dd>
+                                    </div>
+                                  </dl>
+                                ) : (
+                                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-bordure pt-3">
+                                    <p className="text-aide text-encre-douce">{t('properties.noTenantAssigned')}</p>
+                                    {space.occupancyStatus === 'AVAILABLE' && (
+                                      <Button
+                                        taille="compact"
+                                        variante="secondaire"
+                                        icone="plus"
+                                        onClick={() => openAssignModal(space)}
+                                      >
+                                        {t('properties.assignTenant')}
+                                      </Button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </li>
                         );
                       })}
@@ -650,8 +973,10 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
               ))
             )}
           </div>
+          )}
         </Card>
-      ))}
+        );
+      })}
     </section>
   );
 
@@ -856,6 +1181,29 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
                   value={editor.city}
                   onChange={(event) => setEditor({ ...editor, city: event.target.value })}
                 />
+                <Field
+                  libelle={t('properties.siteAddressLabel')}
+                  placeholder={t('properties.siteAddressPlaceholder')}
+                  maxLength={140}
+                  value={editor.siteAddress}
+                  onChange={(event) => setEditor({ ...editor, siteAddress: event.target.value })}
+                />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field
+                    libelle={t('properties.siteManagerLabel')}
+                    placeholder={t('properties.siteManagerPlaceholder')}
+                    maxLength={80}
+                    value={editor.siteManagerName}
+                    onChange={(event) => setEditor({ ...editor, siteManagerName: event.target.value })}
+                  />
+                  <Field
+                    libelle={t('properties.siteManagerPhoneLabel')}
+                    placeholder={t('properties.siteManagerPhonePlaceholder')}
+                    maxLength={30}
+                    value={editor.siteManagerPhone}
+                    onChange={(event) => setEditor({ ...editor, siteManagerPhone: event.target.value })}
+                  />
+                </div>
               </>
             )}
 
@@ -945,6 +1293,114 @@ export function ProprietaireBiensPage({ ctx, setupPort }: ProprietaireBiensPageP
                 texteChargement={t('properties.saving')}
               >
                 {t('properties.save')}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      <Modal
+        open={assignForm !== null}
+        titre={assignForm ? t('properties.assignTenantTitle', { code: assignForm.space.code }) : ''}
+        closeLabel={t('properties.close')}
+        onClose={() => {
+          if (!isAssigning) {
+            setAssignForm(null);
+            setAssignError(null);
+          }
+        }}
+      >
+        {assignForm && (
+          <form onSubmit={(event) => void submitAssign(event)} className="grid gap-4">
+            <p className="text-aide text-encre-douce">{t('properties.assignTenantHint')}</p>
+            {assignError && (
+              <Message ton="erreur" titre={tCommon('feedback.errorTitle')}>
+                {assignError}
+              </Message>
+            )}
+
+            <Field
+              libelle={t('properties.tenantFullName')}
+              placeholder={t('properties.tenantFullNamePlaceholder')}
+              required
+              maxLength={100}
+              value={assignForm.fullName}
+              onChange={(event) => setAssignForm({ ...assignForm, fullName: event.target.value })}
+            />
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field
+                libelle={t('properties.tenantPhone')}
+                placeholder={t('properties.tenantPhonePlaceholder')}
+                required
+                maxLength={30}
+                value={assignForm.phone}
+                onChange={(event) => setAssignForm({ ...assignForm, phone: event.target.value })}
+              />
+              <Field
+                libelle={t('properties.tenantNationalId')}
+                placeholder={t('properties.tenantNationalIdPlaceholder')}
+                required
+                maxLength={50}
+                value={assignForm.nationalId}
+                onChange={(event) => setAssignForm({ ...assignForm, nationalId: event.target.value })}
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field
+                libelle={t('properties.tenantActivity')}
+                placeholder={t('properties.tenantActivityPlaceholder')}
+                required
+                maxLength={80}
+                value={assignForm.activity}
+                onChange={(event) => setAssignForm({ ...assignForm, activity: event.target.value })}
+              />
+              <SelectField
+                libelle={t('properties.tenantLocale')}
+                value={assignForm.preferredLocale}
+                onChange={(event) =>
+                  setAssignForm({ ...assignForm, preferredLocale: event.target.value as SupportedLocale })
+                }
+                options={[
+                  { valeur: 'fr', libelle: 'Français' },
+                  { valeur: 'wo', libelle: 'Wolof' },
+                ]}
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field
+                type="date"
+                libelle={t('properties.leaseStartDate')}
+                required
+                value={assignForm.startDate}
+                onChange={(event) => setAssignForm({ ...assignForm, startDate: event.target.value })}
+              />
+              <AmountField
+                libelle={t('properties.leaseRentLabel')}
+                valeur={assignForm.monthlyRentFcfa}
+                onChange={(value) => setAssignForm({ ...assignForm, monthlyRentFcfa: value })}
+              />
+            </div>
+
+            <div className="grid gap-3 pt-2 sm:grid-cols-2">
+              <Button
+                type="button"
+                variante="secondaire"
+                onClick={() => {
+                  setAssignForm(null);
+                  setAssignError(null);
+                }}
+              >
+                {t('properties.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                chargement={isAssigning}
+                texteChargement={t('properties.assigning')}
+              >
+                {t('properties.assignConfirm')}
               </Button>
             </div>
           </form>

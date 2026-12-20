@@ -29,7 +29,12 @@ import { getActiveLocale, switchAppLocale } from '@core/i18n';
 import { Button, Card, EmptyState, LanguageSwitch } from '@shared/design-system';
 import { ProprietaireBiensPage } from './ProprietaireBiensPage';
 import { ProprietaireDashboardPage } from './ProprietaireDashboardPage';
+import { ProprietaireEncaissementPage } from './ProprietaireEncaissementPage';
+import { ProprietaireImportPage } from './ProprietaireImportPage';
+import { ProprietaireLoyersPage } from './ProprietaireLoyersPage';
 import { ProprietaireReglesPage } from './ProprietaireReglesPage';
+import { ProprietaireRetardsPage } from './ProprietaireRetardsPage';
+import { ProprietaireSecuritePage } from './ProprietaireSecuritePage';
 
 type HeaderSection = 'dashboard' | 'configuration' | 'biens' | 'echeances' | 'impayes';
 type OwnerSection =
@@ -60,16 +65,16 @@ const SIDEBAR_GROUPS: Array<{
     items: [
       { id: 'biens', ready: true, icon: Building2 },
       { id: 'regles', ready: true, icon: SlidersHorizontal },
-      { id: 'import', ready: false, icon: FileSpreadsheet },
+      { id: 'import', ready: true, icon: FileSpreadsheet },
     ],
   },
   {
     groupKey: 'finances',
     items: [
-      { id: 'loyers', ready: false, icon: Receipt },
-      { id: 'retards', ready: false, icon: CalendarClock },
-      { id: 'encaissement', ready: false, icon: Wallet },
-      { id: 'securite', ready: false, icon: ShieldCheck },
+      { id: 'loyers', ready: true, icon: Receipt },
+      { id: 'retards', ready: true, icon: CalendarClock },
+      { id: 'encaissement', ready: true, icon: Wallet },
+      { id: 'securite', ready: true, icon: ShieldCheck },
     ],
   },
 ];
@@ -379,9 +384,28 @@ export function ProprietaireWorkspacePage({
                 onNavigate={(target) => selectSection(target)}
               />
             ) : section === 'biens' ? (
-              <ProprietaireBiensPage ctx={ctx} setupPort={setupPort} />
+              <ProprietaireBiensPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
             ) : section === 'regles' ? (
               <ProprietaireReglesPage ctx={ctx} setupPort={setupPort} />
+            ) : section === 'loyers' ? (
+              <ProprietaireLoyersPage ctx={ctx} setupPort={setupPort} leasesPort={leasesPort} />
+            ) : section === 'retards' ? (
+              <ProprietaireRetardsPage
+                ctx={ctx}
+                setupPort={setupPort}
+                leasesPort={leasesPort}
+                paymentsPort={paymentsPort}
+              />
+            ) : section === 'encaissement' ? (
+              <ProprietaireEncaissementPage
+                ctx={ctx}
+                setupPort={setupPort}
+                onNavigate={(target) => selectSection(target)}
+              />
+            ) : section === 'import' ? (
+              <ProprietaireImportPage ctx={ctx} setupPort={setupPort} />
+            ) : section === 'securite' ? (
+              <ProprietaireSecuritePage ctx={ctx} auditPort={auditPort} />
             ) : (
               <Card className="p-6">
                 <EmptyState
