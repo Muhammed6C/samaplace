@@ -1,5 +1,5 @@
 /* =====================================================================
-   SamaPlace — Accueil Occupant (Mobile < 1024 px & Web >= 1024 px)
+   SamaPlace â€” Accueil Occupant (Mobile < 1024 px & Web >= 1024 px)
    + Barre basse Liquid Glass
    ===================================================================== */
 
@@ -56,9 +56,10 @@
 
 @media (min-width: 1024px) {
   .op-shell--with-sidebar {
-    display: grid;
-    grid-template-columns: var(--sp-sidebar-w) minmax(0, 1fr);
-    align-items: stretch;
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   .op-shell-sidebar {
@@ -76,6 +77,12 @@
   }
 
   .op-shell-main {
+    flex: 1 1 0%;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
     padding-bottom: 32px;
   }
 }
@@ -341,7 +348,7 @@
   margin-top: 16px;
 }
 
-/* ---------- Carte Héros Bleu Roi ---------- */
+/* ---------- Carte HÃ©ros Bleu Roi ---------- */
 
 .op-hero-card {
   padding: 20px;
