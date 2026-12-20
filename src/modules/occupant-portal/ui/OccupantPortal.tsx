@@ -1,13 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import type { LucideIcon } from 'lucide-react';
+import {
+  BellRing,
+  Building2,
+  CircleAlert,
+  CreditCard,
+  Languages,
+  LayoutDashboard,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ReceiptText,
+} from 'lucide-react';
 import type { SupportedLocale } from '@core/contracts/domain-types';
 import { switchAppLocale } from '@core/i18n';
-import { Button, Icon, Sheet, formatMontant, formatTelephone, initiales } from '@shared/design-system';
+import { Button, Icon, Sheet, formatMontant, initiales } from '@shared/design-system';
 import type { OccupantPortalController } from '../application/useOccupantPortal';
 import { HomeScreen } from './HomeScreen';
 import { JoinSpaceScreen } from './JoinSpaceScreen';
-import { LiquidGlassNav, NavSvgIcon, type NavTabId } from './LiquidGlassNav';
+import { LiquidGlassNav, type NavTabId } from './LiquidGlassNav';
 import { PaymentFlow } from './PaymentFlow';
 import { ReceiptView } from './ReceiptView';
 import { ReceiptsScreen } from './ReceiptsScreen';
@@ -22,73 +35,44 @@ interface OccupantPortalProps {
   onLogout: () => void | Promise<void>;
 }
 
-const NAV_TARGETS: Record<NavTabId, string> = {
+type SidebarItemId = NavTabId | 'rappels';
+
+const NAV_TARGETS: Record<SidebarItemId, string> = {
   accueil: '/portal/accueil',
   payer: '/portal/payer',
   recus: '/portal/recus',
+  rappels: '/portal/rappels',
   signaler: '/portal/signaler',
 };
 
-const SIDEBAR_TABS: Array<{ id: NavTabId; labelKey: string }> = [
-  { id: 'accueil', labelKey: 'nav.home' },
-  { id: 'payer', labelKey: 'nav.pay' },
-  { id: 'recus', labelKey: 'nav.receipts' },
-  { id: 'signaler', labelKey: 'nav.report' },
+const OCCUPANT_NAV_GROUPS: Array<{
+  labelKey: string;
+  items: Array<{ id: SidebarItemId; labelKey: string; icon: LucideIcon }>;
+}> = [
+  {
+    labelKey: 'portal.navLocal',
+    items: [{ id: 'accueil', labelKey: 'nav.home', icon: LayoutDashboard }],
+  },
+  {
+    labelKey: 'portal.navPayment',
+    items: [
+      { id: 'payer', labelKey: 'nav.pay', icon: CreditCard },
+      { id: 'recus', labelKey: 'nav.receipts', icon: ReceiptText },
+      { id: 'rappels', labelKey: 'nav.reminders', icon: BellRing },
+    ],
+  },
+  {
+    labelKey: 'portal.navInformation',
+    items: [{ id: 'signaler', labelKey: 'nav.report', icon: CircleAlert }],
+  },
 ];
 
-function extractNineDigits(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  if (digits.startsWith('221') && digits.length >= 12) return digits.slice(3, 12);
-  return digits.slice(-9);
-}
-
-function SamaPlaceWordmark() {
-  return (
-    <svg
-      className="op-sidebar-logo"
-      viewBox="0 0 265 72"
-      width="170"
-      height="46"
-      role="img"
-      aria-label="SamaPlace"
-    >
-      <g transform="translate(4 4)">
-        <path
-          d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z"
-          fill="#0B3D91"
-          stroke="#0B3D91"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-        <path
-          d="m22.5 36.5 6.5 6.5 13.5-14"
-          fill="none"
-          stroke="#7FE7D6"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-      <text
-        x="76"
-        y="47"
-        fill="#0B3D91"
-        fontSize="33"
-        fontWeight="800"
-        fontFamily="Plus Jakarta Sans, sans-serif"
-        letterSpacing="-0.5"
-      >
-        SamaPlace
-      </text>
-    </svg>
-  );
-}
-
-export function OccupantPortal({ controller, tenantName }: OccupantPortalProps) {
+export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPortalProps) {
   const { t, i18n } = useTranslation('occupant-portal');
   const location = useLocation();
   const navigate = useNavigate();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const { loading, loadError, occupant, spaceViews, selectedLeaseId, selectedView, selectSpace } =
     controller;
@@ -124,16 +108,21 @@ export function OccupantPortal({ controller, tenantName }: OccupantPortalProps) 
     pathname.startsWith('/portal/rejoindre') ||
     /^\/portal\/recus\/[^/]+/.test(pathname);
 
-  let activeTab: NavTabId = 'accueil';
-  if (pathname.startsWith('/portal/payer')) activeTab = 'payer';
-  else if (pathname.startsWith('/portal/recus')) activeTab = 'recus';
-  else if (pathname.startsWith('/portal/signaler')) activeTab = 'signaler';
+  let activeSidebarId: SidebarItemId = 'accueil';
+  if (pathname.startsWith('/portal/payer')) activeSidebarId = 'payer';
+  else if (pathname.startsWith('/portal/recus')) activeSidebarId = 'recus';
+  else if (pathname.startsWith('/portal/rappels')) activeSidebarId = 'rappels';
+  else if (pathname.startsWith('/portal/signaler')) activeSidebarId = 'signaler';
+
+  const activeBottomTab: NavTabId =
+    activeSidebarId === 'rappels' ? 'accueil' : activeSidebarId;
 
   const showDesktopSidebar = spaceViews.length > 0 && !onJoinRoute;
   const locale: SupportedLocale = i18n.language === 'wo' ? 'wo' : 'fr';
   const toggleLanguage = () => switchAppLocale(locale === 'fr' ? 'wo' : 'fr');
+  const toggleLabel = collapsed ? t('portal.expandNav') : t('portal.collapseNav');
 
-  function handleNav(id: NavTabId) {
+  function handleNav(id: SidebarItemId) {
     navigate(NAV_TARGETS[id]);
   }
 
@@ -143,7 +132,8 @@ export function OccupantPortal({ controller, tenantName }: OccupantPortalProps) 
     navigate('/portal/accueil');
   }
 
-  const isHomeRoute = pathname === '/portal' || pathname === '/portal/' || pathname.startsWith('/portal/accueil');
+  const isHomeRoute =
+    pathname === '/portal' || pathname === '/portal/' || pathname.startsWith('/portal/accueil');
 
   return (
     <div className="op-home-scope">
@@ -153,67 +143,179 @@ export function OccupantPortal({ controller, tenantName }: OccupantPortalProps) 
         }`}
       >
         {showDesktopSidebar && (
-          <aside className="op-shell-sidebar" aria-label={t('nav.ariaLabel')}>
-            <SamaPlaceWordmark />
-
-            <div>
-              <span className="op-sidebar-space-label">{t('home.mySpaceLabel')}</span>
+          <aside
+            className={`hidden h-full shrink-0 flex-col border-r border-bordure bg-carte transition-[width] duration-200 lg:flex ${
+              collapsed ? 'w-[5.5rem]' : 'w-64'
+            }`}
+            aria-label={t('nav.ariaLabel')}
+          >
+            <div
+              className={`relative flex min-h-[76px] items-center border-b border-bordure ${
+                collapsed ? 'justify-center px-2' : 'justify-between px-4'
+              }`}
+            >
               <button
                 type="button"
-                className="op-sidebar-space-btn"
-                onClick={() => setSheetOpen(true)}
-                aria-haspopup="dialog"
+                onClick={() => navigate('/portal/accueil')}
+                className="flex min-w-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-primaire"
+                aria-label="SamaPlace"
               >
-                <span className="op-sidebar-space-title">
-                  {selectedView?.space.code ?? t('common.spaceFallback')}
-                </span>
-                <span className="op-sidebar-space-sub">
-                  {tenantName || t('common.spaceFallback')}
-                </span>
+                <img
+                  src="/apple-touch-icon.png"
+                  alt=""
+                  width="34"
+                  height="34"
+                  className="shrink-0 rounded-xl"
+                />
+                {!collapsed && (
+                  <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCollapsed((value) => !value)}
+                aria-label={toggleLabel}
+                aria-expanded={!collapsed}
+                aria-controls="occupant-sidebar-navigation"
+                title={toggleLabel}
+                className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-encre-douce transition hover:bg-fond hover:text-encre focus-visible:outline-2 focus-visible:outline-primaire ${
+                  collapsed
+                    ? 'absolute right-[-12px] top-1/2 z-30 -translate-y-1/2 rounded-full border border-bordure bg-carte shadow-sm'
+                    : ''
+                }`}
+              >
+                {collapsed ? (
+                  <PanelLeftOpen size={17} aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose size={18} aria-hidden="true" />
+                )}
               </button>
             </div>
 
-            <nav className="op-sidebar-nav" aria-label={t('nav.ariaLabel')}>
-              {SIDEBAR_TABS.map((item) => {
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`op-sidebar-link ${isActive ? 'op-sidebar-link--active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => handleNav(item.id)}
-                  >
-                    <NavSvgIcon id={item.id} size={22} />
-                    <span>{t(item.labelKey)}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="op-sidebar-footer">
+            <div className="px-2 pt-3">
               <button
                 type="button"
-                className="op-sidebar-lang-btn"
-                onClick={toggleLanguage}
-                aria-label={t('lang.label')}
+                onClick={() => setSheetOpen(true)}
+                aria-haspopup="dialog"
+                title={collapsed ? `${selectedView?.space.code ?? ''} · ${tenantName}` : undefined}
+                className={`group relative flex min-h-11 w-full cursor-pointer items-center rounded-xl border border-bordure bg-fond/60 text-left transition-colors hover:bg-fond ${
+                  collapsed ? 'justify-center px-0' : 'gap-2.5 px-3 py-2'
+                }`}
               >
-                FR · Wolof
+                <Building2 size={18} strokeWidth={1.9} className="shrink-0 text-primaire" aria-hidden="true" />
+                {!collapsed && (
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-bold text-primaire">
+                      {selectedView?.space.code ?? t('common.spaceFallback')}
+                    </span>
+                    <span className="block truncate text-[11px] font-medium text-encre-douce">
+                      {tenantName || t('common.spaceFallback')}
+                    </span>
+                  </span>
+                )}
               </button>
+            </div>
 
+            <nav
+              id="occupant-sidebar-navigation"
+              aria-label={t('nav.ariaLabel')}
+              className="flex-1 space-y-6 px-2 py-5"
+            >
+              {OCCUPANT_NAV_GROUPS.map((group) => (
+                <section key={group.labelKey} aria-label={t(group.labelKey)}>
+                  {!collapsed && (
+                    <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.14em] text-encre-douce">
+                      {t(group.labelKey)}
+                    </h2>
+                  )}
+                  <ul className="m-0 list-none space-y-1 p-0">
+                    {group.items.map((item) => {
+                      const NavIcon = item.icon;
+                      const isActive = activeSidebarId === item.id;
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => handleNav(item.id)}
+                            aria-label={t(item.labelKey)}
+                            aria-current={isActive ? 'page' : undefined}
+                            title={collapsed ? t(item.labelKey) : undefined}
+                            className={`group relative flex min-h-11 w-full cursor-pointer items-center rounded-xl border-0 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire ${
+                              collapsed ? 'justify-center px-0' : 'gap-3 px-3'
+                            } ${
+                              isActive
+                                ? 'bg-accent-doux text-primaire'
+                                : 'bg-transparent text-encre-douce hover:bg-fond hover:text-encre'
+                            }`}
+                          >
+                            <NavIcon size={19} strokeWidth={1.9} aria-hidden="true" />
+                            {!collapsed && <span className="truncate">{t(item.labelKey)}</span>}
+                            {collapsed && (
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                              >
+                                {t(item.labelKey)}
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </nav>
+
+            <div
+              className={`border-t border-bordure p-3 ${
+                collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'
+              }`}
+            >
               {occupant && (
-                <div className="op-sidebar-user">
-                  <span className="op-sidebar-avatar" aria-hidden="true">
+                <div
+                  className={`flex min-w-0 items-center rounded-xl bg-fond p-2 ${
+                    collapsed ? 'justify-center' : 'gap-2.5'
+                  }`}
+                  title={collapsed ? occupant.fullName : undefined}
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primaire text-xs font-bold text-sur-primaire">
                     {initiales(occupant.fullName)}
                   </span>
-                  <div className="min-w-0">
-                    <p className="op-sidebar-user-name">{occupant.fullName}</p>
-                    <p className="op-sidebar-user-phone">
-                      {formatTelephone(extractNineDigits(occupant.phone))}
-                    </p>
-                  </div>
+                  {!collapsed && (
+                    <span className="min-w-0 truncate text-xs font-semibold text-encre">
+                      {occupant.fullName}
+                    </span>
+                  )}
                 </div>
               )}
+
+              <div className={`flex ${collapsed ? 'flex-col' : 'items-center'} gap-1`}>
+                <button
+                  type="button"
+                  onClick={toggleLanguage}
+                  aria-label={t('lang.label')}
+                  title={locale === 'fr' ? 'Wolof' : 'Français'}
+                  className={`flex min-h-10 cursor-pointer items-center rounded-xl border-0 bg-transparent text-xs font-semibold text-encre-douce transition hover:bg-fond hover:text-encre ${
+                    collapsed ? 'w-10 justify-center' : 'justify-center gap-1.5 px-2.5'
+                  }`}
+                >
+                  <Languages size={16} aria-hidden="true" />
+                  {!collapsed && <span>{locale === 'fr' ? 'WO' : 'FR'}</span>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void onLogout()}
+                  aria-label={t('home.logout')}
+                  title={collapsed ? t('home.logout') : undefined}
+                  className={`flex min-h-10 cursor-pointer items-center rounded-xl border-0 bg-transparent text-xs font-semibold text-alerte transition hover:bg-alerte-doux ${
+                    collapsed ? 'w-10 justify-center' : 'flex-1 justify-center gap-2 px-2'
+                  }`}
+                >
+                  <LogOut size={17} aria-hidden="true" />
+                  {!collapsed && <span>{t('home.logout')}</span>}
+                </button>
+              </div>
             </div>
           </aside>
         )}
@@ -243,7 +345,7 @@ export function OccupantPortal({ controller, tenantName }: OccupantPortalProps) 
           </div>
         </main>
 
-        {!hiddenNav && <LiquidGlassNav active={activeTab} onSelect={handleNav} />}
+        {!hiddenNav && <LiquidGlassNav active={activeBottomTab} onSelect={handleNav} />}
       </div>
 
       {sheetOpen && (
