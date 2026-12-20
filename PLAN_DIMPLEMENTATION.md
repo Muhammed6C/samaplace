@@ -280,7 +280,7 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
 
 ### Étape 5 — Finition et intégration
 
-- [ ] **ISSUE-18 — Harmoniser navigation, accessibilité et états**  
+- [x] **ISSUE-18 — Harmoniser navigation, accessibilité et états**  
   Aligner les pages sur le design system et assurer clavier, focus, contraste, adaptation mobile et états d’interface.  
   **Terminé quand :** les parcours principaux sont cohérents et utilisables dans les tailles d’écran visées.
 
