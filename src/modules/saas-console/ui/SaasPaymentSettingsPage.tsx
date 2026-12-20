@@ -54,7 +54,7 @@ export function SaasPaymentSettingsPage() {
             return (
               <label key={provider.id} className={`flex min-h-[68px] cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold text-encre transition-colors ${checked ? 'border-primaire/40 bg-accent-doux/40' : 'border-bordure bg-carte hover:bg-fond'}`}>
                 <input className="size-4 shrink-0 accent-primaire" type="checkbox" checked={checked} onChange={() => toggleProvider(provider.id)} />
-                <PaymentProviderLogo provider={provider.id} className="h-9 w-12" />
+                <PaymentProviderLogo provider={provider.id} />
                 <span>{provider.label}</span>
               </label>
             );

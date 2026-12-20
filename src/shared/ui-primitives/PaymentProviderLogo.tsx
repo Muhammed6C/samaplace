@@ -27,7 +27,8 @@ export function PaymentProviderLogo({ provider, className = '' }: { provider: Pl
       src={PROVIDER_LOGOS[provider]}
       alt=""
       aria-label={PROVIDER_LABELS[provider]}
-      className={`h-8 w-11 shrink-0 rounded-md object-contain ${className}`}
+      className={`aspect-square h-9 w-9 shrink-0 rounded-full bg-white p-1 object-contain ${className}`}
+      style={{ clipPath: 'circle(50%)' }}
     />
   );
 }
