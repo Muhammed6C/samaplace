@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   BadgePercent, Clock3, CreditCard, Languages, LayoutDashboard, LogOut, Menu, PanelLeftClose, Settings,
-  PanelLeftOpen, UsersRound, X,
+  PanelLeftOpen, Repeat, UsersRound, X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { switchAppLocale } from '@core/i18n';
@@ -19,6 +19,7 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
   { label: 'Pilotage', items: [{ label: 'Vue d’ensemble', to: '/saas', icon: LayoutDashboard, end: true }] },
   { label: 'Gestion de la plateforme', items: [
     { label: 'Clients', to: '/saas/tenants', icon: UsersRound },
+    { label: 'Abonnements', to: '/saas/subscriptions', icon: Repeat },
     { label: 'Offres et abonnements', to: '/saas/plans', icon: BadgePercent },
     { label: 'Promotions et codes', to: '/saas/promotions', icon: BadgePercent },
     { label: 'Paiements', to: '/saas/payments', icon: CreditCard },

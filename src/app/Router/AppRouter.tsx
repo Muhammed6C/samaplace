@@ -25,6 +25,9 @@ const SaasTenantDetailPage = lazy(() =>
 const SaasPlansPage = lazy(() =>
   import('@modules/saas-console/ui/SaasPlansPage').then((m) => ({ default: m.SaasPlansPage }))
 );
+const SaasSubscriptionsPage = lazy(() =>
+  import('@modules/saas-console/ui/SaasSubscriptionsPage').then((m) => ({ default: m.SaasSubscriptionsPage }))
+);
 const SaasPromotionsPage = lazy(() =>
   import('@modules/saas-console/ui/SaasPromotionsPage').then((m) => ({ default: m.SaasPromotionsPage }))
 );
@@ -181,6 +184,14 @@ export function AppRouter() {
               element={
                 <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="clients:manage">
                   <SaasTenantDetailPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/saas/subscriptions"
+              element={
+                <RouteGuard allowedRoles={['SAMAPLACE_ADMIN']} requiredPermission="tenant:manage" requiredPlatformPermission="subscriptions:read">
+                  <SaasSubscriptionsPage />
                 </RouteGuard>
               }
             />

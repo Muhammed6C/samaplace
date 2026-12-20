@@ -50,14 +50,14 @@ Les chemins sont une proposition à aligner sur le routeur existant. Les pages p
 
 - `/saas` — vue d’ensemble et indicateurs de la plateforme.
 - `/saas/tenants` et `/saas/tenants/:tenantId` — liste, recherche et détail des clients.
-- `/saas/plans` — catalogue et configuration des offres.
+- `/saas/subscriptions` et `/saas/plans` — liste globale des abonnements, catalogue et configuration des offres.
 - `/saas/promotions` — promotions et codes promotionnels.
 - `/saas/payments` et `/saas/settings/payments` — transactions de démonstration et règles de paiement.
 - `/saas/accounts`, `/saas/roles` et `/saas/permissions` — comptes opérateurs, rôles et référentiel des permissions.
 - `/saas/audit-logs` — explorateur de journaux en lecture seule.
 - `/saas/settings` et `/saas/settings/trial` — paramètres dynamiques de plateforme et période d’essai.
 
-Route cible encore manquante : `/saas/subscriptions` (à livrer dans `ISSUE-22`). Les liens de navigation non encore raccordés ou non autorisés pour l’opérateur ne doivent pas être exposés comme actifs.
+Les liens de navigation non autorisés pour l’opérateur ne doivent pas être exposés comme actifs.
 
 ## 4. Vues et fonctionnalités
 
@@ -304,7 +304,7 @@ Les incohérences ci-dessous ont été relevées lors de l’audit du code exist
   Implémenter un adaptateur `PlatformAnalyticsPort` consommé par `SaasConsolePage`, ajouter les périodes `7j`, `30j`, `mois`, `trimestre`, `année` et plage personnalisée, afficher le fuseau `Africa/Dakar` et la date de mise à jour, distinguer facturé / encaissé brut / remboursé / encaissé net / en attente, calculer renouvellements, résiliations, taux de renouvellement et comparaison N-1 avec `AVAILABLE`/`PARTIAL`/`UNAVAILABLE` (`null` vs `0`), compléter les alertes exploitables et activer le drill-down depuis les graphiques et offres populaires (`?planId=...`).  
   **Terminé quand :** tous les KPI, périodes, alertes et liens vers les listes filtrées respectent les définitions de la section 5.
 
-- [ ] **ISSUE-22 — Ajouter la route et la vue globale des abonnements (`/saas/subscriptions`)**  
+- [x] **ISSUE-22 — Ajouter la route et la vue globale des abonnements (`/saas/subscriptions`)**  
   Créer la page dédiée listant les abonnements (offre, montant, cycle, statut, prochaine échéance, client associé) avec filtres, tri et actions confirmées, puis l’enregistrer dans `AppRouter.tsx`, `saasConsoleManifest` et `AppShell.tsx`.  
   **Terminé quand :** `/saas/subscriptions` est accessible depuis la navigation et reliée aux fiches clients et offres.
 
@@ -345,6 +345,7 @@ Toutes les routes `/saas` exigent une session `SAMAPLACE_ADMIN` et le garde hist
 | `/saas` | `dashboard:read` | Tableau de bord |
 | `/saas/tenants` | `clients:read` | Liste et filtres clients |
 | `/saas/tenants/:tenantId` | `clients:manage` | Fiche, suspension, réactivation, changement d’offre |
+| `/saas/subscriptions` | `subscriptions:read` | Liste globale, filtres, tri et ajustements d’abonnement |
 | `/saas/plans` | `subscriptions:manage` | Catalogue et période d’essai |
 | `/saas/promotions` | `promotions:manage` | Promotions, codes et aperçu de remise |
 | `/saas/payments` | `payments:read` | Transactions de démonstration |
