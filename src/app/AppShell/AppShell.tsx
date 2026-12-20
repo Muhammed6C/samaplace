@@ -72,7 +72,7 @@ function AdminConsoleLayout({
             </button>
           </div>
 
-          <nav id="admin-sidebar-navigation" aria-label="Navigation d’administration" className="flex-1 space-y-6 px-2 py-5">
+          <nav id="admin-sidebar-navigation" aria-label="Navigation d’administration" tabIndex={0} className="scrollbar-invisible min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 py-5">
             {ADMIN_NAV_GROUPS.map((group) => (
               <section key={group.label} aria-label={group.label}>
                 {!collapsed && <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.14em] text-encre-douce">{group.label}</h2>}
