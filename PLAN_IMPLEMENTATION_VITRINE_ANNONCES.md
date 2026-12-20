@@ -187,76 +187,76 @@ Tout besoin d’évolution d’un contrat partagé doit être documenté et vali
 
 ### Étape 0 — Vérification et cadrage technique
 
-1. Récupérer la dernière version de la branche de travail.
-2. Vérifier les fichiers du module, les contrats, l’adaptateur public, les seeds, le DI et le routeur.
-3. Confirmer avec l’équipe le chemin des routes privées, le comportement « mettre en pause » et le mécanisme de retrait automatique lorsqu’un local devient indisponible.
-4. Identifier les composants du design system et l’utilitaire de compression d’images disponibles.
-5. Mettre à jour ce plan si la structure du dépôt a évolué.
+- [ ] Récupérer et confirmer la dernière version de la branche de travail (non vérifiable depuis l’état du dépôt consulté).
+- [x] Vérifier les principaux fichiers du module, les contrats, les adaptateurs, le DI et le routeur.
+- [ ] Confirmer avec l’équipe le comportement « mettre en pause » et le mécanisme partagé de retrait lors d’une indisponibilité.
+- [x] Identifier les composants du design system et l’utilitaire local de compression d’images.
+- [x] Actualiser ce plan selon l’état constaté du dépôt.
 
 **Livrable :** état des lieux validé et liste des éventuels contrats à faire évoluer.
 
 ### Étape 1 — Gestion privée des annonces
 
-1. Implémenter l’adaptateur local du `ListingManagementPort` si aucun adaptateur équivalent n’existe dans la branche actuelle.
-2. Brancher les opérations au conteneur DI.
-3. Implémenter les cas d’usage : lister, consulter, enregistrer, publier et retirer une annonce.
-4. Appliquer systématiquement le tenant courant et vérifier que le local associé appartient au même espace.
-5. Construire la liste des annonces du Propriétaire avec recherche, filtres, statuts et actions.
-6. Construire le formulaire de création/modification avec validation, photos, compression et aperçu.
-7. Ajouter la prévisualisation avant publication.
+- [x] Implémenter l’adaptateur local du `ListingManagementPort`.
+- [x] Brancher les opérations au conteneur DI.
+- [x] Implémenter les opérations de liste, consultation, enregistrement, publication et retrait.
+- [x] Appliquer le tenant du contexte d’exécution et vérifier l’appartenance/disponibilité du local dans l’adaptateur.
+- [ ] Compléter la liste propriétaire : recherche présente, mais filtres dédiés par statut et aperçu manquants.
+- [ ] Compléter le formulaire : création/modification et compression présentes ; validation métier dans l’adaptateur, mais aperçu et réorganisation des photos manquants.
+- [ ] Ajouter la prévisualisation avant publication (non présente dans l’interface observée).
 
 **Livrable :** le Propriétaire peut gérer ses annonces en brouillon et prévisualiser leur rendu sans qu’elles soient visibles publiquement.
 
 ### Étape 2 — Publication et règles de disponibilité
 
-1. Appliquer les validations requises avant publication.
-2. Autoriser la publication uniquement si le local est disponible et rattaché au tenant courant.
-3. Gérer les transitions autorisées entre brouillon, publiée et retirée.
-4. Définir avec le module des biens le signal ou le contrat permettant de réagir à l’occupation/indisponibilité d’un local.
-5. Vérifier qu’une annonce retirée ou devenue indisponible ne figure plus parmi les offres actives.
+- [x] Appliquer les validations de publication dans l’adaptateur de gestion.
+- [x] Exiger un local disponible appartenant au tenant courant et un espace actif lors de la publication.
+- [ ] Finaliser et vérifier toutes les transitions, notamment « mettre en pause » (pas de statut/action de pause constaté).
+- [ ] Définir avec le module des biens le signal ou contrat de réaction à l’indisponibilité (coordination non constatée).
+- [x] Exclure du catalogue et du détail les annonces retirées, les locaux indisponibles/archivés et les espaces inactifs.
 
 **Livrable :** parcours complet création → brouillon → publication → retrait, avec respect de la disponibilité du local.
 
 ### Étape 3 — Catalogue public et fiche annonce
 
-1. Enregistrer `/annonces` et `/annonces/:slug` dans le routeur principal avec chargement différé.
-2. Construire le catalogue : cartes, recherche, filtres ville/type/prix, tri et états chargement/vide/erreur.
-3. Construire la fiche : photos, description, prix, localisation publique, caractéristiques et disponibilité.
-4. Ajouter les actions d’appel et WhatsApp à partir du contact public autorisé.
-5. Vérifier qu’aucune donnée privée n’est accessible depuis le navigateur public.
+- [x] Enregistrer `/annonces` et `/annonces/:slug` dans le routeur principal avec chargement différé.
+- [ ] Compléter le catalogue : cartes, recherche, filtres combinables, tri et états présents ; le budget ne propose que des plafonds, sans borne minimale, et la synchronisation URL n’est pas maintenue après modification des filtres.
+- [ ] Compléter la fiche avec une véritable galerie (l’interface observée affiche uniquement la première photo).
+- [x] Ajouter les actions d’appel et WhatsApp à partir du contact public de l’annonce.
+- [x] Projeter explicitement les champs publics et exclure les annonces non publiables du catalogue et du détail.
 
 **Livrable :** un visiteur non connecté peut trouver une annonce, consulter sa fiche et contacter le propriétaire.
 
 ### Étape 4 — Accueil, navigation et demande d’ouverture
 
-1. Construire l’accueil et sa promesse produit.
-2. Présenter les trois étapes « Comment ça marche ».
-3. Afficher les annonces récentes et un bouton d’action principal.
-4. Construire les vues « Comment ça marche » et « Contact ».
-5. Ajouter la demande d’ouverture d’espace avec nom, téléphone et activité.
-6. Relier « Se connecter » et « Créer mon compte » aux parcours fournis par l’équipe Auth.
+- [x] Construire l’accueil et sa promesse produit.
+- [x] Présenter les trois étapes « Comment ça marche ».
+- [x] Afficher les annonces récentes et les appels à l’action.
+- [ ] Finaliser les vues dédiées : les sections « Comment ça marche » et « Contact » existent comme ancres de l’accueil, mais les routes `/comment-ca-marche` et `/contact` ne sont pas enregistrées.
+- [ ] Rendre la demande d’ouverture effective : le formulaire actuel affiche un succès côté interface puis propose WhatsApp ; aucune persistance/transmission locale de la demande n’est constatée, et l’activité n’est pas recueillie comme champ dédié.
+- [x] Relier « Se connecter » et « Créer mon compte » aux routes `/login` et `/register` existantes.
 
 **Livrable :** Vitrine navigable de bout en bout avec formulaire de demande d’ouverture.
 
 ### Étape 5 — Français, wolof, responsive et accessibilité
 
-1. Ajouter/compléter les dictionnaires `fr` et `wo` pour toutes les vues et validations.
-2. Rendre la bascule de langue immédiate et persistante selon le mécanisme global du projet.
-3. Vérifier les vues sur mobile, tablette et ordinateur.
-4. Vérifier navigation clavier, focus visible, labels, contrastes, textes alternatifs et zones tactiles.
-5. Harmoniser les pages avec le design system.
+- [x] Ajouter les dictionnaires français et wolof du module pour les vues présentes.
+- [x] Utiliser la bascule globale de langue, immédiate et persistée via les préférences locales.
+- [ ] Vérifier visuellement les vues sur mobile, tablette et ordinateur (non validé dans cette analyse ; le serveur local partagé ne répondait pas).
+- [ ] Réaliser une vérification d’accessibilité complète : labels et quelques attributs ARIA existent, mais les tests clavier, focus, contrastes et zones tactiles ne sont pas documentés.
+- [ ] Harmoniser toutes les vues avec le design system (la gestion propriétaire l’utilise, mais les pages publiques reposent largement sur des styles locaux).
 
 **Livrable :** toutes les vues du périmètre sont utilisables dans les deux langues et sur les formats d’écran cibles.
 
 ### Étape 6 — Tests et intégration
 
-1. Tester les règles métier des annonces et les transitions de statut.
-2. Tester l’isolation des annonces par tenant.
-3. Tester la projection publique et l’exclusion des annonces non publiées, indisponibles ou appartenant à un espace suspendu.
-4. Tester la recherche, les filtres, les contacts et la compression d’images.
-5. Tester les parcours complets propriétaire et visiteur.
-6. Vérifier les routes, le chargement différé et l’absence de dépendance à `public-lite`.
-7. Documenter les contrats, les routes et les points de coordination pour l’intégration.
+- [ ] Ajouter/exécuter des tests des règles métier et transitions (aucun script `test` ni test dédié au module n’a été trouvé).
+- [ ] Ajouter/exécuter des tests d’isolation par tenant.
+- [ ] Ajouter/exécuter des tests de projection publique et d’exclusion des données non publiables.
+- [ ] Tester recherche, filtres, contacts et compression d’images.
+- [ ] Tester les parcours complets propriétaire et visiteur.
+- [x] Vérifier l’enregistrement des routes principales et leur chargement différé ; aucun lien direct vers `public-lite` n’a été relevé dans ce module.
+- [ ] Documenter/valider les contrats partagés et les points de coordination avec les équipes concernées.
 
 **Livrable :** module prêt pour revue et intégration dans le prototype global.
 
@@ -264,42 +264,52 @@ Tout besoin d’évolution d’un contrat partagé doit être documenté et vali
 
 Les cases sont cochées uniquement après implémentation et vérification dans le dépôt de travail. Les identifiants ISSUE-20 à ISSUE-27 reprennent la continuité du plan général ; les sous-tâches détaillent notre périmètre conformément à la V3.
 
+**État du dépôt analysé le 20 décembre 2026 :** les huit tickets ci-dessous sont partiellement réalisés, mais aucun ne satisfait encore tous ses critères de fin. Les cases de ticket restent donc décochées ; les sous-étapes vérifiées sont cochées à la section 9. L’analyse a porté sur le code présent, sans exécution des tests/builds ni validation visuelle complète.
+
 ### Étape A — Gestion des annonces côté Propriétaire
 
 - [ ] **ISSUE-20 — Lister et gérer les annonces du Propriétaire**  
   Construire `/app/:tenant/listings` : liste, recherche, filtres, statuts, modification, prévisualisation, mise en pause/retrait.  
+  **État : partiel.** Liste, recherche, modification et retrait sont présents ; restent notamment le filtre par statut, la prévisualisation et la mise en pause. L’adaptateur cloisonne les lectures/écritures par tenant.
   **Terminé quand :** le Propriétaire ne voit et ne modifie que les annonces de son espace ; les actions et statuts sont cohérents.
 
 - [ ] **ISSUE-21 — Créer, modifier et prévisualiser une annonce**  
   Construire les formulaires de création et de modification, l’association à un local disponible, les champs publics, les photos et la prévisualisation.  
+  **État : partiel.** Création/modification, brouillon, choix d’un local disponible et compression côté client sont présents ; l’aperçu avant publication et la réorganisation des photos restent à faire.
   **Terminé quand :** une annonce peut être enregistrée en brouillon, modifiée et prévisualisée ; les photos sont optimisées côté client.
 
 - [ ] **ISSUE-22 — Publier, mettre en pause et retirer une annonce**  
   Appliquer les validations et transitions de statut ; empêcher la publication si le local n’est pas disponible ; coordonner le retrait automatique avec le module des biens.  
+  **État : partiel.** Publication et retrait avec contrôles d’éligibilité sont présents, et la lecture publique exclut les locaux indisponibles ; l’action de pause et la coordination d’un mécanisme automatique partagé ne sont pas établies.
   **Terminé quand :** seules les annonces valides et publiées sont visibles dans la Vitrine ; une annonce retirée ou indisponible n’est plus présentée comme active.
 
 ### Étape B — Vitrine publique
 
 - [ ] **ISSUE-23 — Construire l’accueil de la Vitrine et la navigation**  
   Construire l’accueil, les trois étapes de fonctionnement, les annonces récentes, les liens de navigation et les appels à l’action.  
+  **État : partiel.** L’accueil, les trois étapes, les annonces récentes, la navigation et les liens Auth sont présents ; les destinations « Contact » et « Comment ça marche » sont des ancres de l’accueil, pas les routes prévues.
   **Terminé quand :** le visiteur comprend la proposition SamaPlace et accède facilement au catalogue, au contact et aux parcours Auth.
 
 - [ ] **ISSUE-24 — Construire le catalogue et la recherche d’annonces**  
   Construire `/annonces` avec cartes, recherche textuelle et filtres par ville, type de local et prix.  
+  **État : partiel.** Catalogue, recherche, filtres combinables, tri et états d’interface sont présents ; le prix est filtré par plafond uniquement, et les paramètres URL ne suivent pas les changements de filtres.
   **Terminé quand :** les filtres combinés fonctionnent et seuls les résultats publiables sont affichés, avec états vide/chargement/erreur.
 
 - [ ] **ISSUE-25 — Construire la fiche publique d’annonce et les contacts**  
   Construire `/annonces/:slug` avec galerie, prix, lieu, description, caractéristiques, disponibilité, appel et WhatsApp.  
+  **État : partiel.** Détail et contacts sont présents, et l’adaptateur filtre les annonces non publiables ; la fiche affiche actuellement une seule photo plutôt qu’une galerie.
   **Terminé quand :** la fiche n’expose que les champs publics et ne présente pas une annonce retirée ou indisponible comme active.
 
 ### Étape C — Compléments V3 et finition
 
 - [ ] **ISSUE-26 — Ajouter le français, le wolof et la demande d’ouverture d’espace**  
   Compléter les dictionnaires, la bascule instantanée et le formulaire nom/téléphone/activité.  
+  **État : partiel.** Dictionnaires FR/WO et bascule persistée sont présents ; le formulaire n’enregistre pas la demande, ne recueille pas l’activité comme champ dédié et affiche un succès avant toute transmission.
   **Terminé quand :** toutes les vues sont traduites et la demande est validée puis enregistrée dans le mécanisme local convenu.
 
 - [ ] **ISSUE-27 — Vérifier l’accessibilité, le responsive et préparer l’intégration**  
   Harmoniser avec le design system, tester les parcours et documenter routes, contrats, adaptateurs et dépendances.  
+  **État : partiel.** Routes lazy et adaptateurs/ports sont présents ; restent la vérification responsive et accessibilité, les tests fonctionnels, et la coordination/documentation des décisions partagées.
   **Terminé quand :** le périmètre passe les tests fonctionnels ciblés et peut être intégré sans dépendance directe à un autre module métier.
 
 ## 11. Critères d’acceptation globaux
