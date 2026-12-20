@@ -1,6 +1,6 @@
 import type { PlatformSetting, PlatformSettingCategory } from '@core/contracts/domain-types';
 import type { PlatformSettingsPort } from '@core/contracts/ports';
-import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { assertAnyPlatformPermission, assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 import { auditService } from '@core/audit';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { simulateNetworkLatency } from '@core/sandbox';
@@ -20,6 +20,7 @@ const systemActor = 'system';
 export class LocalPlatformSettingsAdapter implements PlatformSettingsPort {
   async listPlatformSettings(category?: PlatformSettingCategory): Promise<PlatformSetting[]> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['settings:read', 'settings:manage']);
     let stored: PlatformSetting[] = [];
     try { stored = JSON.parse(globalThis.localStorage.getItem(STORAGE_KEY) ?? '[]') as PlatformSetting[]; } catch { stored = []; }
     const byKey = new Map(stored.map((setting) => [setting.key, setting]));

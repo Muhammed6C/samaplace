@@ -2,7 +2,7 @@ import type { EntityId, PlatformAdminRole, PlatformPermissionCode } from '@core/
 import type { PlatformAccessControlPort } from '@core/contracts/ports';
 import { auditService } from '@core/audit';
 import { db } from '@core/persistence/indexeddb/schema';
-import { assertPlatformPermission, ensurePlatformAccessDefaults, PLATFORM_PERMISSION_DEFINITIONS, PLATFORM_PERMISSION_CODES, SYSTEM_ADMIN_REQUIRED_PERMISSIONS, preservesSystemAdminAccess } from '@core/domain-engines/platform-rbac';
+import { assertAnyPlatformPermission, assertPlatformPermission, ensurePlatformAccessDefaults, PLATFORM_PERMISSION_DEFINITIONS, PLATFORM_PERMISSION_CODES, SYSTEM_ADMIN_REQUIRED_PERMISSIONS, preservesSystemAdminAccess } from '@core/domain-engines/platform-rbac';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { simulateNetworkLatency } from '@core/sandbox';
 
@@ -27,10 +27,12 @@ export class LocalAccessControlAdapter implements PlatformAccessControlPort {
 
   async listPlatformRoles() {
     await simulateNetworkLatency(); await this.ensureSystemRole();
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['roles:read', 'roles:manage', 'accounts:read', 'accounts:manage']);
     return db.platformAdminRoles.toArray();
   }
 
   async listPlatformPermissions() {
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['roles:read', 'roles:manage']);
     return PLATFORM_PERMISSION_DEFINITIONS;
   }
 

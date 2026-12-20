@@ -1,10 +1,11 @@
-import type { EntityId, PlatformAdminAccount } from '@core/contracts/domain-types';
+import type { EntityId, PlatformAdminAccount, User } from '@core/contracts/domain-types';
 import type { PlatformAccountAdminPort } from '@core/contracts/ports';
 import { auditService } from '@core/audit';
 import { db } from '@core/persistence/indexeddb/schema';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { simulateNetworkLatency } from '@core/sandbox';
-import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { assertAnyPlatformPermission, assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { isValidSenegalMobile, normalizeSenegalPhone } from '@shared/utils/sn-phone';
 
 export class LocalPlatformAccountAdapter implements PlatformAccountAdminPort {
   private async ensureAccounts(): Promise<PlatformAdminAccount[]> {
@@ -28,13 +29,89 @@ export class LocalPlatformAccountAdapter implements PlatformAccountAdminPort {
 
   async listPlatformAccounts(): Promise<PlatformAdminAccount[]> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['accounts:read', 'accounts:manage', 'roles:read', 'roles:manage']);
     return this.ensureAccounts();
   }
 
   async getPlatformAccount(id: EntityId): Promise<PlatformAdminAccount | null> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['accounts:read', 'accounts:manage']);
     await this.ensureAccounts();
     return (await db.platformAdminAccounts.get(id)) ?? null;
+  }
+
+  async invitePlatformAccount(input: {
+    fullName: string;
+    phone: string;
+    email?: string;
+    roleIds: EntityId[];
+  }): Promise<PlatformAdminAccount> {
+    await simulateNetworkLatency();
+    const actorId = useAuthStore.getState().session?.user.id;
+    await assertPlatformPermission(actorId, 'accounts:manage');
+    if (!actorId) throw new Error('Session administrateur introuvable.');
+    const fullName = input.fullName.trim();
+    if (fullName.length < 2) throw new Error('Le nom complet est obligatoire.');
+    const normalizedPhone = normalizeSenegalPhone(input.phone);
+    if (!isValidSenegalMobile(normalizedPhone)) {
+      throw new Error('Saisissez un numéro mobile sénégalais valide (+221XXXXXXXXX).');
+    }
+    const email = input.email?.trim() || undefined;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error('Le format du courriel est invalide.');
+    }
+    const uniqueRoleIds = [...new Set(input.roleIds)];
+    if (uniqueRoleIds.length === 0) throw new Error('Attribuez au moins un rôle actif.');
+
+    const created = await db.transaction('rw', [db.platformAdminAccounts, db.platformAdminRoles, db.users], async () => {
+      const existingUser = await db.users.where('phone').equals(normalizedPhone).first();
+      if (existingUser) throw new Error('Un compte utilisateur existe déjà avec ce numéro.');
+      for (const roleId of uniqueRoleIds) {
+        const role = await db.platformAdminRoles.get(roleId);
+        if (!role || role.status !== 'ACTIVE') throw new Error('Tous les rôles sélectionnés doivent être actifs.');
+      }
+      const now = new Date().toISOString();
+      const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const userId = `usr_admin_${suffix}`;
+      const accountId = `acct_${userId}`;
+      const user: User = {
+        id: userId,
+        phone: normalizedPhone,
+        fullName,
+        role: 'SAMAPLACE_ADMIN',
+        tenantId: null,
+        preferredLocale: 'fr',
+        status: 'DISABLED',
+      };
+      const account: PlatformAdminAccount = {
+        id: accountId,
+        userId,
+        fullName,
+        phone: normalizedPhone,
+        email,
+        roleIds: uniqueRoleIds,
+        status: 'INVITED',
+        lastLoginAt: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await db.users.add(user);
+      await db.platformAdminAccounts.add(account);
+      return account;
+    });
+
+    await auditService.append({
+      tenant_id: 'PLATFORM',
+      actorUserId: actorId,
+      actorRole: 'SAMAPLACE_ADMIN',
+      supportGrantId: null,
+      action: 'PLATFORM_ACCOUNT_INVITED',
+      entityType: 'PlatformAdminAccount',
+      entityId: created.id,
+      beforeSummary: null,
+      afterSummary: JSON.stringify({ fullName: created.fullName, roleIds: created.roleIds, status: created.status }),
+    });
+    return created;
   }
 
   async updatePlatformAccountStatus(id: EntityId, status: PlatformAdminAccount['status'], reason?: string): Promise<PlatformAdminAccount> {
@@ -42,7 +119,7 @@ export class LocalPlatformAccountAdapter implements PlatformAccountAdminPort {
     const actorId = useAuthStore.getState().session?.user.id;
     await assertPlatformPermission(actorId, 'accounts:manage');
     if (!actorId) throw new Error('Session administrateur introuvable.');
-    if (status === 'INVITED') throw new Error('Les invitations seront disponibles avec la gestion des rôles.');
+    if (status === 'INVITED') throw new Error('Un compte actif ou désactivé ne peut pas repasser au statut invité.');
     const reasonText = reason?.trim() ?? '';
     if (status === 'DISABLED' && reasonText.length < 5) throw new Error('Un motif d’au moins 5 caractères est obligatoire.');
 
@@ -64,7 +141,9 @@ export class LocalPlatformAccountAdapter implements PlatformAccountAdminPort {
 
     await auditService.append({
       tenant_id: 'PLATFORM', actorUserId: actorId, actorRole: 'SAMAPLACE_ADMIN', supportGrantId: null,
-      action: status === 'ACTIVE' ? 'PLATFORM_ACCOUNT_REACTIVATED' : 'PLATFORM_ACCOUNT_DISABLED',
+      action: status === 'ACTIVE'
+        ? updated.previous.status === 'INVITED' ? 'PLATFORM_ACCOUNT_ACTIVATED' : 'PLATFORM_ACCOUNT_REACTIVATED'
+        : 'PLATFORM_ACCOUNT_DISABLED',
       entityType: 'PlatformAdminAccount', entityId: id,
       beforeSummary: JSON.stringify({ status: updated.previous.status }),
       afterSummary: JSON.stringify({ status: updated.next.status, reason: reasonText || null }),

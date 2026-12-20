@@ -9,7 +9,7 @@ import { assertIntegerFcfa } from '@core/domain-engines/fcfa-money';
 import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { localPrefs } from '@core/persistence/local-storage';
-import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { assertAnyPlatformPermission, assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 import { auditService } from '@core/audit';
 
 export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
@@ -72,6 +72,7 @@ export class LocalSubscriptionAdminAdapter implements SubscriptionAdminPort {
 
   async listSubscriptions(): Promise<TenantSubscription[]> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(localPrefs.getSession()?.user.id, ['subscriptions:read', 'subscriptions:manage', 'clients:read', 'clients:manage', 'dashboard:read']);
     return db.subscriptions.toArray();
   }
 

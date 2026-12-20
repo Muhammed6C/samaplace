@@ -15,6 +15,8 @@ import type {
 import type { PlatformAnalyticsPort } from '@core/contracts/ports';
 import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
+import { localPrefs } from '@core/persistence/local-storage';
+import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 import { localPaymentAdminAdapter } from '@modules/saas-console/infrastructure/local-payment-admin.adapter';
 
 const DAY_MS = 86_400_000;
@@ -139,6 +141,7 @@ function buildBuckets(period: PlatformAnalyticsPeriod): Array<{ from: string; to
 export class LocalPlatformAnalyticsAdapter implements PlatformAnalyticsPort {
   async getDashboardSummary(query: PlatformAnalyticsQuery): Promise<PlatformDashboardSummary> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'dashboard:read');
     const asOf = query.asOf ?? new Date().toISOString();
     const asOfMs = Date.parse(asOf);
     const fromMs = Date.parse(query.period.from);
@@ -203,6 +206,7 @@ export class LocalPlatformAnalyticsAdapter implements PlatformAnalyticsPort {
 
   async getRevenueSeries(query: PlatformAnalyticsQuery): Promise<PlatformRevenueSeriesPoint[]> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'dashboard:read');
     const payments = await localPaymentAdminAdapter.listPlatformPayments();
     return buildBuckets(query.period).map((bucket) => {
       const fromMs = Date.parse(bucket.from);
@@ -223,6 +227,7 @@ export class LocalPlatformAnalyticsAdapter implements PlatformAnalyticsPort {
 
   async getActivitySeries(query: PlatformAnalyticsQuery): Promise<PlatformActivitySeriesPoint[]> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'dashboard:read');
     const [tenants, subscriptions, payments] = await Promise.all([
       db.tenants.toArray(),
       db.subscriptions.toArray(),
@@ -246,6 +251,7 @@ export class LocalPlatformAnalyticsAdapter implements PlatformAnalyticsPort {
 
   async getPlanPopularity(query: PlatformAnalyticsQuery): Promise<PlatformPlanPopularity[]> {
     await simulateNetworkLatency();
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'dashboard:read');
     const asOfMs = Date.parse(query.asOf ?? new Date().toISOString());
     const subscriptions = await db.subscriptions.toArray();
     const active = subscriptions.filter((s) => isSubscriptionActiveAt(s, asOfMs));

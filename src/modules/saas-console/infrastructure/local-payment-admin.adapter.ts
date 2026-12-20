@@ -3,7 +3,7 @@ import type { PlatformPaymentAdminPort } from '@core/contracts/ports';
 import { adminDashboardDemoTenants } from '@data/platform/admin-dashboard-demo';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
-import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { assertAnyPlatformPermission, assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 import { auditService } from '@core/audit';
 
 const providers = ['WAVE', 'ORANGE_MONEY', 'FREE_MONEY'] as const;
@@ -44,6 +44,7 @@ const DEFAULT_SETTINGS: PlatformPaymentSettings = { enabledProviders: ['WAVE', '
 export class LocalPaymentAdminAdapter implements PlatformPaymentAdminPort {
   async listPlatformPayments(filters: { tenantId?: string; status?: PlatformPaymentTransaction['status']; from?: string; to?: string } = {}) {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['payments:read', 'payments:manage', 'clients:read', 'clients:manage', 'dashboard:read']);
     return demoTransactions.filter((payment) =>
       (!filters.tenantId || payment.tenantId === filters.tenantId)
       && (!filters.status || payment.status === filters.status)
@@ -54,11 +55,13 @@ export class LocalPaymentAdminAdapter implements PlatformPaymentAdminPort {
 
   async getPlatformPayment(id: EntityId) {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['payments:read', 'payments:manage']);
     return demoTransactions.find((payment) => payment.id === id) ?? null;
   }
 
   async getPaymentSettings(): Promise<PlatformPaymentSettings> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(useAuthStore.getState().session?.user.id, ['payments:read', 'payments:manage']);
     const raw = globalThis.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
     try {

@@ -39,6 +39,7 @@ const saasTenantOperations = {
   savePaymentSettings: localPaymentAdminAdapter.savePaymentSettings.bind(localPaymentAdminAdapter),
   listPlatformAccounts: localPlatformAccountAdapter.listPlatformAccounts.bind(localPlatformAccountAdapter),
   getPlatformAccount: localPlatformAccountAdapter.getPlatformAccount.bind(localPlatformAccountAdapter),
+  invitePlatformAccount: localPlatformAccountAdapter.invitePlatformAccount.bind(localPlatformAccountAdapter),
   updatePlatformAccountStatus: localPlatformAccountAdapter.updatePlatformAccountStatus.bind(localPlatformAccountAdapter),
   listPlatformRoles: localAccessControlAdapter.listPlatformRoles.bind(localAccessControlAdapter),
   listPlatformPermissions: localAccessControlAdapter.listPlatformPermissions.bind(localAccessControlAdapter),

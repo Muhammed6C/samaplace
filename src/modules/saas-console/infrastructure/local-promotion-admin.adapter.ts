@@ -4,7 +4,7 @@ import { assertIntegerFcfa } from '@core/domain-engines/fcfa-money';
 import { db } from '@core/persistence/indexeddb/schema';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { localPrefs } from '@core/persistence/local-storage';
-import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { assertAnyPlatformPermission, assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 import { auditService } from '@core/audit';
 
 function validateDates(startsAt: string, endsAt: string | null) {
@@ -21,10 +21,12 @@ function validateLimit(value: number | null, label: string) {
 export class LocalPromotionAdminAdapter implements PlatformPromotionAdminPort {
   async listPromotions(): Promise<PlatformPromotion[]> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(localPrefs.getSession()?.user.id, ['promotions:read', 'promotions:manage', 'dashboard:read']);
     return db.platformPromotions.toArray();
   }
 
   async getPromotion(id: EntityId): Promise<PlatformPromotion | null> {
+    await assertAnyPlatformPermission(localPrefs.getSession()?.user.id, ['promotions:read', 'promotions:manage']);
     return (await db.platformPromotions.get(id)) ?? null;
   }
 
@@ -79,6 +81,7 @@ export class LocalPromotionAdminAdapter implements PlatformPromotionAdminPort {
 
   async listPromoCodes(promotionId?: EntityId): Promise<PlatformPromoCode[]> {
     await simulateNetworkLatency();
+    await assertAnyPlatformPermission(localPrefs.getSession()?.user.id, ['promotions:read', 'promotions:manage']);
     return promotionId
       ? db.platformPromoCodes.where('promotionId').equals(promotionId).toArray()
       : db.platformPromoCodes.toArray();

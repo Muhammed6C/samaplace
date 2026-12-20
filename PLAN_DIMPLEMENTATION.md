@@ -312,7 +312,7 @@ Les incohérences ci-dessous ont été relevées lors de l’audit du code exist
   Ajouter les filtres par période d’inscription et état de paiement sur `SaasTenantsPage`, afficher les paiements associés et la gestion des modules activés (`updateModules`) sur `SaasTenantDetailPage`, exposer le démarrage d’une session support lecture seule (`startSupportSession`), imposer le motif de suspension dans `LocalTenantAdapter` et afficher date d’effet/conséquences lors d’un changement d’offre.  
   **Terminé quand :** toutes les opérations clients prévues en section 4.B sont accessibles, validées dans l’adaptateur et tracées.
 
-- [ ] **ISSUE-24 — Permettre l’invitation d’administrateurs et appliquer le RBAC en lecture et navigation**  
+- [x] **ISSUE-24 — Permettre l’invitation d’administrateurs et appliquer le RBAC en lecture et navigation**  
   Ajouter l’invitation/création de comptes admin dans `PlatformAccountAdminPort`, `LocalPlatformAccountAdapter` et `SaasAccountsPage`, afficher les rôles attribués sur la liste des comptes, appliquer `assertPlatformPermission` sur les méthodes de lecture (`list*`/`get*`), filtrer `ADMIN_NAV_GROUPS` dans `AppShell.tsx` selon les permissions actives et ajouter une recherche globale/accès rapide.  
   **Terminé quand :** un opérateur ne voit et ne lit que ce que ses rôles autorisent et peut inviter un nouvel administrateur.
 

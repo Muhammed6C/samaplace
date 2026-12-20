@@ -42,16 +42,32 @@ export async function ensurePlatformAccessDefaults(): Promise<void> {
   }
 }
 
-export async function hasPlatformPermission(userId: string, permission: PlatformPermissionCode): Promise<boolean> {
+export async function getEffectivePlatformPermissions(userId: string): Promise<Set<PlatformPermissionCode>> {
   await ensurePlatformAccessDefaults();
   const account = await db.platformAdminAccounts.where('userId').equals(userId).first();
-  if (!account || account.status !== 'ACTIVE') return false;
+  if (!account || account.status !== 'ACTIVE') return new Set();
   const roles = await db.platformAdminRoles.bulkGet(account.roleIds);
-  return roles.some((role) => role?.status === 'ACTIVE' && role.permissionCodes.includes(permission));
+  return new Set(roles.flatMap((role) => (role?.status === 'ACTIVE' ? role.permissionCodes : [])));
+}
+
+export async function hasPlatformPermission(userId: string, permission: PlatformPermissionCode): Promise<boolean> {
+  const permissions = await getEffectivePlatformPermissions(userId);
+  return permissions.has(permission);
 }
 
 export async function assertPlatformPermission(userId: string | null | undefined, permission: PlatformPermissionCode): Promise<void> {
   if (!userId || !(await hasPlatformPermission(userId, permission))) {
     throw new Error(`Permission de plateforme requise : ${permission}.`);
+  }
+}
+
+export async function assertAnyPlatformPermission(
+  userId: string | null | undefined,
+  permissions: PlatformPermissionCode[]
+): Promise<void> {
+  if (!userId) throw new Error(`Permission de plateforme requise : ${permissions.join(' ou ')}.`);
+  const effective = await getEffectivePlatformPermissions(userId);
+  if (!permissions.some((permission) => effective.has(permission))) {
+    throw new Error(`Permission de plateforme requise : ${permissions.join(' ou ')}.`);
   }
 }

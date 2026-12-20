@@ -1,6 +1,8 @@
 import type { PlatformAuditDomain, PlatformAuditEvent, PlatformAuditFilter } from '@core/contracts/domain-types';
 import type { PlatformAuditPort } from '@core/contracts/ports';
 import { auditService } from '@core/audit';
+import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
+import { localPrefs } from '@core/persistence/local-storage';
 
 const SECRET_FIELD = /secret|password|passcode|token|otp|authorization|accountNumber|cardNumber/i;
 function redact(value: unknown): unknown {
@@ -45,6 +47,7 @@ function mapEvent(entry: Awaited<ReturnType<typeof auditService.listByTenant>>[n
 
 export class LocalPlatformAuditAdapter implements PlatformAuditPort {
   async listPlatformAuditEvents(filter: PlatformAuditFilter = {}): Promise<PlatformAuditEvent[]> {
+    await assertPlatformPermission(localPrefs.getSession()?.user.id, 'audit:read');
     let events = (await auditService.listByTenant('PLATFORM')).map(mapEvent);
     if (filter.from) events = events.filter((event) => event.occurredAt >= filter.from!);
     if (filter.to) events = events.filter((event) => event.occurredAt < filter.to!);
