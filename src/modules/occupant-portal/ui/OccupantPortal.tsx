@@ -6,7 +6,7 @@ import type { OccupantPortalController } from '../application/useOccupantPortal'
 import { HomeScreen } from './HomeScreen';
 import { JoinSpaceScreen } from './JoinSpaceScreen';
 import { PaymentFlow } from './PaymentFlow';
-import { PortalBottomNav } from './PortalBits';
+import { LanguagePill, PortalBottomNav } from './PortalBits';
 import { ReceiptView } from './ReceiptView';
 import { ReceiptsScreen } from './ReceiptsScreen';
 import { RemindersScreen } from './RemindersScreen';
@@ -23,8 +23,20 @@ const NAV_TARGETS: Record<string, string> = {
   accueil: '/portal/accueil',
   payer: '/portal/payer',
   recus: '/portal/recus',
+  rappels: '/portal/rappels',
   signaler: '/portal/signaler',
 };
+
+const SIDEBAR_ITEMS: Array<{
+  id: 'accueil' | 'payer' | 'recus' | 'signaler';
+  icone: 'accueil' | 'payer' | 'recu' | 'signaler';
+  labelKey: string;
+}> = [
+  { id: 'accueil', icone: 'accueil', labelKey: 'nav.home' },
+  { id: 'payer', icone: 'payer', labelKey: 'nav.pay' },
+  { id: 'recus', icone: 'recu', labelKey: 'nav.receipts' },
+  { id: 'signaler', icone: 'signaler', labelKey: 'nav.report' },
+];
 
 export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPortalProps) {
   const { t } = useTranslation('occupant-portal');
@@ -32,7 +44,8 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
   const navigate = useNavigate();
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  const { loading, loadError, spaceViews, selectedLeaseId, selectSpace } = controller;
+  const { loading, loadError, occupant, spaceViews, selectedLeaseId, selectedView, selectSpace } =
+    controller;
   const pathname = location.pathname;
 
   useEffect(() => {
@@ -68,7 +81,10 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
   let activeTab = 'accueil';
   if (pathname.startsWith('/portal/payer')) activeTab = 'payer';
   else if (pathname.startsWith('/portal/recus')) activeTab = 'recus';
+  else if (pathname.startsWith('/portal/rappels')) activeTab = 'rappels';
   else if (pathname.startsWith('/portal/signaler')) activeTab = 'signaler';
+
+  const showDesktopSidebar = spaceViews.length > 0 && !onJoinRoute;
 
   function handleNav(id: string) {
     const target = NAV_TARGETS[id];
@@ -83,8 +99,72 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
 
   return (
     <div className="op-root">
-      <div className={`op-frame ${hiddenNav ? 'op-frame--no-nav' : ''}`}>
-        <div className="op-content">
+      <div
+        className={`op-frame ${hiddenNav ? 'op-frame--no-nav' : ''} ${
+          showDesktopSidebar ? 'op-frame--with-sidebar' : 'op-frame--standalone'
+        }`}
+      >
+        {showDesktopSidebar && (
+          <aside className="op-sidebar" aria-label={t('nav.home')}>
+            <button
+              type="button"
+              className="op-sidebar-brand"
+              onClick={() => setSheetOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <img src="/apple-touch-icon.png" alt="" width="34" height="34" className="rounded-lg" />
+              <div className="min-w-0">
+                <p className="text-titre-3 text-primaire leading-tight">SamaPlace</p>
+                <p className="text-mention text-encre-douce truncate">
+                  {selectedView?.space.code ?? t('common.spaceFallback')} · {tenantName || t('common.spaceFallback')}
+                </p>
+              </div>
+            </button>
+
+            <nav className="op-sidebar-nav" aria-label="Navigation principale">
+              {SIDEBAR_ITEMS.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`op-sidebar-link ${isActive ? 'op-sidebar-link--active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => handleNav(item.id)}
+                  >
+                    <Icon nom={item.icone} className="size-5.5 shrink-0" />
+                    <span className="flex-1 text-left">{t(item.labelKey)}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="op-sidebar-footer">
+              <div className="op-sidebar-user">
+                <span className="op-sidebar-avatar" aria-hidden="true">
+                  {occupant?.fullName?.slice(0, 1).toUpperCase() ?? 'O'}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-corps-fort text-encre">{occupant?.fullName}</span>
+                  <span className="block truncate text-mention text-encre-douce">
+                    {selectedView?.space.code ?? t('common.spaceFallback')}
+                  </span>
+                </span>
+              </div>
+              <LanguagePill />
+              <button
+                type="button"
+                className="op-sidebar-logout"
+                onClick={() => void onLogout()}
+              >
+                {t('home.logout')}
+              </button>
+            </div>
+          </aside>
+        )}
+
+        <div className="op-main-column">
+          <div className="op-content">
           <Routes>
             <Route index element={<Navigate to="/portal/accueil" replace />} />
             <Route
@@ -108,11 +188,12 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
           </Routes>
         </div>
 
-        {!hiddenNav && (
-          <div className="op-nav-wrap">
-            <PortalBottomNav active={activeTab} onChange={handleNav} />
-          </div>
-        )}
+          {!hiddenNav && (
+            <div className="op-nav-wrap">
+              <PortalBottomNav active={activeTab} onChange={handleNav} />
+            </div>
+          )}
+        </div>
       </div>
 
       {sheetOpen && (

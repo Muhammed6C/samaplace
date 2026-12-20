@@ -11,6 +11,14 @@
   color: var(--color-encre);
 }
 
+/* Jetons propres au portail : ils prolongent la charte sans modifier le socle partagé. */
+.op-root {
+  --op-sidebar-width: 16.25rem;
+  --op-content-max: 75rem;
+  --op-rail-width: 20.625rem;
+  --op-mobile-bottom-space: 9.5rem;
+}
+
 .op-frame {
   position: relative;
   display: flex;
@@ -39,12 +47,36 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--op-mobile-bottom-space);
 }
 
 .op-nav-wrap {
   flex: 0 0 auto;
-  background: var(--color-carte);
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.op-nav-wrap .sp-nav {
+  height: 4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 -8px 24px rgba(11, 61, 145, 0.08);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.op-mobile-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: env(safe-area-inset-top);
+  background: var(--color-fond);
+}
+
+.op-home-greeting {
+  margin-top: 1rem;
 }
 
 /* Le bouton principal reste à portée de pouce, juste au-dessus de la barre basse. */
@@ -160,6 +192,34 @@
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
+}
+
+.op-sidebar-brand {
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.op-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-bordure);
+  border-radius: var(--radius-carte);
+  background: var(--color-glace-50);
+}
+
+.op-sidebar-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pastille);
+  background: var(--color-accent-doux);
+  color: var(--color-primaire);
+  font-weight: 800;
 }
 
 .op-space-pill:hover {
@@ -965,4 +1025,214 @@
   border: 1px solid var(--color-bordure);
   border-radius: var(--radius-champ);
   object-fit: cover;
+}
+
+/* Tablette : la même navigation devient une barre supérieure compacte. */
+@media (min-width: 40rem) {
+  .op-root,
+  .op-frame {
+    min-height: 100dvh;
+    height: auto;
+  }
+
+  .op-frame {
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .op-frame--with-sidebar {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .op-sidebar {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--color-bordure);
+    background: var(--color-carte);
+  }
+
+  .op-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: transparent;
+  }
+
+  .op-sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .op-sidebar-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-champ);
+    color: var(--color-encre-douce);
+    font-weight: 700;
+  }
+
+  .op-sidebar-link--active {
+    background: var(--color-accent-doux);
+    color: var(--color-primaire);
+  }
+
+  .op-sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .op-sidebar-footer .op-sidebar-user,
+  .op-sidebar-logout {
+    display: none;
+  }
+
+  .op-main-column,
+  .op-content {
+    min-height: 0;
+  }
+
+  .op-page {
+    width: min(100%, 60rem);
+    margin: 0 auto;
+  }
+
+  .op-page-header,
+  .op-home-grid {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
+  .op-mobile-toolbar {
+    position: static;
+  }
+
+  .op-home-greeting {
+    margin-top: 1.25rem;
+  }
+
+  .op-content {
+    padding-bottom: 2rem;
+  }
+
+  .op-nav-wrap {
+    display: none;
+  }
+}
+
+/* Bureau : rail permanent et page sur deux colonnes, sans dupliquer les écrans. */
+@media (min-width: 64rem) {
+  .op-root {
+    overflow: auto;
+    background: var(--color-fond);
+  }
+
+  .op-frame--with-sidebar {
+    display: grid;
+    grid-template-columns: var(--op-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(100dvh, 1fr);
+    max-width: none;
+  }
+
+  .op-sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+    height: 100dvh;
+    padding: 1.5rem 1rem;
+    border-right: 1px solid var(--color-bordure);
+    border-bottom: 0;
+  }
+
+  .op-sidebar-brand {
+    padding: 0.5rem;
+  }
+
+  .op-sidebar-nav {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.375rem;
+  }
+
+  .op-sidebar-link {
+    justify-content: flex-start;
+    padding: 0.75rem;
+  }
+
+  .op-sidebar-footer {
+    display: grid;
+    margin-top: auto;
+  }
+
+  .op-sidebar-footer .op-sidebar-user,
+  .op-sidebar-logout {
+    display: flex;
+  }
+
+  .op-sidebar-logout {
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-champ);
+    color: var(--color-encre-douce);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .op-main-column {
+    min-width: 0;
+  }
+
+  .op-page {
+    width: min(100%, var(--op-content-max));
+    padding-top: 1.5rem;
+  }
+
+  .op-mobile-toolbar {
+    display: none;
+  }
+
+  .op-page-header,
+  .op-home-grid {
+    padding-right: 2.5rem;
+    padding-left: 2.5rem;
+  }
+
+  .op-home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--op-rail-width);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .op-home-secondary {
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .op-rent-card {
+    padding: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-root *,
+  .op-root *::before,
+  .op-root *::after {
+    scroll-behavior: auto;
+  }
 }
