@@ -1,9 +1,15 @@
+import { useTranslation } from 'react-i18next';
 import { useSandboxStore } from '@core/sandbox';
 
 export function NetworkStatusPill() {
+  const { t } = useTranslation('common');
   const profile = useSandboxStore((s) => s.networkProfile);
   const label =
-    profile === 'OFFLINE' ? 'Hors-ligne' : profile === 'SLOW_3G' ? '3G lente' : 'En ligne';
+    profile === 'OFFLINE'
+      ? t('status.offline')
+      : profile === 'SLOW_3G'
+        ? t('status.slow3g')
+        : t('status.online');
   const color =
     profile === 'OFFLINE'
       ? 'bg-alerte-doux text-alerte border-alerte'

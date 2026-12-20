@@ -15,6 +15,7 @@ import {
   occupantPortalFr,
   occupantPortalWo,
 } from '@modules/occupant-portal/i18n/dictionaries';
+import { proprietaireFr, proprietaireWo } from '@modules/proprietaire/i18n/dictionaries';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,6 +36,7 @@ registerModuleTranslations('field-agent', fieldFr, fieldWo);
 registerModuleTranslations('arrears-incidents', arrearsFr, arrearsWo);
 registerModuleTranslations('analytics-reconciliation', analyticsFr, analyticsWo);
 registerModuleTranslations('occupant-portal', occupantPortalFr, occupantPortalWo);
+registerModuleTranslations('proprietaire', proprietaireFr, proprietaireWo);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -49,7 +51,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-encre-douce">
-        Initialisation du stockage local SamaPlace...
+        Initialisation du stockage local SamaPlace…
       </div>
     );
   }
