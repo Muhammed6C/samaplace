@@ -729,8 +729,8 @@
 
 @media (min-width: 1024px) {
   .op-home-container {
-    max-width: 1100px;
-    padding: 28px 32px 0;
+    max-width: 1080px;
+    padding: 24px 28px 0;
   }
 
   .op-home-mobile-only {
@@ -745,73 +745,118 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 24px;
+    gap: 16px;
+    margin-bottom: 20px;
   }
 
   .op-web-greeting {
     margin: 0;
-    font-size: 16px;
-    line-height: 22px;
-    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
     color: var(--sp-text-muted);
   }
 
   .op-web-name {
     margin: 2px 0 0;
-    font-size: clamp(26px, 2.4vw, 32px);
-    line-height: 38px;
+    font-size: clamp(22px, 2vw, 26px);
+    line-height: 32px;
     font-weight: 800;
     color: var(--sp-primary);
   }
 
+  .op-web-only .op-btn-secondary,
+  .op-home-web-only .op-btn-secondary {
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .op-home-web-only .op-btn-secondary svg {
+    width: 18px;
+    height: 18px;
+  }
+
   .op-web-reminders-btn {
-    height: 56px;
-    padding: 0 22px;
+    height: 44px;
+    padding: 0 16px;
   }
 
   .op-web-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
     align-items: start;
   }
 
   .op-web-left,
   .op-web-right {
     display: grid;
-    gap: 24px;
+    gap: 20px;
     min-width: 0;
+  }
+
+  .op-home-web-only .op-white-card {
+    padding: 18px;
+    border-radius: 16px;
   }
 
   .op-hero-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    padding: 28px;
+    gap: 20px;
+    padding: 22px 24px;
+    border-radius: 18px;
   }
 
   .op-hero-top {
     justify-content: flex-start;
   }
 
+  .op-hero-period {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
   .op-hero-amount {
-    font-size: clamp(44px, 4vw, 56px);
-    margin: 10px 0 6px;
+    font-size: clamp(32px, 2.8vw, 40px);
+    line-height: 1.1;
+    margin: 6px 0 4px;
+  }
+
+  .op-hero-due {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .op-home-web-only .op-btn-white {
+    height: 46px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .op-home-web-only .op-status-badge {
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 16px;
   }
 
   .op-web-subgrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    gap: 20px;
     align-items: stretch;
   }
 
   .op-card-title {
-    margin: 0 0 16px;
-    font-size: 22px;
-    line-height: 28px;
+    margin: 0 0 12px;
+    font-size: 17px;
+    line-height: 22px;
     font-weight: 700;
     color: var(--sp-primary);
   }
@@ -819,32 +864,37 @@
   .op-web-reminder-box {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    padding: 16px;
-    border-radius: 14px;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
     background: var(--sp-sky);
     color: var(--sp-text);
   }
 
+  .op-web-reminder-box svg {
+    width: 19px;
+    height: 19px;
+  }
+
   .op-web-reminder-when {
     margin: 0;
-    font-size: 15px;
-    line-height: 20px;
+    font-size: 14px;
+    line-height: 18px;
     font-weight: 700;
     color: var(--sp-primary);
   }
 
   .op-web-reminder-body {
-    margin: 4px 0 0;
-    font-size: 16px;
-    line-height: 22px;
+    margin: 3px 0 0;
+    font-size: 14px;
+    line-height: 20px;
     color: var(--sp-text);
   }
 
   .op-web-reminder-note {
-    margin: 14px 0 0;
-    font-size: 15px;
-    line-height: 22px;
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 18px;
     color: var(--sp-text-muted);
   }
 
@@ -856,8 +906,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
+    gap: 10px;
+    padding: 10px 0;
     border-top: 1px solid var(--sp-divider);
   }
 
@@ -872,15 +922,15 @@
 
   .op-payment-period {
     margin: 0;
-    font-size: 16px;
-    line-height: 22px;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 700;
     color: var(--sp-text);
   }
 
   .op-payment-meta {
     margin: 2px 0 0;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 18px;
     color: var(--sp-text-muted);
   }
@@ -892,34 +942,50 @@
   }
 
   .op-payment-amount {
-    font-size: 17px;
-    line-height: 22px;
+    font-size: 15px;
+    line-height: 20px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: var(--sp-text);
     white-space: nowrap;
   }
 
-  .op-local-name {
-    font-size: 20px;
+  .op-home-web-only .op-local-kicker {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .op-home-web-only .op-local-name {
+    font-size: 17px;
+    line-height: 22px;
+  }
+
+  .op-home-web-only .op-local-amount {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .op-home-web-only .op-local-meta {
+    font-size: 13px;
+    line-height: 18px;
   }
 
   .op-spaces-stack {
     display: grid;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 6px;
+    margin-bottom: 12px;
   }
 
   .op-space-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
-    min-height: 52px;
-    padding: 10px 14px;
+    min-height: 44px;
+    padding: 8px 12px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 12px;
     background: transparent;
     text-align: left;
     cursor: pointer;
@@ -936,23 +1002,23 @@
 
   .op-space-item-name {
     display: block;
-    font-size: 16px;
-    line-height: 22px;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 700;
     color: var(--sp-primary);
   }
 
   .op-space-item-meta {
     display: block;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 18px;
     color: var(--sp-text-muted);
   }
 
   .op-problem-text {
-    margin: 0 0 16px;
-    font-size: 16px;
-    line-height: 22px;
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 20px;
     color: var(--sp-text-muted);
   }
 }
