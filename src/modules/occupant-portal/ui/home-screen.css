@@ -69,13 +69,13 @@
   }
 }
 
-/* ---------- Accueil Mobile (< 1024 px) ---------- */
+/* ---------- Accueil Mobile v2 (< 1024 px) ---------- */
 
 .op-home-container {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 20px 20px 0;
+  padding: 12px 20px 0;
 }
 
 .op-home-mobile-only {
@@ -86,95 +86,394 @@
   display: none;
 }
 
-.op-mobile-header {
+/* 1. En-tête 56 px */
+.op-v2-topbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  height: 56px;
 }
 
-.op-mobile-greeting {
-  margin: 0;
+.op-v2-logo {
+  display: block;
+  width: 132px;
+  max-width: 42%;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+.op-v2-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.op-v2-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--sp-field-border);
+  border-radius: 999px;
+  background: var(--sp-card);
+  color: var(--sp-primary);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.op-v2-lang-pill:hover {
+  border-color: var(--sp-primary);
+  background: #f4faff;
+}
+
+.op-v2-avatar-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-primary);
+  color: #ffffff;
   font-size: 15px;
-  line-height: 20px;
-  font-weight: 400;
-  color: var(--sp-text-muted);
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-.op-mobile-name {
-  margin: 2px 0 0;
-  font-size: clamp(20px, 5vw, 22px);
+/* 2. Salutation & Pastille d'espace */
+.op-v2-greeting {
+  margin: 6px 0 0;
+  font-size: 22px;
   line-height: 28px;
   font-weight: 700;
   color: var(--sp-primary);
 }
 
-.op-mobile-lang-pill {
+.op-v2-space-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  height: 44px;
-  min-width: 48px;
-  padding: 0 16px;
-  border: 2px solid var(--sp-field-border);
-  border-radius: 999px;
-  background: var(--sp-card);
-  color: var(--sp-primary);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.op-mobile-lang-pill:hover {
-  border-color: var(--sp-primary);
-  background: #f4faff;
-}
-
-.op-mobile-space-card {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 64px;
-  margin-top: 16px;
-  padding: 14px 18px;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 14px 8px 16px;
   border: 0;
-  border-radius: var(--sp-radius-card);
+  border-radius: 999px;
   background: var(--sp-card);
   box-shadow: var(--sp-shadow-card);
   text-align: left;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.15s ease;
+  transition: transform 0.12s ease;
 }
 
-.op-mobile-space-card:active {
+.op-v2-space-pill:active {
   transform: scale(0.99);
 }
 
-.op-mobile-space-label {
-  display: block;
+.op-v2-space-pill-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.op-v2-space-prefix {
   font-size: 14px;
   line-height: 18px;
   font-weight: 500;
   color: var(--sp-text-muted);
 }
 
-.op-mobile-space-value {
-  display: block;
-  margin-top: 2px;
-  font-size: 17px;
-  line-height: 22px;
+.op-v2-space-name {
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 700;
   color: var(--sp-primary);
 }
 
-.op-mobile-stack {
+/* 3. Carte héros + bandeau menthe derrière + bouton pilule flottant */
+.op-v2-hero-wrap {
+  position: relative;
+  margin-top: 30px;
+}
+
+.op-v2-hero-mint-band {
+  position: absolute;
+  top: -14px;
+  left: 18px;
+  right: 18px;
+  height: 60px;
+  border-radius: 26px;
+  background: var(--sp-mint);
+  z-index: 0;
+}
+
+.op-v2-hero-card {
+  position: relative;
+  z-index: 1;
+  padding: 20px 20px 40px;
+  border-radius: 24px;
+  background: var(--sp-primary);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(11, 61, 145, 0.22);
+}
+
+.op-v2-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.op-v2-hero-period {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--sp-sky);
+}
+
+.op-v2-hero-amount {
+  margin: 10px 0 4px;
+  font-size: clamp(34px, 9.5vw, 40px);
+  line-height: 44px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.op-v2-hero-due {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--sp-sky);
+}
+
+.op-v2-hero-pill-btn {
+  position: absolute;
+  right: 16px;
+  bottom: -26px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 20px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sp-mint);
+  color: var(--sp-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px rgba(11, 61, 145, 0.28);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.15s ease;
+}
+
+.op-v2-hero-pill-btn:active {
+  transform: scale(0.98);
+}
+
+.op-v2-hero-pill-circle {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--sp-primary);
+  color: #ffffff;
+  flex: 0 0 auto;
+}
+
+/* 4. 4 Tuiles rapides */
+.op-v2-tiles {
   display: grid;
-  gap: 16px;
-  margin-top: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 44px;
+}
+
+.op-v2-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 96px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--sp-card);
+  box-shadow: var(--sp-shadow-card);
+  color: var(--sp-primary);
+  font-size: clamp(12px, 3.4vw, 14px);
+  line-height: 18px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.op-v2-tile:active {
+  transform: scale(0.98);
+}
+
+.op-v2-tile-circle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.op-v2-tile-circle--primary {
+  background: var(--sp-primary);
+  color: #ffffff;
+}
+
+.op-v2-tile-circle--mint {
+  background: var(--sp-mint);
+  color: var(--sp-primary);
+}
+
+.op-v2-tile-circle--sky {
+  background: var(--sp-sky);
+  color: var(--sp-primary);
+}
+
+/* 5. En-tête Activité & 6. 3 lignes */
+.op-v2-activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 4px;
+}
+
+.op-v2-activity-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--sp-primary);
+}
+
+.op-v2-see-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #1268b3;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.op-v2-activity-list {
+  display: grid;
+  gap: 8px;
+}
+
+.op-v2-activity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: var(--sp-card);
+  box-shadow: var(--sp-shadow-card);
+}
+
+.op-v2-activity-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.op-v2-activity-icon--pending {
+  background: var(--sp-pending-bg);
+  color: var(--sp-pending-fg);
+}
+
+.op-v2-activity-icon--paid {
+  background: var(--sp-success-bg);
+  color: var(--sp-success-fg);
+}
+
+.op-v2-activity-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.op-v2-activity-name {
+  margin: 0;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.op-v2-activity-sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--sp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.op-v2-amount-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.op-v2-amount-pill--pending {
+  background: var(--sp-pending-bg);
+  color: var(--sp-pending-fg);
+}
+
+.op-v2-amount-pill--paid {
+  background: var(--sp-success-bg);
+  color: var(--sp-success-fg);
 }
 
 /* ---------- Carte HÃ©ros Bleu Roi ---------- */
@@ -760,7 +1059,9 @@
 @media (prefers-reduced-motion: reduce) {
   .op-lg-indicator,
   .op-lg-item,
-  .op-mobile-space-card,
+  .op-v2-space-pill,
+  .op-v2-hero-pill-btn,
+  .op-v2-tile,
   .op-btn-primary {
     transition: none;
   }

@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { MobileMoneyProvider, SupportedLocale } from '@core/contracts/domain-types';
 import { switchAppLocale } from '@core/i18n';
-import { formatMontant } from '@shared/design-system';
+import { formatMontant, initiales } from '@shared/design-system';
 import type { OccupantPortalController } from '../application/useOccupantPortal';
 import type { RentStatus } from '../domain/rent-view';
-import { formatShortDate, periodMonthLabel } from '../domain/rent-view';
+import { firstName, formatShortDate, periodMonthLabel } from '../domain/rent-view';
 import { NavSvgIcon } from './LiquidGlassNav';
 import { PortalError, PortalLoading } from './PortalBits';
 
@@ -143,14 +143,6 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
         : t('home.reminderInDays', { count: topReminder.daysUntil })
     : t('home.reminderNoneTitle');
 
-  const reminderMobileSentence = topReminder
-    ? topReminder.kind === 'overdue'
-      ? `${t('reminders.overdueTitle')}. ${t('reminders.overdueText')}`
-      : topReminder.daysUntil <= 0
-        ? t('reminders.upcomingToday')
-        : t('reminders.upcoming', { count: topReminder.daysUntil })
-    : t('home.reminderNoneText');
-
   const reminderWebSentence = topReminder
     ? topReminder.kind === 'overdue'
       ? t('reminders.overdueText')
@@ -159,6 +151,42 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
 
   const recentPayments = receipts.slice(0, 2);
   const spaceDisplayOwner = tenantName || t('common.spaceFallback');
+
+  const mobileActivityRows: Array<{
+    id: string;
+    title: string;
+    subtitle: string;
+    amount: number;
+    paid: boolean;
+  }> = [];
+
+  if (current && current.status !== 'PAID') {
+    const formattedDue = dueText ? dueText.charAt(0).toUpperCase() + dueText.slice(1) : '';
+    mobileActivityRows.push({
+      id: `due-${current.installment.id}`,
+      title: rentTitle,
+      subtitle: formattedDue,
+      amount: shownAmount,
+      paid: false,
+    });
+  }
+
+  for (const receipt of receipts) {
+    if (mobileActivityRows.length >= 3) break;
+    const inst = selectedView.installments.find(
+      (item) => item.installment.id === receipt.installmentId
+    );
+    const periodMonth = inst ? periodMonthLabel(inst.installment.periodLabel) : null;
+    const title = periodMonth ? t('home.rentOf', { month: periodMonth }) : t('home.rentFallback');
+    const paidLabel = t('home.paidOn', { date: formatShortDate(new Date(receipt.issuedAt)) });
+    mobileActivityRows.push({
+      id: receipt.id,
+      title,
+      subtitle: paidLabel.charAt(0).toUpperCase() + paidLabel.slice(1),
+      amount: receipt.amountPaidFcfa,
+      paid: true,
+    });
+  }
 
   function handlePrimaryAction() {
     if (hasPendingPayment) {
@@ -183,36 +211,84 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
     <div className="op-home-container">
       {/* ==================== VERSION MOBILE (< 1024 px) ==================== */}
       <div className="op-home-mobile-only">
-        <header className="op-mobile-header">
-          <div className="min-w-0">
-            <p className="op-mobile-greeting">{t('home.greeting')}</p>
-            <h1 className="op-mobile-name">{occupant.fullName}</h1>
-          </div>
-          <button
-            type="button"
-            className="op-mobile-lang-pill"
-            onClick={toggleLanguage}
-            aria-label={t('lang.label')}
+        <header className="op-v2-topbar">
+          <svg
+            className="op-v2-logo"
+            viewBox="0 0 265 72"
+            width="132"
+            height="36"
+            role="img"
+            aria-label="SamaPlace"
           >
-            FR · Wolof
-          </button>
+            <g transform="translate(4 4)">
+              <path
+                d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z"
+                fill="#0B3D91"
+                stroke="#0B3D91"
+                strokeWidth="4"
+                strokeLinejoin="round"
+              />
+              <path
+                d="m22.5 36.5 6.5 6.5 13.5-14"
+                fill="none"
+                stroke="#7FE7D6"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+            <text
+              x="76"
+              y="47"
+              fill="#0B3D91"
+              fontSize="33"
+              fontWeight="800"
+              fontFamily="Plus Jakarta Sans, sans-serif"
+              letterSpacing="-0.5"
+            >
+              SamaPlace
+            </text>
+          </svg>
+
+          <div className="op-v2-topbar-actions">
+            <button
+              type="button"
+              className="op-v2-lang-pill"
+              onClick={toggleLanguage}
+              aria-label={t('lang.label')}
+            >
+              FR · Wolof
+            </button>
+            <button
+              type="button"
+              className="op-v2-avatar-btn"
+              onClick={onOpenSpaceSheet}
+              aria-label={t('home.profileAria')}
+            >
+              {initiales(occupant.fullName)}
+            </button>
+          </div>
         </header>
+
+        <h1 className="op-v2-greeting">
+          {t('home.greeting')} {firstName(occupant.fullName)}
+        </h1>
 
         <button
           type="button"
-          className="op-mobile-space-card"
+          className="op-v2-space-pill"
           onClick={onOpenSpaceSheet}
           aria-haspopup="dialog"
         >
-          <span className="min-w-0 flex-1">
-            <span className="op-mobile-space-label">{t('home.mySpaceLabel')}</span>
-            <span className="op-mobile-space-value">
+          <span className="op-v2-space-pill-text">
+            <span className="op-v2-space-prefix">{t('home.mySpaceLabel')}</span>
+            <span className="op-v2-space-name">
               {selectedView.space.code} · {spaceDisplayOwner}
             </span>
           </span>
           <svg
-            width="24"
-            height="24"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="#0B3D91"
@@ -225,63 +301,136 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
           </svg>
         </button>
 
-        <div className="op-mobile-stack">
-          {current ? (
-            <>
-              <section className="op-hero-card" aria-labelledby="op-mobile-rent-title">
-                <div className="op-hero-top">
-                  <h2 id="op-mobile-rent-title" className="op-hero-period">
-                    {rentTitle}
-                  </h2>
-                  <StatusBadge status={current.status} label={statusLabel} />
-                </div>
-                <p className="op-hero-amount">{formatMontant(shownAmount)}</p>
-                <p className="op-hero-due">{dueText}</p>
-              </section>
-
-              <button type="button" className="op-btn-primary" onClick={handlePrimaryAction}>
-                {primaryLabel}
-              </button>
-
-              {!hasPendingPayment && current.status === 'PAID' && (
-                <div className="op-paid-calm-msg" role="status">
-                  <StatusIcon status="PAID" />
-                  <span>{t('home.paidMessage')}</span>
-                </div>
-              )}
-            </>
-          ) : (
-            <section className="op-white-card">
-              <p className="op-local-name">{t('home.noRentTitle')}</p>
-              <p className="op-local-meta">{t('home.noRentText')}</p>
+        {current ? (
+          <div className="op-v2-hero-wrap">
+            <div className="op-v2-hero-mint-band" aria-hidden="true" />
+            <section className="op-v2-hero-card" aria-labelledby="op-v2-rent-title">
+              <div className="op-v2-hero-top">
+                <h2 id="op-v2-rent-title" className="op-v2-hero-period">
+                  {rentTitle}
+                </h2>
+                <StatusBadge status={current.status} label={statusLabel} />
+              </div>
+              <p className="op-v2-hero-amount">{formatMontant(shownAmount)}</p>
+              <p className="op-v2-hero-due">{dueText}</p>
             </section>
-          )}
 
-          <button
-            type="button"
-            className="op-mobile-reminder"
-            onClick={() => navigate('/portal/rappels')}
-          >
-            <span className="shrink-0 text-[#0B3D91]" aria-hidden="true">
-              <NavSvgIcon id="rappels" size={24} />
+            <button
+              type="button"
+              className="op-v2-hero-pill-btn"
+              onClick={handlePrimaryAction}
+            >
+              <span className="op-v2-hero-pill-circle" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </span>
+              <span>{primaryLabel}</span>
+            </button>
+          </div>
+        ) : (
+          <section className="op-white-card mt-6">
+            <p className="op-local-name">{t('home.noRentTitle')}</p>
+            <p className="op-local-meta">{t('home.noRentText')}</p>
+          </section>
+        )}
+
+        <div className="op-v2-tiles" role="group" aria-label={t('nav.ariaLabel')}>
+          <button type="button" className="op-v2-tile" onClick={() => navigate('/portal/payer')}>
+            <span className="op-v2-tile-circle op-v2-tile-circle--primary" aria-hidden="true">
+              <NavSvgIcon id="payer" size={24} />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="op-mobile-reminder-title">{t('home.remindersTitle')}</span>
-              <span className="op-mobile-reminder-text">{reminderMobileSentence}</span>
-            </span>
+            <span>{t('nav.pay')}</span>
           </button>
 
-          <section className="op-white-card" aria-labelledby="op-mobile-local-title">
-            <p id="op-mobile-local-title" className="op-local-kicker">
-              {t('home.mySpace')}
-            </p>
-            <div className="op-local-row">
-              <p className="op-local-name">{selectedView.space.code}</p>
-              <p className="op-local-amount">{formatMontant(selectedView.space.monthlyRentFcfa)}</p>
-            </div>
-            <p className="op-local-meta">{t('home.localProtectedMeta')}</p>
-          </section>
+          <button type="button" className="op-v2-tile" onClick={() => navigate('/portal/rappels')}>
+            <span className="op-v2-tile-circle op-v2-tile-circle--mint" aria-hidden="true">
+              <NavSvgIcon id="rappels" size={24} />
+            </span>
+            <span>{t('home.remindersTitle')}</span>
+          </button>
+
+          <button type="button" className="op-v2-tile" onClick={onOpenSpaceSheet}>
+            <span className="op-v2-tile-circle op-v2-tile-circle--sky" aria-hidden="true">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 21s-6-5.5-6-10.5a6 6 0 1 1 12 0C18 15.5 12 21 12 21z" />
+                <circle cx="12" cy="10.5" r="2.2" />
+              </svg>
+            </span>
+            <span>{t('home.tileSpaces')}</span>
+          </button>
+
+          <button type="button" className="op-v2-tile" onClick={() => navigate('/portal/signaler')}>
+            <span className="op-v2-tile-circle op-v2-tile-circle--sky" aria-hidden="true">
+              <NavSvgIcon id="signaler" size={24} />
+            </span>
+            <span>{t('nav.report')}</span>
+          </button>
         </div>
+
+        <section aria-labelledby="op-v2-activity-title">
+          <div className="op-v2-activity-head">
+            <h2 id="op-v2-activity-title" className="op-v2-activity-title">
+              {t('home.activityTitle')}
+            </h2>
+            <button
+              type="button"
+              className="op-v2-see-all"
+              onClick={() => navigate('/portal/recus')}
+            >
+              {t('home.activitySeeAll')}
+            </button>
+          </div>
+
+          {mobileActivityRows.length === 0 ? (
+            <p className="op-local-meta">{t('home.recentPaymentsEmpty')}</p>
+          ) : (
+            <div className="op-v2-activity-list">
+              {mobileActivityRows.map((row) => (
+                <div key={row.id} className="op-v2-activity-row">
+                  <span
+                    className={`op-v2-activity-icon ${
+                      row.paid ? 'op-v2-activity-icon--paid' : 'op-v2-activity-icon--pending'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <StatusIcon status={row.paid ? 'PAID' : 'DUE'} />
+                  </span>
+                  <div className="op-v2-activity-copy">
+                    <p className="op-v2-activity-name">{row.title}</p>
+                    <p className="op-v2-activity-sub">{row.subtitle}</p>
+                  </div>
+                  <span
+                    className={`op-v2-amount-pill ${
+                      row.paid ? 'op-v2-amount-pill--paid' : 'op-v2-amount-pill--pending'
+                    }`}
+                  >
+                    {formatMontant(row.amount)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
       {/* ==================== VERSION WEB (>= 1024 px) ==================== */}
