@@ -127,9 +127,15 @@ export function PortalSteps({ etapes, courante }: { etapes: string[]; courante: 
     <div className="grid gap-2" aria-label={t('pay.stepsAria')}>
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-corps-fort text-primaire">
-          {t('pay.stepOf', { current: current + 1, total })}
+          <span key={`of-${current}`} className="op-step-swap">
+            {t('pay.stepOf', { current: current + 1, total })}
+          </span>
         </p>
-        <span className="text-mention text-encre-douce">{currentLabel}</span>
+        <span className="text-mention text-encre-douce">
+          <span key={`name-${current}`} className="op-step-swap">
+            {currentLabel}
+          </span>
+        </span>
       </div>
       <ol className="op-step-bars">
         {etapes.map((etape, index) => {
@@ -143,6 +149,7 @@ export function PortalSteps({ etapes, courante }: { etapes: string[]; courante: 
                 isCurrent ? 'op-step-bar--current' : ''
               }`}
             >
+              <span className="op-step-bar-fill" aria-hidden="true" />
               <span className="sr-only">
                 {t('pay.stepNumber', { number: index + 1 })} : {etape}
               </span>
