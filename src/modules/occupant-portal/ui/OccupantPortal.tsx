@@ -1,21 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import {
-  BellRing, CircleAlert, CreditCard, LayoutDashboard, LogOut, PanelLeftClose,
-  PanelLeftOpen, ReceiptText,
-} from 'lucide-react';
-import { Button, Sheet, formatMontant } from '@shared/design-system';
+import type { SupportedLocale } from '@core/contracts/domain-types';
+import { switchAppLocale } from '@core/i18n';
+import { Button, Icon, Sheet, formatMontant, formatTelephone, initiales } from '@shared/design-system';
 import type { OccupantPortalController } from '../application/useOccupantPortal';
 import { HomeScreen } from './HomeScreen';
 import { JoinSpaceScreen } from './JoinSpaceScreen';
+import { LiquidGlassNav, NavSvgIcon, type NavTabId } from './LiquidGlassNav';
 import { PaymentFlow } from './PaymentFlow';
-import { LanguagePill, PortalBottomNav } from './PortalBits';
 import { ReceiptView } from './ReceiptView';
 import { ReceiptsScreen } from './ReceiptsScreen';
 import { RemindersScreen } from './RemindersScreen';
 import { ReportScreen } from './ReportScreen';
 import './occupant-portal.css';
+import './home-screen.css';
 
 interface OccupantPortalProps {
   controller: OccupantPortalController;
@@ -23,32 +22,73 @@ interface OccupantPortalProps {
   onLogout: () => void | Promise<void>;
 }
 
-const NAV_TARGETS: Record<string, string> = {
+const NAV_TARGETS: Record<NavTabId, string> = {
   accueil: '/portal/accueil',
   payer: '/portal/payer',
   recus: '/portal/recus',
-  rappels: '/portal/rappels',
   signaler: '/portal/signaler',
 };
 
-const SIDEBAR_ITEMS: Array<{
-  id: 'accueil' | 'payer' | 'recus' | 'rappels' | 'signaler';
-  icon: typeof LayoutDashboard;
-  labelKey: string;
-}> = [
-  { id: 'accueil', icon: LayoutDashboard, labelKey: 'nav.home' },
-  { id: 'payer', icon: CreditCard, labelKey: 'nav.pay' },
-  { id: 'recus', icon: ReceiptText, labelKey: 'nav.receipts' },
-  { id: 'rappels', icon: BellRing, labelKey: 'nav.reminders' },
-  { id: 'signaler', icon: CircleAlert, labelKey: 'nav.report' },
+const SIDEBAR_TABS: Array<{ id: NavTabId; labelKey: string }> = [
+  { id: 'accueil', labelKey: 'nav.home' },
+  { id: 'payer', labelKey: 'nav.pay' },
+  { id: 'recus', labelKey: 'nav.receipts' },
+  { id: 'signaler', labelKey: 'nav.report' },
 ];
 
-export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPortalProps) {
-  const { t } = useTranslation('occupant-portal');
+function extractNineDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('221') && digits.length >= 12) return digits.slice(3, 12);
+  return digits.slice(-9);
+}
+
+function SamaPlaceWordmark() {
+  return (
+    <svg
+      className="op-sidebar-logo"
+      viewBox="0 0 265 72"
+      width="170"
+      height="46"
+      role="img"
+      aria-label="SamaPlace"
+    >
+      <g transform="translate(4 4)">
+        <path
+          d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z"
+          fill="#0B3D91"
+          stroke="#0B3D91"
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="m22.5 36.5 6.5 6.5 13.5-14"
+          fill="none"
+          stroke="#7FE7D6"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      <text
+        x="76"
+        y="47"
+        fill="#0B3D91"
+        fontSize="33"
+        fontWeight="800"
+        fontFamily="Plus Jakarta Sans, sans-serif"
+        letterSpacing="-0.5"
+      >
+        SamaPlace
+      </text>
+    </svg>
+  );
+}
+
+export function OccupantPortal({ controller, tenantName }: OccupantPortalProps) {
+  const { t, i18n } = useTranslation('occupant-portal');
   const location = useLocation();
   const navigate = useNavigate();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const { loading, loadError, occupant, spaceViews, selectedLeaseId, selectedView, selectSpace } =
     controller;
@@ -84,17 +124,17 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
     pathname.startsWith('/portal/rejoindre') ||
     /^\/portal\/recus\/[^/]+/.test(pathname);
 
-  let activeTab = 'accueil';
+  let activeTab: NavTabId = 'accueil';
   if (pathname.startsWith('/portal/payer')) activeTab = 'payer';
   else if (pathname.startsWith('/portal/recus')) activeTab = 'recus';
-  else if (pathname.startsWith('/portal/rappels')) activeTab = 'rappels';
   else if (pathname.startsWith('/portal/signaler')) activeTab = 'signaler';
 
   const showDesktopSidebar = spaceViews.length > 0 && !onJoinRoute;
+  const locale: SupportedLocale = i18n.language === 'wo' ? 'wo' : 'fr';
+  const toggleLanguage = () => switchAppLocale(locale === 'fr' ? 'wo' : 'fr');
 
-  function handleNav(id: string) {
-    const target = NAV_TARGETS[id];
-    if (target) navigate(target);
+  function handleNav(id: NavTabId) {
+    navigate(NAV_TARGETS[id]);
   }
 
   function chooseSpace(leaseId: string) {
@@ -103,49 +143,39 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
     navigate('/portal/accueil');
   }
 
+  const isHomeRoute = pathname === '/portal' || pathname === '/portal/' || pathname.startsWith('/portal/accueil');
+
   return (
-    <div className="op-root">
+    <div className="op-home-scope">
       <div
-        className={`op-frame ${hiddenNav ? 'op-frame--no-nav' : ''} ${
-          showDesktopSidebar ? 'op-frame--with-sidebar' : 'op-frame--standalone'
-        } ${sidebarCollapsed ? 'op-frame--sidebar-collapsed' : ''}`}
+        className={`op-shell ${hiddenNav ? 'op-shell--no-nav' : ''} ${
+          showDesktopSidebar ? 'op-shell--with-sidebar' : ''
+        }`}
       >
         {showDesktopSidebar && (
-          <aside className={`op-sidebar ${sidebarCollapsed ? 'op-sidebar--collapsed' : ''}`} aria-label={t('nav.home')}>
-            <div className="op-sidebar-top">
+          <aside className="op-shell-sidebar" aria-label={t('nav.ariaLabel')}>
+            <SamaPlaceWordmark />
+
+            <div>
+              <span className="op-sidebar-space-label">{t('home.mySpaceLabel')}</span>
               <button
                 type="button"
-                className="op-sidebar-brand"
+                className="op-sidebar-space-btn"
                 onClick={() => setSheetOpen(true)}
                 aria-haspopup="dialog"
-                aria-label={t('portal.openSpace')}
-                title={sidebarCollapsed ? t('portal.openSpace') : undefined}
               >
-                <img src="/apple-touch-icon.png" alt="" width="34" height="34" className="shrink-0 rounded-xl" />
-                <div className="op-sidebar-brand-copy min-w-0">
-                  <p className="text-sm font-bold tracking-tight text-primaire leading-tight">SamaPlace</p>
-                  <p className="text-mention text-encre-douce truncate">
-                    {selectedView?.space.code ?? t('common.spaceFallback')} · {tenantName || t('common.spaceFallback')}
-                  </p>
-                </div>
-              </button>
-              <button
-                type="button"
-                className="op-sidebar-toggle"
-                onClick={() => setSidebarCollapsed((value) => !value)}
-                aria-label={sidebarCollapsed ? t('portal.expandNav') : t('portal.collapseNav')}
-                aria-expanded={!sidebarCollapsed}
-                aria-controls="occupant-sidebar-navigation"
-                title={sidebarCollapsed ? t('portal.expandNav') : t('portal.collapseNav')}
-              >
-                {sidebarCollapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+                <span className="op-sidebar-space-title">
+                  {selectedView?.space.code ?? t('common.spaceFallback')}
+                </span>
+                <span className="op-sidebar-space-sub">
+                  {tenantName || t('common.spaceFallback')}
+                </span>
               </button>
             </div>
 
-            <nav id="occupant-sidebar-navigation" className="op-sidebar-nav" aria-label="Navigation principale">
-              {SIDEBAR_ITEMS.map((item) => {
+            <nav className="op-sidebar-nav" aria-label={t('nav.ariaLabel')}>
+              {SIDEBAR_TABS.map((item) => {
                 const isActive = activeTab === item.id;
-                const NavIcon = item.icon;
                 return (
                   <button
                     key={item.id}
@@ -153,90 +183,67 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                     className={`op-sidebar-link ${isActive ? 'op-sidebar-link--active' : ''}`}
                     aria-current={isActive ? 'page' : undefined}
                     onClick={() => handleNav(item.id)}
-                    title={sidebarCollapsed ? t(item.labelKey) : undefined}
                   >
-                    <NavIcon size={19} strokeWidth={1.9} aria-hidden="true" />
-                    <span className="op-sidebar-link-label flex-1 text-left">{t(item.labelKey)}</span>
+                    <NavSvgIcon id={item.id} size={22} />
+                    <span>{t(item.labelKey)}</span>
                   </button>
                 );
               })}
             </nav>
 
             <div className="op-sidebar-footer">
-              <div className="op-sidebar-user">
-                <span className="op-sidebar-avatar" aria-hidden="true">
-                  {occupant?.fullName?.slice(0, 1).toUpperCase() ?? 'O'}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-corps-fort text-encre">{occupant?.fullName}</span>
-                  <span className="block truncate text-mention text-encre-douce">
-                    {selectedView?.space.code ?? t('common.spaceFallback')}
-                  </span>
-                </span>
-              </div>
-              <LanguagePill />
               <button
                 type="button"
-                className="op-sidebar-logout"
-                onClick={() => void onLogout()}
-                aria-label={t('home.logout')}
-                title={sidebarCollapsed ? t('home.logout') : undefined}
+                className="op-sidebar-lang-btn"
+                onClick={toggleLanguage}
+                aria-label={t('lang.label')}
               >
-                <LogOut size={17} aria-hidden="true" />
-                <span className="op-sidebar-logout-label">{t('home.logout')}</span>
+                FR · Wolof
               </button>
+
+              {occupant && (
+                <div className="op-sidebar-user">
+                  <span className="op-sidebar-avatar" aria-hidden="true">
+                    {initiales(occupant.fullName)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="op-sidebar-user-name">{occupant.fullName}</p>
+                    <p className="op-sidebar-user-phone">
+                      {formatTelephone(extractNineDigits(occupant.phone))}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </aside>
         )}
 
-        <div className="op-main-column">
-          {showDesktopSidebar && (
-            <header className="op-desktop-header">
-              <p className="min-w-0 truncate text-sm font-semibold text-encre">{t('portal.title')}</p>
-              <div className="op-desktop-header-actions">
-                <button
-                  type="button"
-                  className="op-desktop-space"
-                  onClick={() => setSheetOpen(true)}
-                  aria-haspopup="dialog"
-                >
-                  <span className="text-[11px] text-encre-douce">{selectedView?.space.code}</span>
-                  <span className="truncate text-sm font-semibold text-primaire">{tenantName || t('common.spaceFallback')}</span>
-                </button>
-                <LanguagePill />
-              </div>
-            </header>
-          )}
-          <div className="op-content">
-          <Routes>
-            <Route index element={<Navigate to="/portal/accueil" replace />} />
-            <Route
-              path="accueil"
-              element={
-                <HomeScreen
-                  controller={controller}
-                  tenantName={tenantName}
-                  onOpenSpaceSheet={() => setSheetOpen(true)}
-                  onLogout={onLogout}
-                />
-              }
-            />
-            <Route path="rappels" element={<RemindersScreen controller={controller} />} />
-            <Route path="payer" element={<PaymentFlow controller={controller} />} />
-            <Route path="recus" element={<ReceiptsScreen controller={controller} />} />
-            <Route path="recus/:receiptNumber" element={<ReceiptView controller={controller} />} />
-            <Route path="signaler" element={<ReportScreen controller={controller} />} />
-            <Route path="rejoindre" element={<JoinSpaceScreen controller={controller} />} />
-            <Route path="*" element={<Navigate to="/portal/accueil" replace />} />
-          </Routes>
-        </div>
+        <main className="op-shell-main">
+          <div className={isHomeRoute ? undefined : 'op-frame mx-auto'}>
+            <Routes>
+              <Route index element={<Navigate to="/portal/accueil" replace />} />
+              <Route
+                path="accueil"
+                element={
+                  <HomeScreen
+                    controller={controller}
+                    tenantName={tenantName}
+                    onOpenSpaceSheet={() => setSheetOpen(true)}
+                  />
+                }
+              />
+              <Route path="rappels" element={<RemindersScreen controller={controller} />} />
+              <Route path="payer" element={<PaymentFlow controller={controller} />} />
+              <Route path="recus" element={<ReceiptsScreen controller={controller} />} />
+              <Route path="recus/:receiptNumber" element={<ReceiptView controller={controller} />} />
+              <Route path="signaler" element={<ReportScreen controller={controller} />} />
+              <Route path="rejoindre" element={<JoinSpaceScreen controller={controller} />} />
+              <Route path="*" element={<Navigate to="/portal/accueil" replace />} />
+            </Routes>
+          </div>
+        </main>
 
-          {!hiddenNav && (
-            <div className="op-nav-wrap">
-              <PortalBottomNav active={activeTab} onChange={handleNav} />
-            </div>
-          )}
-        </div>
+        {!hiddenNav && <LiquidGlassNav active={activeTab} onSelect={handleNav} />}
       </div>
 
       {sheetOpen && (
@@ -264,7 +271,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                         </span>
                         {isSelected && (
                           <span className="op-space-current">
-                            <span className="text-sm font-bold" aria-hidden="true">✓</span>
+                            <Icon nom="coche" className="size-5 shrink-0" />
                             <span>{t('home.spaceSheetCurrent')}</span>
                           </span>
                         )}
