@@ -12,7 +12,6 @@ import {
   LogIn,
   ShieldCheck,
   Smartphone,
-  Store,
   UserCheck,
   Users,
   X,
@@ -385,15 +384,23 @@ export function SamaPlaceAuthPortalPage({
 
         {/* En-tête centré */}
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3.5 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-doux text-primaire">
-            {view === 'security' ? (
+          {view === 'security' ? (
+            <div className="mx-auto mb-3.5 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-doux text-primaire">
               <ShieldCheck size={26} aria-hidden="true" />
-            ) : view === 'spaces' ? (
+            </div>
+          ) : view === 'spaces' ? (
+            <div className="mx-auto mb-3.5 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-doux text-primaire">
               <Building2 size={26} aria-hidden="true" />
-            ) : (
-              <Store size={26} aria-hidden="true" />
-            )}
-          </div>
+            </div>
+          ) : (
+            <img
+              src="/apple-touch-icon.png"
+              alt="SamaPlace"
+              width="56"
+              height="56"
+              className="mx-auto mb-3.5 size-14 rounded-2xl object-contain"
+            />
+          )}
           <h1 className="text-titre-2 font-extrabold text-primaire">
             {view === 'login'
               ? copy.welcomeTitle
