@@ -7,8 +7,13 @@ import { localPlatformAccountAdapter } from '@modules/saas-console/infrastructur
 import { localAccessControlAdapter } from '@modules/saas-console/infrastructure/local-access-control.adapter';
 import { localPlatformSettingsAdapter } from '@modules/saas-console/infrastructure/local-platform-settings.adapter';
 import { localPlatformAuditAdapter } from '@modules/saas-console/infrastructure/local-platform-audit.adapter';
+import { localPlatformAnalyticsAdapter } from '@modules/saas-console/infrastructure/local-analytics.adapter';
 
 const saasTenantOperations = {
+  getDashboardSummary: localPlatformAnalyticsAdapter.getDashboardSummary.bind(localPlatformAnalyticsAdapter),
+  getRevenueSeries: localPlatformAnalyticsAdapter.getRevenueSeries.bind(localPlatformAnalyticsAdapter),
+  getActivitySeries: localPlatformAnalyticsAdapter.getActivitySeries.bind(localPlatformAnalyticsAdapter),
+  getPlanPopularity: localPlatformAnalyticsAdapter.getPlanPopularity.bind(localPlatformAnalyticsAdapter),
   listTenants: () => localTenantAdapter.listTenants(),
   listUsers: (tenantId: string | null) => localTenantAdapter.listUsers(tenantId),
   getTenantById: (tenantId: string) => localTenantAdapter.getTenantById(tenantId),

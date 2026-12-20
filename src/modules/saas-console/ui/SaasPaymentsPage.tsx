@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { PlatformPaymentStatus, PlatformPaymentTransaction, Tenant } from '@core/contracts/domain-types';
 import { Card, Message, SelectField } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
@@ -8,14 +9,20 @@ const statusClasses: Record<PlatformPaymentStatus, string> = { PENDING: 'bg-atte
 const providerLabels: Record<PlatformPaymentTransaction['provider'], string> = { WAVE: 'Wave', ORANGE_MONEY: 'Orange Money', FREE_MONEY: 'Free Money', BANK: 'Banque', CARD: 'Carte' };
 const money = (amount: number) => `${new Intl.NumberFormat('fr-SN').format(amount)} FCFA`;
 
+const VALID_STATUSES: PlatformPaymentStatus[] = ['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED', 'DISPUTED'];
+
 export function SaasPaymentsPage() {
+  const [searchParams] = useSearchParams();
   const { listPlatformPayments, listTenants } = useSaasTenants();
   const [payments, setPayments] = useState<PlatformPaymentTransaction[]>([]);
   const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [status, setStatus] = useState<'ALL' | PlatformPaymentStatus>('ALL');
-  const [tenantId, setTenantId] = useState('ALL');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  const requestedStatus = searchParams.get('status') as PlatformPaymentStatus | null;
+  const [status, setStatus] = useState<'ALL' | PlatformPaymentStatus>(
+    requestedStatus && VALID_STATUSES.includes(requestedStatus) ? requestedStatus : 'ALL'
+  );
+  const [tenantId, setTenantId] = useState(searchParams.get('tenantId') || 'ALL');
+  const [from, setFrom] = useState(searchParams.get('from') || '');
+  const [to, setTo] = useState(searchParams.get('to') || '');
   const [selected, setSelected] = useState<PlatformPaymentTransaction | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

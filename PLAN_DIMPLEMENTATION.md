@@ -300,7 +300,7 @@ Les incohérences ci-dessous ont été relevées lors de l’audit du code exist
   Exposer `savePlan` dans `useSaasTenants.ts` (crash runtime actuel sur `SaasPlansPage`), corriger les erreurs TS du backoffice (`SaasPaymentSettingsPage`, `SaasRolesPage`, `SaasPaymentsPage`, `SaasPromotionsPage`, `SaasConsolePage`, `local-payment-admin.adapter.ts`, `AppShell.tsx`) ainsi que les erreurs bloquantes hors module (`seed-loader/index.ts`, `SpacesImportPage.tsx`).  
   **Terminé quand :** `npm run typecheck` et `npm run build` réussissent sans erreur et la création/édition/désactivation d’offre fonctionne.
 
-- [ ] **ISSUE-21 — Raccorder `PlatformAnalyticsPort` et aligner les KPI du tableau de bord (`/saas`)**  
+- [x] **ISSUE-21 — Raccorder `PlatformAnalyticsPort` et aligner les KPI du tableau de bord (`/saas`)**  
   Implémenter un adaptateur `PlatformAnalyticsPort` consommé par `SaasConsolePage`, ajouter les périodes `7j`, `30j`, `mois`, `trimestre`, `année` et plage personnalisée, afficher le fuseau `Africa/Dakar` et la date de mise à jour, distinguer facturé / encaissé brut / remboursé / encaissé net / en attente, calculer renouvellements, résiliations, taux de renouvellement et comparaison N-1 avec `AVAILABLE`/`PARTIAL`/`UNAVAILABLE` (`null` vs `0`), compléter les alertes exploitables et activer le drill-down depuis les graphiques et offres populaires (`?planId=...`).  
   **Terminé quand :** tous les KPI, périodes, alertes et liens vers les listes filtrées respectent les définitions de la section 5.
 

@@ -7,18 +7,25 @@ import { assertPlatformPermission } from '@core/domain-engines/platform-rbac';
 import { auditService } from '@core/audit';
 
 const providers = ['WAVE', 'ORANGE_MONEY', 'FREE_MONEY'] as const;
-const statuses: PlatformPaymentTransaction['status'][] = ['SUCCEEDED', 'SUCCEEDED', 'PENDING', 'FAILED', 'REFUNDED', 'DISPUTED'];
+const statuses: PlatformPaymentTransaction['status'][] = ['SUCCEEDED', 'SUCCEEDED', 'SUCCEEDED', 'PENDING', 'FAILED', 'REFUNDED', 'DISPUTED'];
 
 /** Transactions fictives pour explorer les vues du prototype ; elles ne correspondent à aucun mouvement financier réel. */
-const demoTransactions: PlatformPaymentTransaction[] = adminDashboardDemoTenants.slice(0, 24).map((tenant, index) => {
-  const occurredAt = new Date(Date.UTC(2026, 11 - (index % 12), 2 + (index * 3) % 26, 9 + index % 9)).toISOString();
+const demoTransactions: PlatformPaymentTransaction[] = Array.from({ length: 48 }, (_, index) => {
+  const tenant = adminDashboardDemoTenants[index % adminDashboardDemoTenants.length] ?? adminDashboardDemoTenants[0]!;
+  // Répartir des transactions récentes (décembre 2026) et historiques (fin 2025 à novembre 2026)
+  const occurredDate = index < 14
+    ? new Date(Date.UTC(2026, 11, 19 - index, 9 + (index % 8)))
+    : index < 42
+      ? new Date(Date.UTC(2026, 11 - ((index - 14) % 12), 2 + ((index * 3) % 25), 10 + (index % 7)))
+      : new Date(Date.UTC(2025, 11, 5 + ((index - 42) * 3), 10));
+  const occurredAt = occurredDate.toISOString();
   const status = statuses[index % statuses.length] ?? 'SUCCEEDED';
   const provider = providers[index % providers.length] ?? 'WAVE';
-  const amountFcfa = 15_000 + (index * 7_500) % 90_000;
+  const amountFcfa = 15_000 + ((index * 7_500) % 90_000);
   return {
     id: `pay_demo_${String(index + 1).padStart(3, '0')}`,
     tenantId: tenant.id,
-    subscriptionId: `sub_demo_${String(index + 1).padStart(3, '0')}`,
+    subscriptionId: `sub_demo_${String((index % adminDashboardDemoTenants.length) + 1).padStart(2, '0')}`,
     amountFcfa,
     feeFcfa: Math.round(amountFcfa * 0.01),
     currencyCode: 'XOF',
