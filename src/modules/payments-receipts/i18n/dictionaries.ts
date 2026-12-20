@@ -1,2 +1,2 @@
-export const paymentsFr = { title: 'Paiements & Reçus' };
-export const paymentsWo = { title: 'Fey yi ak Kayit yi' };
+export const paymentsFr = { title: 'Paiements & Reçus', stepAmount: 'Étape 1 sur 3 : Votre échéance', stepProvider: 'Étape 2 sur 3 : Moyen de paiement', stepConfirm: 'Étape 3 sur 3 : Vérification', pending: 'Vérification en cours — ne pas repayer', paid: 'Votre loyer est payé. Le reçu a été envoyé par SMS.', total: 'Total à débiter', operatorFee: 'Frais opérateur' };
+export const paymentsWo = { title: 'Fey yi ak Kayit yi', stepAmount: 'Tàll 1 ci 3 : Sa échéance', stepProvider: 'Tàll 2 ci 3 : Naka ngay feye', stepConfirm: 'Tàll 3 ci 3 : Seetlu', pending: 'Ngi koy seet — bul feyaat', paid: 'Sa kër gi fey na. Ñu yónnee kayit bi ci SMS.', total: 'Mboolem xaalis bi', operatorFee: 'Frais opérateur' };

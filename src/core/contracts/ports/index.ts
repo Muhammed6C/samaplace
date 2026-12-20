@@ -15,6 +15,21 @@ import type {
   PayoutConfiguration,
   OfflineSyncItem,
   PaymentIntent,
+  PlatformActivitySeriesPoint,
+  PlatformAdminAccount,
+  PlatformAdminRole,
+  PlatformAnalyticsQuery,
+  PlatformAuditEvent,
+  PlatformAuditFilter,
+  PlatformDashboardSummary,
+  PlatformPaymentSettings,
+  PlatformPaymentTransaction,
+  PlatformPermissionDefinition,
+  PlatformPlanPopularity,
+  PlatformPromoCode,
+  PlatformPromotion,
+  PlatformRevenueSeriesPoint,
+  PlatformSetting,
   PromiseToPay,
   PublicListing,
   PublicPaymentLink,
@@ -83,6 +98,65 @@ export interface SubscriptionAdminPort {
     reason?: string
   ): Promise<TenantSubscription>;
   changeSubscriptionPlan(subscriptionId: EntityId, planId: EntityId): Promise<TenantSubscription>;
+}
+
+/** Analyses agrégées plateforme ; les périodes sont semi-ouvertes et datées du fuseau demandé. */
+export interface PlatformAnalyticsPort {
+  getDashboardSummary(query: PlatformAnalyticsQuery): Promise<PlatformDashboardSummary>;
+  getRevenueSeries(query: PlatformAnalyticsQuery): Promise<PlatformRevenueSeriesPoint[]>;
+  getActivitySeries(query: PlatformAnalyticsQuery): Promise<PlatformActivitySeriesPoint[]>;
+  getPlanPopularity(query: PlatformAnalyticsQuery): Promise<PlatformPlanPopularity[]>;
+}
+
+/** Administration des promotions et codes associés. */
+export interface PlatformPromotionAdminPort {
+  listPromotions(): Promise<PlatformPromotion[]>;
+  getPromotion(id: EntityId): Promise<PlatformPromotion | null>;
+  savePromotion(input: Omit<PlatformPromotion, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }): Promise<PlatformPromotion>;
+  listPromoCodes(promotionId?: EntityId): Promise<PlatformPromoCode[]>;
+  savePromoCode(input: Omit<PlatformPromoCode, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }): Promise<PlatformPromoCode>;
+}
+
+/** Consultation des transactions d'abonnement et configuration des règles de paiement. */
+export interface PlatformPaymentAdminPort {
+  listPlatformPayments(filters?: { tenantId?: TenantId; status?: PlatformPaymentTransaction['status']; from?: string; to?: string }): Promise<PlatformPaymentTransaction[]>;
+  getPlatformPayment(id: EntityId): Promise<PlatformPaymentTransaction | null>;
+  getPaymentSettings(): Promise<PlatformPaymentSettings>;
+  savePaymentSettings(input: Omit<PlatformPaymentSettings, 'updatedAt' | 'updatedByUserId'>): Promise<PlatformPaymentSettings>;
+}
+
+/** Comptes opérateurs du backoffice, distincts des comptes clients. */
+export interface PlatformAccountAdminPort {
+  listPlatformAccounts(): Promise<PlatformAdminAccount[]>;
+  getPlatformAccount(id: EntityId): Promise<PlatformAdminAccount | null>;
+  invitePlatformAccount(input: {
+    fullName: string;
+    phone: string;
+    email?: string;
+    roleIds: EntityId[];
+  }): Promise<PlatformAdminAccount>;
+  updatePlatformAccountStatus(id: EntityId, status: PlatformAdminAccount['status'], reason?: string): Promise<PlatformAdminAccount>;
+}
+
+/** Catalogue des rôles et permissions accordés aux opérateurs de plateforme. */
+export interface PlatformAccessControlPort {
+  listPlatformRoles(): Promise<PlatformAdminRole[]>;
+  listPlatformPermissions(): Promise<PlatformPermissionDefinition[]>;
+  savePlatformRole(input: Omit<PlatformAdminRole, 'id' | 'createdAt' | 'updatedAt' | 'systemProtected'> & { id?: EntityId }): Promise<PlatformAdminRole>;
+  updatePlatformRoleStatus(id: EntityId, status: PlatformAdminRole['status']): Promise<PlatformAdminRole>;
+  assignPlatformRoles(accountId: EntityId, roleIds: EntityId[]): Promise<PlatformAdminAccount>;
+}
+
+/** Paramètres de plateforme. Les secrets ne sont écrits que via des commandes dédiées côté adaptateur. */
+export interface PlatformSettingsPort {
+  listPlatformSettings(category?: PlatformSetting['category']): Promise<PlatformSetting[]>;
+  savePlatformSetting(input: Pick<PlatformSetting, 'key' | 'category' | 'value'>): Promise<PlatformSetting>;
+}
+
+/** Journal plateforme en ajout seul ; aucune méthode de modification ou suppression n'est exposée. */
+export interface PlatformAuditPort {
+  listPlatformAuditEvents(filter?: PlatformAuditFilter): Promise<PlatformAuditEvent[]>;
+  appendPlatformAuditEvent(input: Omit<PlatformAuditEvent, 'id' | 'occurredAt'>): Promise<PlatformAuditEvent>;
 }
 
 /** Inscription libre : crée le propriétaire, son tenant et sa souscription dans un seul cas d'usage. */
@@ -162,12 +236,15 @@ export interface PaymentPort {
       installmentId: EntityId;
       provider: MobileMoneyProvider;
       payerPhone: string;
+      /** Part du loyer à payer. Absent = tout le reste dû. */
+      amountFcfa?: FcfaAmount;
       idempotencyKey: string;
       initiatedByRole: AuthSession['user']['role'];
     }
   ): Promise<PaymentIntent>;
   simulateWebhook(ctx: ExecutionContext, paymentIntentId: EntityId, outcome: WebhookOutcome): Promise<PaymentIntent>;
   listPaymentIntents(ctx: ExecutionContext, installmentId?: EntityId): Promise<PaymentIntent[]>;
+  listReceipts(ctx: ExecutionContext, installmentId?: EntityId): Promise<Receipt[]>;
   getReceiptByNumber(receiptNumber: string): Promise<Receipt | null>;
   getPublicLink(token: string): Promise<{ link: PublicPaymentLink; installment: Installment; occupant: Occupant; space: Space } | null>;
 }
@@ -190,6 +267,7 @@ export interface IncidentPort {
     compressedPhoto?: Blob
   ): Promise<Incident>;
   updateIncidentStatus(ctx: ExecutionContext, incidentId: EntityId, status: Incident['status']): Promise<Incident>;
+  getMediaBlob?(ctx: ExecutionContext, mediaBlobId: string): Promise<Blob | null>;
 }
 
 export interface AuditPort {

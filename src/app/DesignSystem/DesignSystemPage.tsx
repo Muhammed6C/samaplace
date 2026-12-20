@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getActiveLocale, switchAppLocale } from '@core/i18n';
 import {
   AmountField,
   AccordionItem,
@@ -11,6 +13,8 @@ import {
   Card,
   Checkbox,
   ConfirmDialog,
+  DataTable,
+  DataTableCount,
   DateField,
   Divider,
   EmptyState,
@@ -18,6 +22,7 @@ import {
   FieldHelp,
   FileField,
   Icon,
+  LanguageSwitch,
   List,
   ListItem,
   Message,
@@ -38,7 +43,25 @@ import {
   TextareaField,
   TopBar,
   formatMontant,
+  type DataTableColumn,
 } from '@shared/design-system';
+
+type DemoRentRow = {
+  id: string;
+  local: string;
+  zone: string;
+  occupant: string;
+  montantFcfa: number;
+  statut: 'paye' | 'attente' | 'retard' | 'nouveau';
+};
+
+const DEMO_RENT_ROWS: DemoRentRow[] = [
+  { id: 'r1', local: 'Boutique A-101', zone: 'Allée Principale', occupant: 'Mamadou Diop', montantFcfa: 75000, statut: 'paye' },
+  { id: 'r2', local: 'Boutique A-104', zone: 'Allée Principale', occupant: 'Awa Ndiaye', montantFcfa: 60000, statut: 'retard' },
+  { id: 'r3', local: 'Stand B-12', zone: 'Halle Nord', occupant: 'Ibrahima Fall', montantFcfa: 45000, statut: 'attente' },
+  { id: 'r4', local: 'Kiosque C-03', zone: 'Parvis Sud', occupant: 'Fatou Sow', montantFcfa: 35000, statut: 'nouveau' },
+  { id: 'r5', local: 'Boutique B-08', zone: 'Halle Nord', occupant: 'Ousmane Ba', montantFcfa: 80000, statut: 'paye' },
+];
 
 function Showcase({ titre, description, children }: {
   titre: string;
@@ -57,6 +80,8 @@ function Showcase({ titre, description, children }: {
 }
 
 export function DesignSystemPage() {
+  const { t, i18n } = useTranslation('common');
+  const activeLocale = i18n.language?.startsWith('wo') ? 'wo' : getActiveLocale();
   const [montant, setMontant] = useState<number | null>(60000);
   const [telephone, setTelephone] = useState('771234567');
   const [operateur, setOperateur] = useState('Wave');
@@ -65,11 +90,70 @@ export function DesignSystemPage() {
   const [chargement, setChargement] = useState(false);
   const [reussi, setReussi] = useState(false);
   const [recherche, setRecherche] = useState('');
+  const [tableSearch, setTableSearch] = useState('');
+  const [tableState, setTableState] = useState<'ready' | 'loading' | 'empty' | 'error'>('ready');
   const [moyenPaiement, setMoyenPaiement] = useState('wave');
   const [onglet, setOnglet] = useState('resume');
   const [page, setPage] = useState(2);
   const [modalOuvert, setModalOuvert] = useState(false);
   const [confirmationOuverte, setConfirmationOuverte] = useState(false);
+
+  const filteredDemoRows = useMemo(() => {
+    const query = tableSearch.trim().toLowerCase();
+    if (!query) return DEMO_RENT_ROWS;
+    return DEMO_RENT_ROWS.filter(
+      (row) =>
+        row.local.toLowerCase().includes(query) ||
+        row.occupant.toLowerCase().includes(query) ||
+        row.zone.toLowerCase().includes(query)
+    );
+  }, [tableSearch]);
+
+  const demoColumns = useMemo<DataTableColumn<DemoRentRow>[]>(
+    () => [
+      {
+        key: 'local',
+        header: activeLocale === 'wo' ? 'Pal' : 'Local',
+        mobileRole: 'title',
+        sortValue: (row) => row.local,
+        render: (row) => <span className="font-bold text-primaire">{row.local}</span>,
+      },
+      {
+        key: 'occupant',
+        header: activeLocale === 'wo' ? 'Jëfandikukat' : 'Occupant',
+        sortValue: (row) => row.occupant,
+        render: (row) => row.occupant,
+      },
+      {
+        key: 'zone',
+        header: activeLocale === 'wo' ? 'Wàll' : 'Zone',
+        sortValue: (row) => row.zone,
+        render: (row) => row.zone,
+      },
+      {
+        key: 'montant',
+        header: activeLocale === 'wo' ? 'Xaalis' : 'Montant',
+        align: 'right',
+        mobileRole: 'amount',
+        sortValue: (row) => row.montantFcfa,
+        render: (row) => formatMontant(row.montantFcfa),
+      },
+      {
+        key: 'statut',
+        header: activeLocale === 'wo' ? 'Melo' : 'Statut',
+        render: (row) => {
+          const statusLabels: Record<DemoRentRow['statut'], string> = {
+            paye: t('status.paid'),
+            attente: t('status.verifying'),
+            retard: t('status.overdue'),
+            nouveau: t('status.upcoming'),
+          };
+          return <Badge statut={row.statut}>{statusLabels[row.statut]}</Badge>;
+        },
+      },
+    ],
+    [activeLocale, t]
+  );
 
   function simulerAction() {
     if (chargement) return;
@@ -313,6 +397,88 @@ export function DesignSystemPage() {
           danger
           onClose={() => setConfirmationOuverte(false)}
           onConfirm={() => setConfirmationOuverte(false)}
+        />
+      </Showcase>
+
+      <Showcase
+        titre="Langue instantanée FR / Wolof"
+        description="Testez la bascule en direct : la navigation, les bandeaux, les statuts et le tableau changent sans recharger la page."
+      >
+        <Card className="grid gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="grid gap-1">
+              <p className="text-corps-fort text-encre">
+                {activeLocale === 'wo' ? 'Làkk bi ngay jëfandikoo : Wolof' : 'Langue active : Français'}
+              </p>
+              <p className="text-aide text-encre-douce">
+                {t('nav.dashboard')} · {t('nav.properties')} · {t('nav.occupants')} · {t('nav.arrears')}
+              </p>
+            </div>
+            <LanguageSwitch
+              value={activeLocale}
+              onChange={switchAppLocale}
+              showFullNames
+              groupLabel={t('lang.groupLabel')}
+              frLabel={t('lang.fr')}
+              woLabel={t('lang.wo')}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge statut="paye">{t('status.paid')}</Badge>
+            <Badge statut="attente">{t('status.verifying')}</Badge>
+            <Badge statut="retard">{t('status.overdue')}</Badge>
+            <Badge statut="nouveau">{t('status.available')}</Badge>
+          </div>
+        </Card>
+      </Showcase>
+
+      <Showcase
+        titre="Tableau responsive (DataTable)"
+        description="Tableau lisible plein soleil sur ordinateur, automatiquement transformé en cartes empilées sur petit téléphone."
+      >
+        <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
+          <SearchField
+            libelle={t('actions.search')}
+            placeholder="Ex. Boutique, Mamadou, Nord…"
+            value={tableSearch}
+            onChange={setTableSearch}
+            onClear={() => setTableSearch('')}
+            clearLabel={t('actions.clearSearch')}
+          />
+          <div className="flex flex-wrap gap-2">
+            {(['ready', 'loading', 'empty', 'error'] as const).map((state) => (
+              <Button
+                key={state}
+                taille="compact"
+                variante={tableState === state ? 'primaire' : 'secondaire'}
+                onClick={() => setTableState(state)}
+              >
+                {state === 'ready' ? 'Données' : state === 'loading' ? 'Chargement' : state === 'empty' ? 'Vide' : 'Erreur'}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <DataTableCount count={tableState === 'ready' ? filteredDemoRows.length : 0} label={t('table.results')} />
+        <DataTable
+          rows={tableState === 'empty' ? [] : filteredDemoRows}
+          columns={demoColumns}
+          getRowKey={(row) => row.id}
+          caption="Aperçu des loyers par local"
+          loading={tableState === 'loading'}
+          error={tableState === 'error' ? t('feedback.networkLost') : null}
+          onRetry={() => setTableState('ready')}
+          pageSize={3}
+          labels={{
+            loading: t('table.loading'),
+            emptyTitle: t('table.emptyTitle'),
+            emptyText: t('table.emptyText'),
+            errorTitle: t('table.errorTitle'),
+            retry: t('actions.retry'),
+            paginationLabel: t('table.paginationLabel'),
+            previousLabel: t('actions.previous'),
+            nextLabel: t('actions.next'),
+            pageLabel: (current, total) => t('table.pageOf', { current, total }),
+          }}
         />
       </Showcase>
 

@@ -1,242 +1,683 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Clock3, CreditCard, PauseCircle, Users } from 'lucide-react';
-import type { SubscriptionPlan, Tenant, TenantSubscription } from '@core/contracts/domain-types';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from 'recharts';
+import {
+  ArrowDownRight, ArrowUpRight, BarChart3, Building2, CalendarDays,
+  Clock3, Info, Plus,
+} from 'lucide-react';
+import type {
+  PlatformActivitySeriesPoint,
+  PlatformAnalyticsPeriod,
+  PlatformDashboardSummary,
+  PlatformMetricValue,
+  PlatformPlanPopularity,
+  PlatformPromotion,
+  PlatformRevenueSeriesPoint,
+  SubscriptionPlan,
+  Tenant,
+  TenantSubscription,
+} from '@core/contracts/domain-types';
 import { Card, Message, Skeleton } from '@shared/design-system';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
-type DashboardData = {
+type PeriodPreset = '7d' | '30d' | 'month' | 'quarter' | 'year' | 'custom';
+type SubscriptionState = 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'SUSPENDED';
+
+type DashboardBundle = {
+  summary: PlatformDashboardSummary;
+  yoySummary: PlatformDashboardSummary;
+  revenueSeries: PlatformRevenueSeriesPoint[];
+  activitySeries: PlatformActivitySeriesPoint[];
+  planPopularity: PlatformPlanPopularity[];
   tenants: Tenant[];
   subscriptions: TenantSubscription[];
   plans: SubscriptionPlan[];
+  promotions: PlatformPromotion[];
 };
 
-type SubscriptionState = 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'SUSPENDED';
-
+const TIME_ZONE = 'Africa/Dakar';
+const DAY_MS = 86_400_000;
+const STATES: SubscriptionState[] = ['ACTIVE', 'TRIAL', 'EXPIRED', 'SUSPENDED'];
+const PLAN_COLORS = ['#3478df', '#70a1ef', '#48a785', '#edb454', '#a78bca'];
 const STATE_LABELS: Record<SubscriptionState, string> = {
-  TRIAL: 'En essai',
-  ACTIVE: 'Actif',
-  EXPIRED: 'Expiré',
-  SUSPENDED: 'Suspendu',
+  ACTIVE: 'Actifs', TRIAL: 'En essai', EXPIRED: 'Expirés', SUSPENDED: 'Suspendus',
+};
+const STATE_COLORS: Record<SubscriptionState, string> = {
+  ACTIVE: '#168568', TRIAL: '#e1a43a', EXPIRED: '#e07861', SUSPENDED: '#a8b3c2',
+};
+const STATE_BADGES: Record<SubscriptionState, string> = {
+  ACTIVE: 'bg-succes-doux text-succes-texte', TRIAL: 'bg-attente-doux text-attente',
+  EXPIRED: 'bg-alerte-doux text-alerte', SUSPENDED: 'bg-ardoise-100 text-encre-douce',
 };
 
-const STATE_CLASSES: Record<SubscriptionState, string> = {
-  TRIAL: 'bg-attente-doux text-attente',
-  ACTIVE: 'bg-succes-doux text-succes-texte',
-  EXPIRED: 'bg-alerte-doux text-alerte',
-  SUSPENDED: 'bg-ardoise-100 text-encre-douce',
-};
-
-function subscriptionState(tenant: Tenant, subscription?: TenantSubscription): SubscriptionState {
+function getState(tenant: Tenant, subscription?: TenantSubscription): SubscriptionState {
   if (tenant.status === 'SUSPENDED' || subscription?.status === 'SUSPENDED') return 'SUSPENDED';
   return subscription?.status ?? 'ACTIVE';
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('fr-SN', { dateStyle: 'medium' }).format(new Date(value));
+function formatMoney(value: number, compact = false) {
+  if (compact && Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toLocaleString('fr-SN', { maximumFractionDigits: 1 })} M`;
+  if (compact && Math.abs(value) >= 1_000) return `${(value / 1_000).toLocaleString('fr-SN', { maximumFractionDigits: 0 })} k`;
+  return new Intl.NumberFormat('fr-SN', { maximumFractionDigits: 0 }).format(value);
 }
 
-function StatCard({ label, count, icon, detail }: { label: string; count: number; icon: ReactNode; detail: string }) {
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('fr-SN', { dateStyle: 'medium', timeZone: TIME_ZONE }).format(new Date(value));
+}
+
+function toInputDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function buildPeriod(preset: PeriodPreset, customFrom: string, customTo: string, now: Date): {
+  period: PlatformAnalyticsPeriod;
+  yoyPeriod: PlatformAnalyticsPeriod;
+  isPartial: boolean;
+} {
+  const todayStartMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  let fromMs: number;
+  let toMs: number;
+
+  if (preset === '7d') {
+    toMs = todayStartMs + DAY_MS;
+    fromMs = toMs - 7 * DAY_MS;
+  } else if (preset === '30d') {
+    toMs = todayStartMs + DAY_MS;
+    fromMs = toMs - 30 * DAY_MS;
+  } else if (preset === 'month') {
+    fromMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+    toMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+  } else if (preset === 'quarter') {
+    const qStartMonth = Math.floor(now.getUTCMonth() / 3) * 3;
+    fromMs = Date.UTC(now.getUTCFullYear(), qStartMonth, 1);
+    toMs = Date.UTC(now.getUTCFullYear(), qStartMonth + 3, 1);
+  } else if (preset === 'year') {
+    fromMs = Date.UTC(now.getUTCFullYear(), 0, 1);
+    toMs = Date.UTC(now.getUTCFullYear() + 1, 0, 1);
+  } else {
+    const parsedFrom = Date.parse(`${customFrom}T00:00:00.000Z`);
+    const parsedTo = Date.parse(`${customTo}T00:00:00.000Z`);
+    fromMs = Number.isFinite(parsedFrom) ? parsedFrom : todayStartMs - 29 * DAY_MS;
+    toMs = Number.isFinite(parsedTo) && parsedTo >= fromMs ? parsedTo + DAY_MS : fromMs + 30 * DAY_MS;
+  }
+
+  const fromDate = new Date(fromMs);
+  const toDate = new Date(toMs);
+  const yoyFrom = new Date(Date.UTC(fromDate.getUTCFullYear() - 1, fromDate.getUTCMonth(), fromDate.getUTCDate())).toISOString();
+  const yoyTo = new Date(Date.UTC(toDate.getUTCFullYear() - 1, toDate.getUTCMonth(), toDate.getUTCDate())).toISOString();
+
+  return {
+    period: { from: fromDate.toISOString(), to: toDate.toISOString(), timeZone: TIME_ZONE },
+    yoyPeriod: { from: yoyFrom, to: yoyTo, timeZone: TIME_ZONE },
+    isPartial: toMs > now.getTime(),
+  };
+}
+
+function formatMetricValue(metric: PlatformMetricValue): string {
+  if (metric.value === null) return '—';
+  const value = metric.value;
+  const compact = (number: number) => {
+    if (Math.abs(number) >= 1_000_000) return `${(number / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`;
+    if (Math.abs(number) >= 1_000) return `${(number / 1_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} K`;
+    return formatMoney(number, true);
+  };
+  if (metric.unit === 'XOF') return compact(value);
+  if (metric.unit === 'RATE') return `${compact(value)} %`;
+  return compact(value);
+}
+
+function bucketLabel(fromIso: string, toIso: string): string {
+  const spanDays = (Date.parse(toIso) - Date.parse(fromIso)) / DAY_MS;
+  const date = new Date(fromIso);
+  if (spanDays <= 2) {
+    return new Intl.DateTimeFormat('fr-SN', { day: '2-digit', month: 'short', timeZone: TIME_ZONE }).format(date).replace('.', '');
+  }
+  return new Intl.DateTimeFormat('fr-SN', { month: 'short', year: '2-digit', timeZone: TIME_ZONE }).format(date).replace('.', '');
+}
+
+function ChangePill({ metric }: { metric: PlatformMetricValue }) {
+  if (metric.value === null) {
+    return <span className="text-[11px] text-encre-douce">—</span>;
+  }
+  if (metric.percentChange === null) {
+    return <span className="text-[11px] text-encre-douce">—</span>;
+  }
+  const positive = metric.percentChange >= 0;
   return (
-    <Card as="section" className="relative overflow-hidden p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-encre-douce">{label}</p>
-          <p className="mt-3 text-3xl font-bold tracking-tight text-encre">{count}</p>
-          <p className="mt-1.5 text-xs text-encre-douce">{detail}</p>
-        </div>
-        <span className="rounded-2xl bg-accent-doux p-3 text-primaire" aria-hidden="true">{icon}</span>
+    <span className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${positive ? 'text-succes-texte' : 'text-alerte'}`}>
+      {positive ? <ArrowUpRight size={12} aria-hidden="true" /> : <ArrowDownRight size={12} aria-hidden="true" />}
+      {Math.abs(metric.percentChange)}%
+    </span>
+  );
+}
+
+function StatCard({ label, metric, to }: {
+  label: string;
+  metric: PlatformMetricValue;
+  to?: string;
+}) {
+  const card = (
+    <Card as="section" className={`relative flex min-h-[104px] min-w-0 flex-col items-center justify-center px-3 py-4 text-center transition ${to ? 'hover:border-primaire/40 hover:shadow-carte' : ''}`}>
+      <div className="absolute right-2 top-2 flex items-center gap-1">
+        <ChangePill metric={metric} />
       </div>
-      <span className="absolute inset-x-0 bottom-0 h-1 bg-primaire/15" aria-hidden="true" />
+      <p className={`max-w-full truncate px-1 text-2xl font-bold leading-tight tracking-tight sm:text-[26px] ${metric.value === null ? 'text-encre-douce' : 'text-encre'}`}>
+        {formatMetricValue(metric)}
+      </p>
+      <p className="mt-1 max-w-full truncate text-[11px] font-medium text-encre-douce sm:text-xs">{label}</p>
     </Card>
+  );
+
+  if (!to) return card;
+  return (
+    <Link to={to} className="block rounded-2xl text-inherit no-underline focus-visible:outline-2 focus-visible:outline-primaire">
+      {card}
+    </Link>
   );
 }
 
 export function SaasConsolePage() {
-  const { listTenants, listSubscriptions, listPlans } = useSaasTenants();
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const {
+    getDashboardSummary, getRevenueSeries, getActivitySeries, getPlanPopularity,
+    listTenants, listSubscriptions, listPlans, listPromotions,
+  } = useSaasTenants();
+
+  const [preset, setPreset] = useState<PeriodPreset>('month');
+  const [customFrom, setCustomFrom] = useState(() => toInputDate(new Date(Date.now() - 29 * DAY_MS)));
+  const [customTo, setCustomTo] = useState(() => toInputDate(new Date()));
+  const [bundle, setBundle] = useState<DashboardBundle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const periodSpec = useMemo(() => buildPeriod(preset, customFrom, customTo, new Date()), [preset, customFrom, customTo]);
 
   useEffect(() => {
     let active = true;
-    void Promise.all([listTenants(), listSubscriptions(), listPlans(true)])
-      .then(([tenants, subscriptions, plans]) => {
-        if (active) setData({ tenants, subscriptions, plans });
+    setLoading(true);
+    setError(false);
+    const asOf = new Date().toISOString();
+    void Promise.all([
+      getDashboardSummary({ period: periodSpec.period, asOf }),
+      getDashboardSummary({ period: periodSpec.period, comparisonPeriod: periodSpec.yoyPeriod, asOf }),
+      getRevenueSeries({ period: periodSpec.period, asOf }),
+      getActivitySeries({ period: periodSpec.period, asOf }),
+      getPlanPopularity({ period: periodSpec.period, asOf }),
+      listTenants(),
+      listSubscriptions(),
+      listPlans(true),
+      listPromotions(),
+    ])
+      .then(([summary, yoySummary, revenueSeries, activitySeries, planPopularity, tenants, subscriptions, plans, promotions]) => {
+        if (active) {
+          setBundle({ summary, yoySummary, revenueSeries, activitySeries, planPopularity, tenants, subscriptions, plans, promotions });
+        }
       })
-      .catch(() => {
-        if (active) setError('Le tableau de bord n’a pas pu charger les données de la plateforme.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [listTenants, listSubscriptions, listPlans]);
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [
+    periodSpec, getDashboardSummary, getRevenueSeries, getActivitySeries,
+    getPlanPopularity, listTenants, listSubscriptions, listPlans, listPromotions,
+  ]);
 
-  const summary = useMemo(() => {
-    if (!data) return null;
-    const subscriptionsByTenant = new Map(data.subscriptions.map((item) => [item.tenant_id, item]));
-    const counts: Record<SubscriptionState, number> = { TRIAL: 0, ACTIVE: 0, EXPIRED: 0, SUSPENDED: 0 };
-    for (const tenant of data.tenants) {
-      const subscription = subscriptionsByTenant.get(tenant.id);
-      counts[subscriptionState(tenant, subscription)] += 1;
+  const analytics = useMemo(() => {
+    if (!bundle) return null;
+    const nowMs = Date.now();
+    const planById = new Map(bundle.plans.map((plan) => [plan.id, plan]));
+    const subscriptionByTenant = new Map(bundle.subscriptions.map((sub) => [sub.tenant_id, sub]));
+    const counts: Record<SubscriptionState, number> = { ACTIVE: 0, TRIAL: 0, EXPIRED: 0, SUSPENDED: 0 };
+    bundle.tenants.forEach((tenant) => { counts[getState(tenant, subscriptionByTenant.get(tenant.id))] += 1; });
+
+    const revenueChartData = bundle.revenueSeries.map((pt) => ({
+      ...pt,
+      label: bucketLabel(pt.periodFrom, pt.periodTo),
+      collected: pt.collectedFcfa ?? 0,
+      refunded: pt.refundedFcfa ?? 0,
+      pending: pt.pendingFcfa ?? 0,
+    }));
+
+    const activityChartData = bundle.activitySeries.map((pt) => ({
+      ...pt,
+      label: bucketLabel(pt.periodFrom, pt.periodTo),
+      clients: pt.newClientCount ?? 0,
+      subscriptions: pt.activeSubscriptionCount ?? 0,
+      failedPayments: pt.failedPaymentCount ?? 0,
+    }));
+
+    const popularPlans = bundle.planPopularity
+      .map((item) => ({ plan: planById.get(item.planId), count: item.subscriptionCount, shareBasisPoints: item.shareBasisPoints }))
+      .filter((entry): entry is { plan: SubscriptionPlan; count: number; shareBasisPoints: number | null } => Boolean(entry.plan));
+
+    const expiringTrials = bundle.subscriptions.filter((sub) => {
+      if (!sub.endsAt || ['SUSPENDED', 'EXPIRED'].includes(sub.status)) return false;
+      const end = Date.parse(sub.endsAt);
+      return end >= nowMs && end <= nowMs + 30 * DAY_MS;
+    }).sort((a, b) => (a.endsAt ?? '').localeCompare(b.endsAt ?? ''));
+
+    const expiringPromos = bundle.promotions.filter((promo) => {
+      if (promo.status !== 'ACTIVE' || !promo.endsAt) return false;
+      const end = Date.parse(promo.endsAt);
+      return end >= nowMs && end <= nowMs + 14 * DAY_MS;
+    });
+
+    const recentTenants = [...bundle.tenants].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
+
+    const periodFromDate = bundle.summary.period.from.slice(0, 10);
+    const periodToDate = new Date(Date.parse(bundle.summary.period.to) - 1).toISOString().slice(0, 10);
+    const failedCount = bundle.summary.metrics.failedPaymentCount.value ?? 0;
+    const netChange = bundle.summary.metrics.netCollectedFcfa.percentChange;
+
+    const alerts: Array<{ id: string; tone: 'alerte' | 'attente'; title: string; detail: string; to: string }> = [];
+    if (failedCount > 0) {
+      alerts.push({
+        id: 'failed-payments',
+        tone: 'alerte',
+        title: `${failedCount} paiement${failedCount > 1 ? 's' : ''} échoué${failedCount > 1 ? 's' : ''} sur la période`,
+        detail: 'Consulter les transactions en échec pour identifier les clients concernés.',
+        to: `/saas/payments?status=FAILED&from=${periodFromDate}&to=${periodToDate}`,
+      });
+    }
+    if (netChange !== null && netChange <= -15) {
+      alerts.push({
+        id: 'revenue-drop',
+        tone: 'alerte',
+        title: `Baisse de ${Math.abs(netChange)} % de l’encaissé net`,
+        detail: 'Écart significatif par rapport à la période précédente équivalente.',
+        to: `/saas/payments?from=${periodFromDate}&to=${periodToDate}`,
+      });
+    }
+    if (expiringTrials.length > 0) {
+      alerts.push({
+        id: 'expiring-trials',
+        tone: 'attente',
+        title: `${expiringTrials.length} essai${expiringTrials.length > 1 ? 's' : ''} arrivant à échéance sous 30 jours`,
+        detail: 'Suivre les comptes en essai avant expiration.',
+        to: '/saas/tenants?status=TRIAL',
+      });
+    }
+    if (counts.EXPIRED > 0) {
+      alerts.push({
+        id: 'expired-accounts',
+        tone: 'attente',
+        title: `${counts.EXPIRED} abonnement${counts.EXPIRED > 1 ? 's' : ''} expiré${counts.EXPIRED > 1 ? 's' : ''}`,
+        detail: 'Ouvrir la liste des clients expirés.',
+        to: '/saas/tenants?status=EXPIRED',
+      });
+    }
+    if (expiringPromos.length > 0) {
+      alerts.push({
+        id: 'expiring-promos',
+        tone: 'attente',
+        title: `${expiringPromos.length} promotion${expiringPromos.length > 1 ? 's' : ''} arriv${expiringPromos.length > 1 ? 'ent' : 'e'} à expiration sous 14 jours`,
+        detail: 'Vérifier les dates et limites de renouvellement.',
+        to: '/saas/promotions',
+      });
     }
 
-    const now = Date.now();
-    const soon = now + 30 * 24 * 60 * 60 * 1000;
-    const expiring = data.subscriptions
-      .filter((subscription) => {
-        if (!subscription.endsAt || subscription.status === 'SUSPENDED' || subscription.status === 'EXPIRED') {
-          return false;
-        }
-        const endsAt = new Date(subscription.endsAt).getTime();
-        return endsAt >= now && endsAt <= soon;
-      })
-      .sort((left, right) => (left.endsAt ?? '').localeCompare(right.endsAt ?? ''));
+    return {
+      counts, revenueChartData, activityChartData, popularPlans, expiringTrials,
+      recentTenants, subscriptionByTenant, planById, alerts, periodFromDate, periodToDate,
+    };
+  }, [bundle]);
 
-    const recentTenants = [...data.tenants]
-      .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
-      .slice(0, 5);
-
-    return { counts, expiring, recentTenants, subscriptionsByTenant };
-  }, [data]);
-
-  const plansById = useMemo(() => new Map(data?.plans.map((plan) => [plan.id, plan]) ?? []), [data]);
+  const metrics = bundle?.summary.metrics;
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6" aria-busy={!data && !error}>
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-primaire">Console SaaS</p>
-          <h1 className="mt-1 text-2xl font-bold text-encre">Vue d’ensemble de la plateforme</h1>
-          <p className="mt-2 max-w-2xl text-sm text-encre-douce">
-            Suivez les espaces clients et leurs abonnements depuis un seul endroit.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to="/saas/plans"
-            className="inline-flex min-h-12 items-center gap-2 rounded-bouton border border-bordure-champ bg-carte px-4 text-sm font-semibold text-primaire no-underline hover:bg-accent-doux"
-          >
-            <CreditCard size={18} aria-hidden="true" /> Offres
-          </Link>
-          <Link
-            to="/saas/settings/trial"
-            className="inline-flex min-h-12 items-center gap-2 rounded-bouton bg-primaire px-4 text-sm font-semibold text-sur-primaire no-underline hover:bg-primaire-appuye"
-          >
-            Configurer l’essai <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-          <Link
-            to="/saas/tenants"
-            className="inline-flex min-h-12 items-center gap-2 rounded-bouton border border-bordure-champ bg-carte px-4 text-sm font-semibold text-primaire no-underline hover:bg-accent-doux"
-          >
-            Voir les espaces
-          </Link>
+    <main className="mx-auto w-full max-w-7xl min-w-0 space-y-6 overflow-x-clip pb-10" aria-busy={loading}>
+      <header className="relative isolate overflow-hidden rounded-[28px] border border-[#dce8fb] bg-gradient-to-r from-white via-white to-[#f2f7ff] p-5 shadow-[0_12px_35px_-26px_rgba(35,91,170,.45)] sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 size-64 rounded-full border-[28px] border-[#e8f1ff]/70" />
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+            <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#eaf2ff] text-[#2475dc] sm:size-20">
+              <BarChart3 size={38} strokeWidth={2.5} aria-hidden="true" />
+            </div>
+            <div className="hidden h-20 w-px shrink-0 bg-[#dce8fb] sm:block" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-primaire sm:text-base">Administration SamaPlace</p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-encre sm:text-3xl">Tableau de bord</h1>
+              <p className="mt-1 text-sm text-encre-douce sm:text-base">Suivez votre activité en un coup d’œil.</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 xl:shrink-0">
+            <label className="sr-only" htmlFor="dashboard-period">Période d’analyse</label>
+            <span className="inline-flex h-12 min-w-0 items-center gap-2 rounded-2xl border border-[#dce8fb] bg-white/90 px-3 text-sm text-encre sm:px-4 sm:text-base">
+              <CalendarDays size={19} className="shrink-0 text-primaire" aria-hidden="true" />
+              <select
+                id="dashboard-period"
+                value={preset}
+                onChange={(event) => setPreset(event.target.value as PeriodPreset)}
+                className="max-w-[190px] bg-transparent font-semibold text-encre outline-none sm:max-w-none"
+              >
+                <option value="7d">7 derniers jours</option>
+                <option value="30d">30 derniers jours</option>
+                <option value="month">{new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date())}</option>
+                <option value="quarter">Trimestre en cours</option>
+                <option value="year">Année en cours</option>
+                <option value="custom">Plage personnalisée</option>
+              </select>
+            </span>
+            {preset === 'custom' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <input type="date" aria-label="Date de début" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-12 rounded-2xl border border-[#dce8fb] bg-white px-3 text-sm text-encre" />
+                <input type="date" aria-label="Date de fin" value={customTo} min={customFrom} onChange={(e) => setCustomTo(e.target.value)} className="h-12 rounded-2xl border border-[#dce8fb] bg-white px-3 text-sm text-encre" />
+              </div>
+            )}
+            <Link to="/saas/plans" className="inline-flex h-12 items-center gap-2 rounded-2xl bg-primaire px-4 text-sm font-bold text-sur-primaire no-underline shadow-sm transition hover:bg-primaire-appuye sm:px-5 sm:text-base">
+              <Plus size={20} aria-hidden="true" /> Nouvelle offre
+            </Link>
+          </div>
         </div>
       </header>
 
-      {error && <Message ton="erreur" titre="Chargement impossible">{error}</Message>}
-
-      {!data && !error && (
-        <section aria-label="Chargement des indicateurs" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => <Skeleton key={item} forme="carte" className="h-32" />)}
+      {error && <Message ton="erreur" titre="Chargement impossible">Le tableau de bord n’a pas pu charger les données de la plateforme.</Message>}
+      {loading && !bundle && (
+        <section aria-label="Chargement des indicateurs" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {[0, 1, 2, 3, 4, 5].map((item) => <Skeleton key={item} forme="carte" className="h-[104px]" />)}
         </section>
       )}
 
-      {data && summary && (
+      {bundle && analytics && metrics && (
         <>
-          <section aria-label="Statut des abonnements" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="En période d’essai" count={summary.counts.TRIAL} icon={<Clock3 size={20} />} detail="Espaces en découverte" />
-            <StatCard label="Actifs" count={summary.counts.ACTIVE} icon={<Building2 size={20} />} detail="Espaces opérationnels" />
-            <StatCard label="Expirés" count={summary.counts.EXPIRED} icon={<CreditCard size={20} />} detail="À renouveler ou clôturer" />
-            <StatCard label="Suspendus" count={summary.counts.SUSPENDED} icon={<PauseCircle size={20} />} detail="Accès suspendu, données conservées" />
+          <section aria-label="Indicateurs clés" className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            <StatCard
+              label="Encaissé net"
+              metric={metrics.netCollectedFcfa}
+              to={`/saas/payments?status=SUCCEEDED&from=${analytics.periodFromDate}&to=${analytics.periodToDate}`}
+            />
+            <StatCard
+              label="En attente"
+              metric={metrics.pendingFcfa}
+              to={`/saas/payments?status=PENDING&from=${analytics.periodFromDate}&to=${analytics.periodToDate}`}
+            />
+            <StatCard
+              label="Échecs paiement"
+              metric={metrics.failedPaymentCount}
+              to={`/saas/payments?status=FAILED&from=${analytics.periodFromDate}&to=${analytics.periodToDate}`}
+            />
+            <StatCard
+              label="Clients actifs"
+              metric={metrics.activeClientCount}
+              to="/saas/tenants?status=ACTIVE"
+            />
+            <StatCard
+              label="Abonnements actifs"
+              metric={metrics.activeSubscriptionCount}
+              to="/saas/tenants?status=ACTIVE"
+            />
+            <StatCard
+              label="Nouveaux clients"
+              metric={metrics.newClientCount}
+              to="/saas/tenants"
+            />
           </section>
 
-          <Card as="section" className="p-5 sm:p-6" aria-labelledby="tenant-distribution-title">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-sm text-encre-douce">Santé de la plateforme</p>
-                <h2 id="tenant-distribution-title" className="mt-1 text-lg font-bold text-encre">Répartition des espaces clients</h2>
-                <p className="mt-1 text-sm text-encre-douce">{data.tenants.length} espace{data.tenants.length > 1 ? 's' : ''} suivi{data.tenants.length > 1 ? 's' : ''} sur la plateforme</p>
+          {analytics.alerts.length > 0 && (
+            <section aria-label="Alertes exploitables" className="grid gap-3 lg:grid-cols-3">
+              {analytics.alerts.map((alert) => (
+                <Link
+                  key={alert.id}
+                  to={alert.to}
+                  className="block rounded-2xl border border-bordure bg-carte p-4 text-inherit no-underline transition hover:border-primaire/40 hover:shadow-carte"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className={`text-sm font-bold ${alert.tone === 'alerte' ? 'text-alerte' : 'text-attente'}`}>
+                        {alert.title}
+                      </p>
+                    </div>
+                    <ArrowUpRight size={17} className="shrink-0 text-encre-douce" aria-hidden="true" />
+                  </div>
+                </Link>
+              ))}
+            </section>
+          )}
+
+          <section aria-label="Graphiques de performance" className="grid min-w-0 gap-5 xl:grid-cols-2">
+            <Card as="section" className="min-w-0 overflow-hidden p-5 xl:col-span-2 sm:p-6" aria-labelledby="revenue-title">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 id="revenue-title" className="text-lg font-bold text-encre sm:text-xl">Encaissements, remboursements et attente</h2>
+                </div>
+                <Link to="/saas/payments" aria-label="Voir les paiements" title="Voir les paiements" className="grid size-10 shrink-0 place-items-center rounded-xl border border-bordure text-encre-douce transition hover:bg-fond hover:text-primaire">
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
               </div>
-              <Link to="/saas/tenants" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primaire no-underline hover:underline">Gérer les espaces <ArrowRight size={16} aria-hidden="true" /></Link>
+              <div className="mt-4 h-[260px] w-full" role="img" aria-label="Évolution des montants encaissés, remboursés et en attente">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={analytics.revenueChartData}
+                    margin={{ top: 12, right: 12, bottom: 2, left: 0 }}
+                    onClick={(state) => {
+                      const idx = typeof state?.activeTooltipIndex === 'number' ? state.activeTooltipIndex : -1;
+                      const pt = analytics.revenueChartData[idx];
+                      if (pt) {
+                        navigate(`/saas/payments?from=${pt.periodFrom.slice(0, 10)}&to=${new Date(Date.parse(pt.periodTo) - 1).toISOString().slice(0, 10)}`);
+                      }
+                    }}
+                  >
+                    <defs>
+                      <linearGradient id="adminRevenueFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#3478df" stopOpacity={0.24} />
+                        <stop offset="95%" stopColor="#3478df" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke="#e9eef5" strokeDasharray="4 5" vertical={false} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 11 }} dy={8} minTickGap={14} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 10 }} tickFormatter={(value: number) => formatMoney(value, true)} width={48} />
+                    <Tooltip formatter={(value) => [`${formatMoney(Number(value))} FCFA`]} contentStyle={{ border: '1px solid #e5eaf1', borderRadius: 14, boxShadow: '0 12px 32px -18px rgba(15, 35, 68, .35)', fontSize: 12 }} />
+                    <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: '#64748b' }} />
+                    <Area type="monotone" dataKey="collected" name="Encaissé brut" stroke="#3478df" strokeWidth={2.5} fill="url(#adminRevenueFill)" />
+                    <Area type="monotone" dataKey="pending" name="En attente" stroke="#e1a43a" strokeWidth={2} fill="none" />
+                    <Area type="monotone" dataKey="refunded" name="Remboursé" stroke="#e07861" strokeWidth={2} fill="none" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+
+            <Card as="section" className="min-w-0 overflow-hidden p-5 xl:col-span-2 sm:p-6" aria-label="Activité de la plateforme">
+              <div>
+                <h2 className="text-lg font-bold text-encre">Évolution de l’activité</h2>
+              </div>
+              <div className="mt-4 grid gap-4 md:grid-cols-3">
+                {[
+                  { key: 'clients', label: 'Nouveaux clients', color: '#3478df' },
+                  { key: 'subscriptions', label: 'Abonnements actifs', color: '#70a1ef' },
+                  { key: 'failedPayments', label: 'Paiements échoués', color: '#e07861' },
+                ].map((series) => (
+                  <div key={series.key} className="min-w-0 rounded-xl border border-bordure p-3">
+                    <p className="truncate text-xs font-semibold text-encre-douce">{series.label}</p>
+                    <div className="mt-2 h-[190px]" role="img" aria-label={`Évolution : ${series.label.toLowerCase()}`}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={analytics.activityChartData} margin={{ top: 6, right: 2, bottom: 0, left: -26 }}>
+                          <CartesianGrid stroke="#e9eef5" strokeDasharray="4 5" vertical={false} />
+                          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 9 }} dy={5} minTickGap={12} />
+                          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#8290a3', fontSize: 9 }} width={34} />
+                          <Tooltip cursor={{ fill: '#f3f6fa' }} contentStyle={{ border: '1px solid #e5eaf1', borderRadius: 12, fontSize: 11 }} />
+                          <Bar dataKey={series.key} name={series.label} fill={series.color} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </section>
+
+          <section aria-label="Analyses complémentaires" className="grid min-w-0 gap-5 xl:grid-cols-2">
+            <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="plans-title">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 id="plans-title" className="text-lg font-bold text-encre">Répartition des abonnements actifs</h2>
+                </div>
+                <BarChart3 size={19} className="text-primaire" aria-hidden="true" />
+              </div>
+              {analytics.popularPlans.length ? (
+                <>
+                  <div className="mt-3 h-[190px] w-full" role="img" aria-label="Répartition des abonnements actifs par offre">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={analytics.popularPlans.map(({ plan, count }) => ({ id: plan.id, name: plan.name, count }))}
+                          dataKey="count"
+                          nameKey="name"
+                          innerRadius={54}
+                          outerRadius={82}
+                          paddingAngle={3}
+                          stroke="none"
+                          onClick={(_entry, index) => {
+                            const selected = analytics.popularPlans[index];
+                            if (selected) navigate(`/saas/tenants?planId=${selected.plan.id}`);
+                          }}
+                        >
+                          {analytics.popularPlans.map(({ plan }, index) => (
+                            <Cell key={plan.id} fill={PLAN_COLORS[index % PLAN_COLORS.length]} className="cursor-pointer" />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={(value) => [`${Number(value)} abonnement(s)`, 'Actifs']} contentStyle={{ border: '1px solid #e5eaf1', borderRadius: 14, boxShadow: '0 12px 32px -18px rgba(15, 35, 68, .35)', fontSize: 12 }} />
+                        <Legend verticalAlign="bottom" height={25} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: '#64748b' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <ol className="mt-2 space-y-3">
+                    {analytics.popularPlans.map(({ plan, count, shareBasisPoints }, index) => {
+                      const share = shareBasisPoints !== null ? Math.round(shareBasisPoints / 100) : 0;
+                      return (
+                        <li key={plan.id}>
+                          <Link to={`/saas/tenants?planId=${plan.id}`} className="block rounded-xl p-1.5 text-inherit no-underline transition hover:bg-fond">
+                            <div className="flex items-center justify-between gap-3 text-sm">
+                              <span className="flex min-w-0 items-center gap-2.5">
+                                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: PLAN_COLORS[index % PLAN_COLORS.length] }} />
+                                <span className="truncate font-semibold text-encre">{plan.name}</span>
+                              </span>
+                              <span className="shrink-0 text-xs text-encre-douce">{count} · {share} %</span>
+                            </div>
+                            <p className="ml-5 mt-1 text-xs text-encre-douce">{formatMoney(plan.priceFcfa)} FCFA / {plan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}</p>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </>
+              ) : (
+                <p className="mt-5 rounded-xl bg-fond p-4 text-sm text-encre-douce">Aucun abonnement actif à la date d’analyse.</p>
+              )}
+            </Card>
+
+            <Card as="section" className="min-w-0 overflow-hidden p-5 sm:p-6" aria-labelledby="health-title">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h2 id="health-title" className="text-lg font-bold text-encre">État des clients</h2>
+                </div>
+                <Building2 size={19} className="text-primaire" aria-hidden="true" />
+              </div>
+              <div className="mt-5 flex h-2.5 overflow-hidden rounded-full bg-fond" role="img" aria-label={STATES.map((state) => `${analytics.counts[state]} ${STATE_LABELS[state].toLowerCase()}`).join(', ')}>
+                {STATES.map((state) => (
+                  <span key={state} className="transition-[width] duration-500" style={{ width: `${bundle.tenants.length ? (analytics.counts[state] / bundle.tenants.length) * 100 : 0}%`, backgroundColor: STATE_COLORS[state] }} />
+                ))}
+              </div>
+              <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3">
+                {STATES.map((state) => (
+                  <li key={state} className="text-xs">
+                    <Link to={`/saas/tenants?status=${state}`} className="flex items-center gap-2 rounded-lg text-encre-douce no-underline hover:text-primaire focus-visible:outline-2 focus-visible:outline-primaire">
+                      <i className="size-2 rounded-full" style={{ backgroundColor: STATE_COLORS[state] }} />
+                      <span>{STATE_LABELS[state]}</span>
+                      <strong className="ml-auto text-encre">{analytics.counts[state]}</strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {analytics.expiringTrials.length > 0 && (
+                <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+                    <Clock3 size={15} aria-hidden="true" /> Échéances à surveiller (30 jours)
+                  </div>
+                  <ul className="mt-2 space-y-2">
+                    {analytics.expiringTrials.slice(0, 4).map((subscription) => {
+                      const tenant = bundle.tenants.find((item) => item.id === subscription.tenant_id);
+                      return (
+                        <li key={subscription.id} className="flex items-center justify-between gap-3 text-xs">
+                          <Link to={`/saas/tenants/${subscription.tenant_id}`} className="truncate font-medium text-amber-950 no-underline hover:underline">
+                            {tenant?.name ?? 'Client'}
+                          </Link>
+                          <time className="shrink-0 text-amber-800" dateTime={subscription.endsAt ?? undefined}>
+                            {subscription.endsAt ? formatDate(subscription.endsAt) : ''}
+                          </time>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              <Link to="/saas/tenants" aria-label="Explorer les clients" title="Explorer les clients" className="mt-4 grid size-10 place-items-center rounded-xl text-primaire transition hover:bg-accent-doux">
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            </Card>
+          </section>
+
+          <Card as="section" className="overflow-hidden" aria-labelledby="recent-clients-title">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bordure px-5 py-4 sm:px-6">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[.12em] text-primaire">Activité récente</p>
+                <h2 id="recent-clients-title" className="mt-1 text-lg font-bold text-encre">Derniers clients</h2>
+              </div>
+              <Link to="/saas/tenants" aria-label="Tous les clients" title="Tous les clients" className="grid size-10 place-items-center rounded-xl border border-bordure text-encre-douce transition hover:bg-fond hover:text-primaire">
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </div>
-            <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-fond" role="img" aria-label={`${summary.counts.ACTIVE} actifs, ${summary.counts.TRIAL} en essai, ${summary.counts.EXPIRED} expirés, ${summary.counts.SUSPENDED} suspendus`}>
-              {(['ACTIVE', 'TRIAL', 'EXPIRED', 'SUSPENDED'] as const).map((state) => {
-                const percent = data.tenants.length ? (summary.counts[state] / data.tenants.length) * 100 : 0;
-                const color = state === 'ACTIVE' ? 'bg-succes' : state === 'TRIAL' ? 'bg-attente' : state === 'EXPIRED' ? 'bg-alerte' : 'bg-desactive';
-                return <span key={state} className={`${color} transition-[width] duration-500`} style={{ width: `${percent}%` }} />;
-              })}
-            </div>
-            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-encre-douce">
-              {(['ACTIVE', 'TRIAL', 'EXPIRED', 'SUSPENDED'] as const).map((state) => {
-                const color = state === 'ACTIVE' ? 'bg-succes' : state === 'TRIAL' ? 'bg-attente' : state === 'EXPIRED' ? 'bg-alerte' : 'bg-desactive';
-                return <li key={state} className="inline-flex items-center gap-2"><span className={`size-2.5 rounded-full ${color}`} aria-hidden="true" />{STATE_LABELS[state]} <strong className="text-encre">{summary.counts[state]}</strong></li>;
-              })}
-            </ul>
+            {analytics.recentTenants.length === 0 ? (
+              <div className="p-6 text-sm text-encre-douce">Aucun client n’est encore enregistré.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                  <thead className="bg-fond/70 text-xs uppercase tracking-wide text-encre-douce">
+                    <tr>
+                      <th className="px-5 py-3 font-semibold sm:px-6">Client</th>
+                      <th className="px-4 py-3 font-semibold">Localité</th>
+                      <th className="px-4 py-3 font-semibold">Offre</th>
+                      <th className="px-4 py-3 font-semibold">Inscription</th>
+                      <th className="px-5 py-3 text-right font-semibold sm:px-6">Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-bordure">
+                    {analytics.recentTenants.map((tenant) => {
+                      const subscription = analytics.subscriptionByTenant.get(tenant.id);
+                      const state = getState(tenant, subscription);
+                      const plan = subscription ? analytics.planById.get(subscription.planId) : undefined;
+                      return (
+                        <tr key={tenant.id} className="transition-colors hover:bg-fond/60">
+                          <td className="px-5 py-4 sm:px-6">
+                            <Link to={`/saas/tenants/${tenant.id}`} className="flex items-center gap-3 font-semibold text-encre no-underline hover:text-primaire">
+                              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-doux text-xs font-bold text-primaire">
+                                {tenant.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
+                              </span>
+                              <span className="max-w-64 truncate">{tenant.name}</span>
+                            </Link>
+                          </td>
+                          <td className="px-4 py-4 text-encre-douce">{tenant.region ?? '—'}</td>
+                          <td className="px-4 py-4 text-encre-douce">{plan?.name ?? tenant.plan}</td>
+                          <td className="px-4 py-4 text-encre-douce">{formatDate(tenant.createdAt)}</td>
+                          <td className="px-5 py-4 text-right sm:px-6">
+                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATE_BADGES[state]}`}>
+                              {STATE_LABELS[state]}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,1fr)]">
-            <Card as="section" className="overflow-hidden" aria-labelledby="recent-tenants-title">
-              <div className="flex items-center justify-between gap-3 border-b border-bordure p-4">
-                <div>
-                  <h2 id="recent-tenants-title" className="font-bold text-encre">Espaces clients récents</h2>
-                  <p className="mt-1 text-sm text-encre-douce">Les dernières inscriptions sur la plateforme.</p>
-                </div>
-                <Users className="shrink-0 text-primaire" size={20} aria-hidden="true" />
-              </div>
-              {summary.recentTenants.length === 0 ? (
-                <div className="p-6">
-                  <p className="font-semibold text-encre">Aucun espace client pour le moment</p>
-                  <p className="mt-1 text-sm text-encre-douce">Les espaces créés lors des inscriptions apparaîtront ici.</p>
-                </div>
-              ) : (
-                <ul className="divide-y divide-bordure">
-                  {summary.recentTenants.map((tenant) => {
-                    const subscription = summary.subscriptionsByTenant.get(tenant.id);
-                    const state = subscriptionState(tenant, subscription);
-                    const plan = subscription ? plansById.get(subscription.planId) : undefined;
-                    return (
-                      <li key={tenant.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-encre">{tenant.name}</p>
-                          <p className="mt-1 text-sm text-encre-douce">
-                            {plan?.name ?? tenant.plan} · Créé le {formatDate(tenant.createdAt)}
-                          </p>
-                        </div>
-                        <span className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold ${STATE_CLASSES[state]}`}>
-                          {STATE_LABELS[state]}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </Card>
-
-            <Card as="section" className="p-4" aria-labelledby="expiring-title">
-              <div className="flex items-center gap-2">
-                <Clock3 size={20} className="text-attente" aria-hidden="true" />
-                <h2 id="expiring-title" className="font-bold text-encre">Échéances à venir</h2>
-              </div>
-              <p className="mt-1 text-sm text-encre-douce">Essais ou abonnements qui se terminent dans les 30 prochains jours.</p>
-              {summary.expiring.length === 0 ? (
-                <p className="mt-5 rounded-xl bg-fond p-4 text-sm text-encre-douce">Aucune échéance proche.</p>
-              ) : (
-                <ul className="mt-4 space-y-3">
-                  {summary.expiring.slice(0, 5).map((subscription) => {
-                    const tenant = data.tenants.find((item) => item.id === subscription.tenant_id);
-                    return (
-                      <li key={subscription.id} className="flex items-start justify-between gap-3 text-sm">
-                        <span className="font-medium text-encre">{tenant?.name ?? 'Espace client'}</span>
-                        <time className="shrink-0 text-encre-douce" dateTime={subscription.endsAt ?? undefined}>
-                          {subscription.endsAt ? formatDate(subscription.endsAt) : ''}
-                        </time>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </Card>
-          </div>
+          <p className="flex items-center gap-2 px-1 text-xs text-encre-douce">
+            <Info size={14} className="shrink-0" aria-hidden="true" />
+            <span>Données de démonstration : les encaissements affichés sont simulés depuis le jeu de transactions de test.</span>
+          </p>
         </>
       )}
     </main>

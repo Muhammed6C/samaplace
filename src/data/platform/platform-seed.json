@@ -4,6 +4,7 @@
       "id": "ten_sandaga",
       "slug": "marche-sandaga",
       "name": "Marché Communal Sandaga",
+      "region": "Dakar · Plateau",
       "type": "MARKET",
       "status": "ACTIVE",
       "plan": "PRO",
@@ -11,6 +12,7 @@
       "maxAgentsQuota": 20,
       "enabledModules": [
         "institution-setup",
+        "public-listings",
         "occupants-leases",
         "payments-receipts",
         "field-agent",
@@ -23,6 +25,7 @@
       "id": "ten_ucad",
       "slug": "campus-ucad",
       "name": "Espaces Marchands Campus UCAD",
+      "region": "Dakar · Fann",
       "type": "CAMPUS",
       "status": "ACTIVE",
       "plan": "STARTER",
@@ -30,6 +33,7 @@
       "maxAgentsQuota": 5,
       "enabledModules": [
         "institution-setup",
+        "public-listings",
         "occupants-leases",
         "payments-receipts",
         "arrears-incidents",
@@ -108,7 +112,7 @@
     {
       "id": "usr_super_1",
       "phone": "+221770000001",
-      "fullName": "Moussa Diop (Admin SamaPlace)",
+      "fullName": "Moussa Diop (Admin)",
       "role": "SAMAPLACE_ADMIN",
       "tenantId": null,
       "preferredLocale": "fr",

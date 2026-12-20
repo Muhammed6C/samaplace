@@ -1,6 +1,7 @@
 import type {
   AuthSession,
   EntityId,
+  FcfaAmount,
   MobileMoneyProvider,
   Occupant,
   PaymentIntent,
@@ -37,6 +38,7 @@ export class LocalPaymentAdapter implements PaymentPort {
       installmentId: EntityId;
       provider: MobileMoneyProvider;
       payerPhone: string;
+      amountFcfa?: FcfaAmount;
       idempotencyKey: string;
       initiatedByRole: AuthSession['user']['role'];
     }
@@ -44,7 +46,9 @@ export class LocalPaymentAdapter implements PaymentPort {
     await simulateNetworkLatency();
     const tenantId = assertWritableContext(ctx, 'initiation paiement Mobile Money');
     if (!(await this.canInitiatePayments(ctx))) {
-      throw new Error('Paiements désactivés : configurez les biens, les règles de loyer et vérifiez le compte d’encaissement.');
+      throw new Error(
+        'Paiements désactivés : configurez les biens, les règles de loyer et vérifiez le compte d’encaissement.'
+      );
     }
 
     const existing = await db.paymentIntents
@@ -76,7 +80,15 @@ export class LocalPaymentAdapter implements PaymentPort {
         throw new Error('Échéance déjà soldée.');
       }
 
-      const breakdown = computeTransparentFeeBreakdown(dueRemaining, rule?.aggregatorFeePercentBp ?? 100);
+      const requested = input.amountFcfa === undefined ? dueRemaining : Math.trunc(input.amountFcfa);
+      if (!Number.isFinite(requested) || requested <= 0) {
+        throw new Error('Le montant du paiement doit être plus grand que 0 F.');
+      }
+      if (requested > dueRemaining) {
+        throw new Error(`Le montant dépasse le reste à payer (${dueRemaining} F).`);
+      }
+
+      const breakdown = computeTransparentFeeBreakdown(requested, rule?.aggregatorFeePercentBp ?? 100);
       const now = new Date().toISOString();
       const intent: PaymentIntent = {
         id: `pay_${Date.now()}`,
@@ -137,10 +149,18 @@ export class LocalPaymentAdapter implements PaymentPort {
     }
 
     const inst = await db.installments.get(intent.installmentId);
+    const lease = inst ? await db.leases.get(inst.leaseId) : undefined;
+    const [occupant, space] = await Promise.all([
+      lease ? db.occupants.get(lease.occupantId) : Promise.resolve(undefined),
+      lease ? db.spaces.get(lease.spaceId) : Promise.resolve(undefined),
+    ]);
     if (inst) {
+      const newPaid = addFcfa(inst.paidAmountFcfa, intent.principalFcfa);
+      const effectiveDue = addFcfa(inst.dueAmountFcfa, inst.adjustedAmountFcfa);
+      const remaining = Math.max(0, subtractFcfa(effectiveDue, newPaid));
       await db.installments.update(inst.id, {
-        paidAmountFcfa: addFcfa(inst.paidAmountFcfa, intent.principalFcfa),
-        status: 'PAID',
+        paidAmountFcfa: newPaid,
+        status: remaining > 0 ? 'PARTIAL' : 'PAID',
         version: inst.version + 1,
       });
     }
@@ -152,8 +172,8 @@ export class LocalPaymentAdapter implements PaymentPort {
       receiptNumber,
       paymentIntentId: intent.id,
       installmentId: intent.installmentId,
-      occupantName: intent.payerPhone,
-      spaceCode: intent.installmentId,
+      occupantName: occupant?.fullName ?? intent.payerPhone,
+      spaceCode: space?.code ?? intent.installmentId,
       amountPaidFcfa: intent.principalFcfa,
       feeFcfa: intent.feeFcfa,
       verificationHash: `qr_${intent.idempotencyKey.slice(-8)}`,
@@ -189,6 +209,12 @@ export class LocalPaymentAdapter implements PaymentPort {
     const tenantId = requireTenantId(ctx);
     const items = await db.paymentIntents.where('tenant_id').equals(tenantId).toArray();
     return installmentId ? items.filter((p) => p.installmentId === installmentId) : items;
+  }
+
+  async listReceipts(ctx: ExecutionContext, installmentId?: EntityId): Promise<Receipt[]> {
+    const tenantId = requireTenantId(ctx);
+    const items = await db.receipts.where('tenant_id').equals(tenantId).toArray();
+    return installmentId ? items.filter((r) => r.installmentId === installmentId) : items;
   }
 
   async getReceiptByNumber(receiptNumber: string): Promise<Receipt | null> {

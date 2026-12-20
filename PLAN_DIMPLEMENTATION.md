@@ -1,335 +1,384 @@
-# Plan d’implémentation — Console SaaS, configuration des espaces et annonces
+# Plan d’implémentation — Backoffice d’administration SamaPlace
 
 **Responsable : Amacodou Ndiaye**  
-**Modules concernés :** `src/modules/saas-console/`, `src/modules/institution-setup/`  
-**Périmètre complémentaire proposé :** gestion des annonces propriétaire et vitrine publique.
+**Périmètre :** interface d’administration de la plateforme SamaPlace.  
+**Module principal :** `src/modules/saas-console/` et contrats partagés nécessaires sous `src/core/contracts/`.
 
-Ce document détaille les fonctionnalités et les vues attendues pour le prototype Frontend SamaPlace. Le prototype simule l’inscription et les abonnements : aucun paiement réel ni backend n’est requis en phase 1.
+Ce plan décrit un backoffice moderne, centré sur le pilotage, la configuration et l’administration de la plateforme. Il doit permettre à un administrateur de trouver rapidement une information utile, comprendre l’évolution de l’activité et prendre une décision à partir de données lisibles. Le prototype peut s’appuyer sur les adaptateurs et données de démonstration existants ; aucun paiement réel ni backend de production n’est présumé en phase prototype.
 
-## 1. Objectif du périmètre
+## 1. Objectif
 
-Permettre à l’Administrateur SaaS de piloter les règles générales et les espaces clients, et permettre à chaque propriétaire de créer et configurer son espace sans intervention manuelle. Le propriétaire peut également publier des annonces de locaux qui apparaissent dans la vitrine publique.
+Construire un espace d’administration unique qui réunit :
 
-## 2. Rôles et interfaces concernés
+- un tableau de bord de pilotage avec indicateurs, graphiques, comparaisons temporelles et alertes ;
+- la configuration centralisée de l’offre commerciale et des règles de la plateforme : abonnements, réductions, codes promotionnels, paiements et paramètres dynamiques ;
+- l’administration des comptes, des clients et des accès ;
+- la consultation des événements et journaux d’activité pour comprendre les actions réalisées.
 
-### Administrateur SaaS — console de la plateforme
+L’information importante doit être accessible en peu d’actions. Les vues doivent présenter les chiffres avec leur période, leur unité, leur provenance et leur comparaison, et proposer un accès direct aux listes ou détails qui permettent de les expliquer.
 
-Configure les offres et la durée d’essai, consulte les espaces créés par inscription autonome, suit leur statut et peut suspendre ou réactiver un espace.
+## 2. Périmètre et utilisateurs
 
-### Propriétaire — espace de gestion
+### Administrateur de la plateforme
 
-Configure la structure de ses biens, les règles de loyer, l’encaissement et les membres de son équipe. Il gère également les annonces associées aux locaux.
+Seul rôle couvert par ce plan. Il pilote la performance globale, configure les règles commerciales et opérationnelles, administre les comptes clients et les autorisations, et consulte les traces d’activité selon ses permissions.
 
-### Visiteur — vitrine publique
+### Hors périmètre
 
-Consulte et recherche les annonces publiées. Il peut ouvrir une fiche détaillée et utiliser le moyen de contact configuré pour l’annonce. La vitrine est publique et ne nécessite pas de connexion.
+- Espace propriétaire et configuration métier des biens, locaux, loyers ou équipes des propriétaires.
+- Inscription ou parcours de configuration destiné aux propriétaires.
+- Création, gestion ou publication d’annonces par les propriétaires.
+- Vitrine publique, recherche d’annonces et fiches publiques.
+- Refonte des espaces clients eux-mêmes. Le backoffice peut consulter leur état et gérer leur compte au niveau plateforme, sans devenir leur interface métier.
 
-## 3. Vues détaillées
+## 3. Navigation et organisation de l’espace
 
-Les routes ci-dessous suivent le routeur actuel quand une route existe déjà. Les nouveaux parcours réutilisent les préfixes `/saas` et `/app/:tenant` déjà présents dans `src/app/Router/AppRouter.tsx`.
+Prévoir une navigation persistante, compacte et compréhensible, organisée autour de ces sections :
 
-### A. Console Administrateur SaaS — `saas-console`
+1. **Vue d’ensemble** — `/saas`
+2. **Clients** — `/saas/clients` et `/saas/clients/:clientId`
+3. **Abonnements** — `/saas/subscriptions` et `/saas/plans`
+4. **Promotions** — `/saas/promotions` et `/saas/coupons`
+5. **Paiements** — `/saas/payments` et `/saas/settings/payments`
+6. **Comptes et accès** — `/saas/accounts`, `/saas/roles`, `/saas/permissions`
+7. **Journaux** — `/saas/audit-logs`
+8. **Paramètres de plateforme** — `/saas/settings`
 
-#### A1. Tableau de bord plateforme — `/saas`
+Les chemins sont une proposition à aligner sur le routeur existant. Les pages partagent une recherche globale ou des accès rapides quand cela facilite les tâches fréquentes. Les filtres, périodes et actions importantes restent visibles sans encombrer la navigation.
 
-- Afficher le nombre d’espaces en essai, actifs, expirés et suspendus.
-- Résumer les abonnements arrivant à expiration et les inscriptions récentes.
-- Fournir des accès directs aux espaces, aux offres et aux réglages de l’essai.
-- Prévoir les états chargement, vide et erreur.
+### Routes d’administration déjà en place
 
-#### A2. Catalogue des abonnements — `/saas/plans`
+- `/saas` — vue d’ensemble et indicateurs de la plateforme.
+- `/saas/tenants` et `/saas/tenants/:tenantId` — liste, recherche et détail des clients.
+- `/saas/subscriptions` et `/saas/plans` — liste globale des abonnements, catalogue et configuration des offres.
+- `/saas/promotions` — promotions et codes promotionnels.
+- `/saas/payments` et `/saas/settings/payments` — transactions de démonstration et règles de paiement.
+- `/saas/accounts`, `/saas/roles` et `/saas/permissions` — comptes opérateurs, rôles et référentiel des permissions.
+- `/saas/audit-logs` — explorateur de journaux en lecture seule.
+- `/saas/settings` et `/saas/settings/trial` — paramètres dynamiques de plateforme et période d’essai.
 
-- Lister les offres avec nom, prix indicatif, durée, limites et statut publié/brouillon.
-- Créer ou modifier une offre : description, prix affiché, périodicité, nombre maximal de locaux et d’utilisateurs, fonctionnalités incluses.
-- Activer/désactiver une offre pour les nouvelles inscriptions.
-- Afficher une confirmation avant désactivation si des espaces utilisent déjà cette offre.
-- Dans le prototype, les prix sont informatifs et ne déclenchent aucun paiement.
+Les liens de navigation non autorisés pour l’opérateur ne doivent pas être exposés comme actifs.
 
-#### A3. Réglages de l’essai gratuit — `/saas/settings/trial`
+## 4. Vues et fonctionnalités
 
-- Définir la durée de l’essai en jours et les fonctionnalités accessibles pendant l’essai.
-- Définir l’offre proposée par défaut pendant l’essai, si applicable.
-- Montrer un aperçu du message et de la date d’expiration calculée pour une inscription fictive.
-- Enregistrer la configuration simulée et afficher un retour de succès.
+### A. Tableau de bord de pilotage — `/saas`
 
-#### A4. Liste des espaces clients — `/saas/tenants` (route existante)
+- Afficher les KPI de la période choisie : chiffre d’affaires, clients actifs, nouveaux clients, abonnements actifs, renouvellements, résiliations et taux de renouvellement.
+- Comparer chaque indicateur à la période précédente équivalente et, si les données le permettent, à la même période de l’année précédente. Montrer la variation en valeur et en pourcentage.
+- Proposer les périodes courantes (7 jours, 30 jours, mois, trimestre, année) et une plage personnalisée ; indiquer clairement le fuseau horaire et la date de dernière mise à jour.
+- Visualiser l’évolution du chiffre d’affaires, des clients et des abonnements avec des graphiques adaptés, légendes, unités et infobulles accessibles.
+- Présenter les abonnements/offres les plus souscrits, leur part du total, les tendances de souscription et les échéances à venir.
+- Afficher des alertes exploitables : baisse inhabituelle, paiements échoués, renouvellements à risque, offre proche d’une limite ou promotion qui arrive à expiration, lorsque ces données existent.
+- Permettre d’ouvrir la liste filtrée correspondant à un KPI, une alerte ou un segment de graphique.
+- Inclure des états de chargement, absence de données, erreur et données incomplètes ; ne jamais présenter une absence comme un chiffre nul sans l’indiquer.
 
-- Rechercher et filtrer par nom, propriétaire, offre et statut : essai, actif, expiré, suspendu.
-- Afficher nom de l’espace, propriétaire, date de création, offre et date de fin d’essai/abonnement.
-- Ouvrir le détail d’un espace.
-- Suspendre ou réactiver un espace avec confirmation et motif facultatif.
-- La suspension bloque l’accès à l’espace dans le prototype sans supprimer ses données.
+### B. Clients et abonnements — `/saas/clients`, `/saas/clients/:clientId`, `/saas/subscriptions`
 
-#### A5. Détail d’un espace — `/saas/tenants/:tenantId`
+- Rechercher les clients par nom, identifiant, téléphone ou courriel, puis filtrer par statut, offre, période d’inscription et état de paiement.
+- Afficher les informations utiles au support : date de création, statut du compte, abonnement courant, historique des changements, paiements/règlements associés et activité récente autorisée.
+- Ouvrir une fiche client avec une chronologie synthétique et des actions d’administration soumises aux permissions.
+- Lister les abonnements avec offre, montant, cycle, statut, prochaine échéance et client associé ; filtrer et trier les résultats.
+- Permettre les actions plateforme prévues par les règles métier (par exemple suspendre/réactiver un compte ou ajuster un abonnement), avec confirmation, motif et journalisation.
+- Afficher clairement les conséquences d’une action et ne supprimer aucune donnée par une action de suspension.
 
-- Afficher les informations de l’espace, son propriétaire, son offre et son statut.
-- Afficher la chronologie d’inscription, d’essai, de changement d’offre et de suspension.
-- Permettre le changement d’offre simulé, la suspension et la réactivation.
-- Ne pas donner à l’Admin un accès implicite aux données privées de gestion du propriétaire.
+### C. Catalogue et règles d’abonnement — `/saas/plans`, `/saas/subscriptions`
 
-### B. Inscription et configuration initiale du propriétaire — `institution-setup` et intégration applicative
+- Créer et modifier les offres : nom, description, prix, devise, périodicité, limites, fonctionnalités incluses et disponibilité.
+- Gérer les statuts brouillon, actif et archivé ; confirmer avant désactivation et signaler les abonnements concernés.
+- Configurer la durée d’essai, l’offre de référence, les conditions d’éligibilité et les fonctionnalités accessibles pendant l’essai.
+- Définir les règles de renouvellement, de changement d’offre, de prorata ou de période de grâce si elles sont supportées par les contrats existants.
+- Afficher un aperçu des changements avant leur enregistrement et leur date d’entrée en vigueur.
 
-#### B1. Inscription autonome et choix d’offre — `/register`
+### D. Réductions et codes promotionnels — `/saas/promotions`, `/saas/coupons`
+
+- Créer des réductions à montant fixe ou en pourcentage, avec période de validité, durée d’application et conditions d’éligibilité.
+- Créer des codes promotionnels avec unicité, nombre maximal d’utilisations, limite par client, dates d’activation et offres concernées.
+- Lister les promotions avec statut, dates, utilisations, clients concernés et valeur accordée.
+- Prévisualiser le calcul d’un prix après réduction et valider les combinaisons incompatibles.
+- Activer, mettre en pause ou clôturer une promotion avec confirmation et historique de modification.
 
-- Présenter les offres publiées par l’Admin et la durée d’essai.
-- Recueillir les informations du propriétaire et le nom de l’espace.
-- Valider les champs et afficher les erreurs près des champs concernés.
-- Au clic de validation, simuler la création du compte, de l’espace et de l’abonnement/essai.
-- Afficher une confirmation et diriger le propriétaire vers la configuration initiale.
-- L’authentification réelle et la facturation sont hors du prototype ; utiliser les mécanismes de démonstration existants.
+### E. Paiements — `/saas/payments`, `/saas/settings/payments`
 
-#### B2. Démarrage de l’espace — `/app/:tenant/setup` (route existante)
+- Consulter les transactions avec statut, montant, devise, date, client, abonnement et moyen de paiement lorsque disponible.
+- Filtrer les paiements réussis, en attente, échoués, remboursés ou contestés ; accéder à une vue de détail et à leur historique.
+- Configurer les moyens de paiement activés, les paramètres d’intégration disponibles, les frais, les règles de remboursement et les notifications liées au paiement.
+- Distinguer les données simulées des opérations réelles ; toute action financière réelle nécessite un parcours explicite et traçable lorsqu’elle existera.
+- Ne pas exposer de données de paiement sensibles dans les listes, journaux ou exports.
+
+### F. Comptes, rôles et permissions — `/saas/accounts`, `/saas/roles`, `/saas/permissions`
+
+- Rechercher et administrer les comptes d’administration : identité, statut, rôle, dernière activité et méthode d’accès selon les données disponibles.
+- Créer/modifier des rôles à partir de permissions explicites, avec aperçu des capacités accordées.
+- Présenter les permissions par domaine fonctionnel (pilotage, clients, abonnements, promotions, paiements, comptes, journaux, paramètres).
+- Appliquer le principe du moindre privilège et empêcher qu’un administrateur retire sa dernière permission d’administration ou se verrouille hors du système.
+- Confirmer et journaliser les changements de rôle, désactivations et réactivations de compte.
+- Les contrôles d’accès doivent être appliqués par les cas d’usage/guards et pas seulement en masquant des boutons dans l’interface.
+
+### G. Journaux d’activité — `/saas/audit-logs`
+
+- Afficher une chronologie filtrable par période, acteur, type d’action, domaine, cible et résultat.
+- Enregistrer les actions sensibles : connexion pertinente, changement de configuration, modification d’offre ou promotion, action sur un client, changement de rôle/permission et opération liée à un paiement.
+- Pour chaque événement, présenter acteur, action, date, cible, résultat et motif éventuel ; fournir un détail lisible des champs modifiés sans enregistrer de secrets.
+- Prévoir pagination et conservation cohérente avec la politique de la plateforme ; toute exportation doit respecter les permissions.
+- Les journaux sont consultables mais non modifiables depuis le backoffice.
 
-- Afficher une liste de configuration avec progression : biens, règles de loyer, encaissement, équipe.
-- Permettre de reprendre plus tard et indiquer les éléments requis avant activation des paiements simulés.
-- Expliquer clairement l’état de l’essai ou de l’offre choisie.
+### H. Paramètres dynamiques de plateforme — `/saas/settings`
+
+- Administrer les paramètres modifiables sans déploiement : devise et formats d’affichage, coordonnées et identité de plateforme, règles d’essai, notifications, options disponibles et valeurs par défaut.
+- Regrouper les réglages par thème avec recherche, description, valeur courante et date de modification.
+- Valider types, plages et dépendances ; afficher un aperçu et demander confirmation pour les paramètres à fort impact.
+- Enregistrer l’auteur, l’ancienne et la nouvelle valeur dans le journal d’audit, en excluant les secrets.
+- Les clés et secrets d’intégration ne doivent pas être révélés après saisie ; leur stockage de production relève du backend sécurisé.
 
-### C. Configuration des biens — `institution-setup`
+## 5. Principes de données et d’indicateurs
+
+- Chaque KPI définit son nom, sa formule, son unité, sa période, son fuseau horaire, sa source et sa règle d’inclusion/exclusion.
+- Le chiffre d’affaires doit distinguer clairement montants facturés, encaissés, remboursés et en attente. Ne pas les agréger sous un libellé ambigu.
+- Les comparaisons utilisent des périodes équivalentes et signalent les périodes partielles ou les données manquantes.
+- Les graphiques et tableaux proviennent d’un même jeu de données cohérent ; cliquer sur un segment ouvre une liste qui explique le total.
+- Les contrats domaine restent sans dépendance UI. Les vues consomment les ports de `src/core/contracts/` et les adaptateurs configurés par le projet.
+- Les données de démonstration doivent couvrir plusieurs mois, différents statuts et cas limites afin de rendre les comparaisons utiles.
 
-#### C1. Vue d’ensemble des biens — `/app/:tenant/properties`
+### Définitions des KPI (ISSUE-03)
 
-- Présenter l’arborescence **Sites → Zones → Locaux** et les compteurs par statut.
-- Rechercher et filtrer les locaux par site, zone et statut : disponible, occupé, en travaux.
-- Proposer la création d’un site, d’une zone ou d’un local, et les actions modifier/archiver.
-- Afficher pour chaque local son nom/référence, type, statut et loyer courant.
-- Prévoir état vide avec un appel à créer le premier site.
+- **Convention temporelle :** utiliser `Africa/Dakar` comme fuseau par défaut et stocker les instants en ISO 8601. Toutes les périodes sont semi-ouvertes `[début, fin)` : l’instant de début est inclus et celui de fin exclu. Les intervalles personnalisés suivent la même règle.
+- **Comparaison :** comparer par défaut à l’intervalle immédiatement précédent de même durée. Pour une période en cours, comparer la partie écoulée à la même durée précédente et afficher le caractère partiel. Un taux de variation est indisponible si la valeur précédente vaut zéro ; ne pas afficher l’infini ni fabriquer un pourcentage.
+- **Facturé :** somme des montants dus dont la date d’émission tombe dans la période. **Encaissé brut :** somme des transactions `SUCCEEDED` selon `settledAt`. **Remboursé :** somme des remboursements selon `refundedAt`. **Encaissé net :** encaissé brut moins remboursements. Les transactions `PENDING` sont affichées à part ; `FAILED` et `DISPUTED` ne sont pas des encaissements. Devise de calcul XOF, affichage FCFA.
+- **Clients actifs :** nombre de comptes client au statut actif à la date `asOf` ; **nouveaux clients :** comptes dont `createdAt` tombe dans l’intervalle. Ces métriques décrivent les comptes et ne sont pas déduites de l’état d’abonnement.
+- **Abonnements actifs :** souscriptions actives à `asOf` dont `startsAt <= asOf` et dont `endsAt` est nul ou postérieur à `asOf`. Les essais sont comptés séparément. **Offres populaires :** répartition des souscriptions actives par offre à `asOf` ; afficher les essais séparément si la vue les inclut.
+- **Renouvellements et résiliations :** compter les événements métier horodatés dans l’intervalle, une fois chacun. Un état courant seul ne permet pas de reconstruire ces événements historiques ; tant que leur source n’existe pas, la valeur doit être indisponible ou partielle, jamais zéro par défaut.
+- **Disponibilité :** `AVAILABLE` indique une mesure complète, `PARTIAL` une couverture incomplète et `UNAVAILABLE` l’absence de source fiable. Une valeur nulle signifie inconnue/indisponible ; zéro signifie une mesure disponible sans occurrence. Propager cette distinction aux KPI, séries et comparaisons.
 
-#### C2. Formulaire de site, zone ou local — panneau ou route dédiée
+### Contrats et ports d’administration (ISSUE-02)
 
-- Champs adaptés à l’entité : nom, référence, adresse/localisation, type et statut.
-- Pour un local : loyer de référence et date d’effet ; conserver les changements de prix dans un historique.
-- Valider les champs requis et prévenir les références dupliquées dans le même espace.
-- Demander confirmation avant archivage d’un élément déjà utilisé.
+Les contrats de domaine sont regroupés dans `src/core/contracts/domain-types/` et les ports dans `src/core/contracts/ports/`. Les adaptateurs sont à raccorder dans les issues de réalisation ; la présence d’un port ne signifie pas qu’une source réelle existe.
 
-#### C3. Import CSV/Excel — `/app/:tenant/setup/import`
+| Vue / domaine | Contrat réutilisé ou port dédié | État |
+|---|---|---|
+| Clients | `TenantPort` | Port existant réutilisé |
+| Offres, essais, souscriptions | `SubscriptionAdminPort` | Port existant réutilisé |
+| Pilotage et graphiques | `PlatformAnalyticsPort` | Port défini ; adapter dans les issues dashboard |
+| Promotions et codes | `PlatformPromotionAdminPort` | Port défini ; adapter dans ISSUE-10 |
+| Transactions et règles de paiement plateforme | `PlatformPaymentAdminPort` | Port défini ; adapter dans ISSUE-11/12 |
+| Comptes administrateurs | `PlatformAccountAdminPort` | Port défini ; adapter dans ISSUE-13 |
+| Rôles, permissions, affectations | `PlatformAccessControlPort` | Port défini ; adapter dans ISSUE-14 |
+| Paramètres dynamiques | `PlatformSettingsPort` | Port défini ; adapter dans ISSUE-15 |
+| Audit plateforme | `PlatformAuditPort` | Port append-only défini ; adapter dans ISSUE-16/17 |
 
-- Choisir ou déposer un fichier et afficher les formats acceptés.
-- Mapper les colonnes disponibles vers les champs attendus.
-- Présenter un aperçu des lignes, le nombre de créations possibles, les doublons et les erreurs avec leur raison.
-- Permettre de corriger les correspondances ou d’ignorer les lignes invalides avant validation.
-- Confirmer l’import et afficher son résumé. Les données restent dans le stockage local du prototype.
+Les unions de statuts et la disponibilité des métriques sont définies avec les modèles associés. Le modèle de paiement plateforme est une projection sans secret de fournisseur ; `PaymentPort` reste réservé aux paiements métier tenant-scoped. Les clients et souscriptions administrés conservent ainsi leurs contrats déjà existants.
 
-#### C4. Règles de loyer et frais — `/app/:tenant/settings/rent`
+## 6. Découpage technique suggéré
 
-- Régler le jour d’échéance, le délai de tolérance et les frais Mobile Money simulés.
-- Afficher un exemple de calcul mis à jour à chaque changement.
-- Valider les plages acceptées et demander confirmation avant d’enregistrer.
+1. Inventorier les routes, contrats, adaptateurs et vues d’administration déjà présentes ; conserver les éléments réutilisables et retirer de ce périmètre les parcours propriétaires et annonces.
+2. Définir les contrats d’indicateurs, clients, abonnements, promotions, paiements, comptes, rôles, permissions, paramètres et événements d’audit.
+3. Mettre en place la navigation du backoffice et ses contrôles d’accès par permission.
+4. Construire les vues d’administration et de configuration avec des états cohérents et des composants partagés.
+5. Alimenter le tableau de bord par des agrégations réutilisables et des données de démonstration couvrant plusieurs périodes.
+6. Ajouter la journalisation des mutations administratives et les vues de consultation des journaux.
+7. Harmoniser les vues avec `@shared/design-system`, les conventions d’architecture et les dictionnaires de langue existants.
 
-#### C5. Compte d’encaissement — `/app/:tenant/settings/payouts`
+Les échanges entre modules passent par les contrats sous `src/core/contracts/`. Les vues utilisent les composants et tokens de `@shared/design-system`.
 
-- Choisir le type de compte et saisir les informations nécessaires dans le prototype.
-- Simuler une double vérification et afficher explicitement son état.
-- Montrer une checklist de configuration et signaler que les paiements simulés restent désactivés tant que les étapes requises ne sont pas terminées.
-- Masquer les informations sensibles après enregistrement.
+## 7. Critères d’acceptation
 
-#### C6. Équipe — `/app/:tenant/settings/team`
+- L’administrateur retrouve rapidement le chiffre d’affaires, le nombre de clients, les abonnements actifs et les offres les plus demandées.
+- Les KPI peuvent être filtrés par période et comparés à une période précédente équivalente ; formule, unité et fraîcheur des données sont compréhensibles.
+- Les graphiques, tableaux et alertes permettent d’ouvrir les données détaillées qui composent leurs résultats.
+- Les offres, essais, réductions, codes promotionnels, paiements et paramètres dynamiques peuvent être consultés et configurés selon les règles définies.
+- Les comptes clients et administrateurs, rôles et permissions peuvent être administrés avec des validations, confirmations et protections contre le verrouillage.
+- Les actions sensibles sont consignées et consultables dans des journaux filtrables, sans secret ni donnée de paiement sensible.
+- Les permissions sont appliquées aux actions et aux données, pas seulement à l’affichage de l’interface.
+- Les pages sont utilisables sur petit écran et au clavier, avec états de chargement, vide, erreur et données indisponibles adaptés.
+- Le prototype n’effectue aucune opération financière réelle ; les données et mutations simulées sont identifiées comme telles.
 
-- Lister les membres, leur numéro, leur rôle et leur statut d’invitation.
-- Inviter un comptable et simuler l’envoi de l’invitation.
-- Révoquer un accès après confirmation.
-- Le contrôle d’accès effectif s’appuie sur les rôles fournis par le socle partagé.
+## 8. Hors périmètre prototype
 
-### D. Publications du propriétaire et vitrine publique — fonctionnalité ajoutée
+- Traitement de paiements, remboursements ou versements réels.
+- Garanties de sécurité de production, gestion réelle des secrets ou conformité comptable/juridique.
+- Interface métier des propriétaires, configuration de leurs biens et équipe, annonces et vitrine publique.
+- Collecte de données analytiques non présentes dans les contrats ou adaptateurs actuels.
 
-#### D1. Liste des annonces — `/app/:tenant/listings`
+Ces sujets pourront être raccordés ultérieurement aux contrats et services sécurisés appropriés.
 
-- Lister les annonces avec photo de couverture, titre, local associé, date de mise à jour et statut : brouillon, publiée, retirée.
-- Rechercher/filtrer par statut et local.
-- Actions : créer, modifier, prévisualiser, publier, retirer de la vitrine.
-- Indiquer clairement lorsqu’un local n’est pas disponible ou ne peut pas être associé à une nouvelle annonce.
+## 9. Backlog d’issues
 
-#### D2. Création et modification d’annonce — `/app/:tenant/listings/new` et `/app/:tenant/listings/:listingId/edit`
+Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués terminés dans l’ancien plan ne sont pas automatiquement considérés terminés ici lorsque le besoin a changé ou s’est élargi.
 
-- Associer l’annonce à un local du propriétaire.
-- Saisir titre, description, type de bien, localisation affichable, prix/loyer demandé, conditions, moyen de contact et disponibilité.
-- Ajouter une ou plusieurs photos avec aperçu, suppression et ordre de présentation. Compresser les images côté client si l’utilitaire partagé convient.
-- Prévisualiser l’annonce telle qu’elle apparaîtra dans la vitrine.
-- Enregistrer en brouillon ou publier après validation des champs requis.
-- Empêcher d’exposer les données privées du locataire, les informations d’encaissement ou l’adresse précise si le propriétaire ne l’a pas choisie pour affichage.
+### Étape 0 — Cadrage du backoffice
 
-#### D3. Vitrine publique — `/annonces`
+- [x] **ISSUE-01 — Cartographier et recentrer le périmètre Admin**
+  Relever les routes et fonctionnalités existantes de la console, puis documenter celles qui restent dans le backoffice.  
+  **Terminé quand :** les routes existantes sont distinguées des routes planifiées, la navigation Admin est définie et les parcours propriétaire/vitrine restent explicitement hors du périmètre Admin.
 
-- Présenter les annonces publiées uniquement, sous forme de cartes lisibles sur mobile.
-- Rechercher par texte et filtrer au minimum par type de bien et zone/localité ; afficher le prix et le statut de disponibilité.
-- Prévoir états chargement, absence de résultat et erreur, ainsi qu’une pagination ou un chargement progressif adapté au prototype.
-- Chaque carte mène à la fiche publique de l’annonce.
+- [x] **ISSUE-02 — Définir les contrats d’administration**
+  Définir les contrats sans dépendance UI pour KPI, clients, souscriptions, promotions, paiements, comptes, rôles, permissions, paramètres et audit.  
+  **Terminé quand :** chaque vue prévue dispose d’un port/adaptateur identifié et les statuts métier sont documentés.
 
-#### D4. Détail public d’annonce — `/annonces/:slug`
+- [x] **ISSUE-03 — Définir les formules et périodes des KPI**
+  Documenter les définitions de chiffre d’affaires, clients, souscriptions, renouvellements, résiliations et comparaisons.  
+  **Terminé quand :** unités, périodes, fuseau, règles d’inclusion et états de données manquantes sont spécifiés.
 
-- Afficher photos, titre, description, prix, localisation publique, caractéristiques et disponibilité.
-- Proposer un contact (appel ou WhatsApp simulé/affiché selon le choix produit), sans exposer de données non destinées au public.
-- Si l’annonce est retirée ou le local n’est plus disponible, afficher un état clair et ne pas la présenter comme une offre active.
+### Étape 1 — Pilotage et analyse
 
-La vitrine est servie par les routes publiques `/annonces` et `/annonces/:slug` de l’application principale (`index.html`), avec chargement différé de ses pages. Elle reste séparée de `public-lite.html` et `src/public-lite/`, qui gardent le parcours Express de paiement et de vérification des reçus sous 150 Ko. Ainsi, la vitrine peut utiliser ses propres vues sans augmenter le bundle Express.
+- [x] **ISSUE-04 — Construire le tableau de bord exécutif**
+  Présenter les KPI principaux, périodes, comparaisons, fraîcheur des données et états de page.  
+  **Terminé quand :** l’administrateur peut comprendre la performance globale et la variation de chaque indicateur.
 
-## 4. Modèles de données indicatifs
+- [x] **ISSUE-05 — Ajouter graphiques et analyses d’abonnement**
+  Visualiser l’évolution du chiffre d’affaires, des clients et souscriptions, ainsi que les offres les plus sollicitées.  
+  **Terminé quand :** légendes, unités, infobulles et filtres de période sont disponibles et lisibles.
 
-Les types définitifs doivent suivre les contrats du projet et rester isolés par espace client.
+- [x] **ISSUE-06 — Relier les indicateurs aux données détaillées**  
+  Les indicateurs d’abonnements et d’essais ainsi que les segments d’état du tableau de bord ouvrent la liste clients avec le statut correspondant. La page accepte aussi le filtre d’offre (`planId`) dans l’URL pour les analyses par offre.  
+  **Terminé quand :** l’utilisateur peut retrouver les enregistrements qui expliquent un chiffre agrégé.
 
-- **Plan** : `id`, `name`, `description`, `priceDisplay`, `billingPeriod`, `limits`, `features`, `status`.
-- **TrialPolicy** : `durationDays`, `defaultPlanId`, `enabledFeatures`.
-- **Tenant/Space** : `id`, `name`, `owner`, `planId`, `status`, `createdAt`, `trialEndsAt`, `suspendedAt`.
-- **Property hierarchy** : site, zone, local, avec `tenantId`, références, statut et historique de prix.
-- **Listing** : `id`, `tenantId`, `propertyId`, `title`, `description`, `publicLocation`, `price`, `photos`, `contact`, `status`, `publishedAt`, `updatedAt`.
+- [x] **ISSUE-07 — Préparer les données de démonstration analytiques**
+  Fournir plusieurs périodes et des scénarios de hausse, baisse, échec et échéance.  
+  **Terminé quand :** les comparaisons montrent des tendances cohérentes et les données simulées sont identifiées.
 
-Les annonces publiques ne renvoient que les champs explicitement destinés à la publication. Toute lecture ou modification privée doit être filtrée par espace client conformément au tenant guard.
+### Étape 2 — Clients, abonnements et revenus
 
-## 5. Découpage technique suggéré
+- [x] **ISSUE-08 — Administrer les clients**  
+  Recherche, filtres par statut et offre, liste et fiche client disponibles. Suspension/réactivation confirmée, motif obligatoire pour suspendre, données conservées et historique de souscription consultable.  
+  **Terminé quand :** les actions sont confirmées, motivées si nécessaire et journalisées.
 
-1. Définir les types et cas d’usage des offres, de la politique d’essai, des espaces, des biens et des annonces.
-2. Étendre `saas-console` pour gérer les offres, la politique d’essai, la liste et le détail des espaces.
-3. Construire le parcours simulé d’inscription et création automatique d’espace, en coordination avec `auth` et `app` pour les routes et le rôle.
-4. Étendre `institution-setup` pour l’arborescence de biens, l’import, les réglages d’encaissement, les loyers et l’équipe.
-5. Ajouter la gestion propriétaire des annonces et un contrat de lecture publique minimal.
-6. Construire la vitrine et les fiches publiques sans coupler leurs composants au module privé. Valider avec le mainteneur l’emplacement d’entrée publique et son budget.
-7. Préparer les dictionnaires français/wolof et les jeux de données de démonstration pour chaque vue.
+- [x] **ISSUE-09 — Gérer les abonnements et le catalogue d’offres**  
+  Le catalogue valide les prix et limites, gère les statuts et la période d’essai. Un aperçu confirmé présente les valeurs avant enregistrement et précise l’impact sur les souscriptions existantes ; l’archivage et le changement d’offre affichent aussi leurs conséquences.  
+  **Terminé quand :** les validations, aperçus et conséquences sur les clients existants sont visibles.
 
-Les échanges avec les autres modules passent par des contrats sous `src/core/contracts/`; aucun import direct d’un module métier vers un autre. Les vues utilisent les composants et tokens de `@shared/design-system`.
+- [x] **ISSUE-10 — Gérer réductions et codes promotionnels**  
+  Créer, modifier, activer et clôturer des promotions avec conditions et limites d’utilisation.  
+  **Terminé quand :** le calcul de prix remisé est prévisualisé et les usages sont consultables.
 
-## 6. Critères d’acceptation du prototype
+- [x] **ISSUE-11 — Consulter les paiements**  
+  Construire la liste filtrable et le détail des transactions disponibles.  
+  **Terminé quand :** statuts, montants, devise et liens client/abonnement sont présentés sans données sensibles.
 
-- L’Admin peut simuler la configuration des offres et de la durée d’essai.
-- Un visiteur peut choisir une offre, renseigner ses informations et obtenir un espace de démonstration sans création manuelle par l’Admin.
-- L’Admin peut retrouver cet espace, consulter son statut et simuler sa suspension/réactivation sans effacer les données.
-- Le propriétaire peut créer et organiser sites, zones et locaux, simuler l’import et modifier ses réglages.
-- Le propriétaire peut créer une annonce liée à un local, la prévisualiser, la publier et la retirer.
-- La vitrine publique montre les annonces publiées et ses fiches n’exposent que les informations explicitement publiques.
-- Les vues sont utilisables sur petit écran, accessibles au clavier, et disposent d’états vide/erreur/chargement pertinents.
-- Toutes les mutations du prototype sont simulées et persistées localement selon les adaptateurs existants ; aucun paiement réel n’est effectué.
+- [x] **ISSUE-12 — Configurer les règles de paiement**  
+  Gérer les options et paramètres supportés par le prototype.  
+  **Terminé quand :** les réglages sont validés, leur état simulé/réel est explicite et les changements sensibles sont audités.
 
-## 7. Hors périmètre de la phase prototype
+### Étape 3 — Comptes et contrôle d’accès
 
-- Encaissement réel des abonnements, renouvellement bancaire et facturation légale.
-- Envoi réel de SMS, invitations ou messages WhatsApp.
-- Backend, modération automatisée, géolocalisation précise ou publication sur des plateformes externes.
-- Garantie de sécurité d’une authentification de production ou stockage réel de données bancaires.
+- [x] **ISSUE-13 — Administrer les comptes de plateforme**  
+  Lister, rechercher, activer/désactiver les comptes et consulter leur activité utile.  
+  **Terminé quand :** les actions respectent les autorisations et sont consignées.
 
-Ces éléments pourront être raccordés lors de la phase backend, en conservant les contrats et adaptateurs du prototype.
+- [x] **ISSUE-14 — Gérer les rôles et permissions**  
+  Créer des rôles, associer des permissions par domaine et appliquer les guards associés.  
+  **Terminé quand :** les permissions limitent réellement les cas d’usage et aucun administrateur ne peut supprimer le dernier accès d’administration.
 
-## 8. Backlog d’issues à cocher
+### Étape 4 — Configuration dynamique et audit
 
-Traiter les issues dans l’ordre proposé. Une issue est terminée lorsque ses critères de fin sont satisfaits et que son parcours fonctionne avec les données de démonstration. Les issues marquées **coordination** nécessitent un accord avec le développeur responsable du socle, de l’authentification ou de la route publique.
+- [x] **ISSUE-15 — Construire les paramètres dynamiques**  
+  Regrouper les réglages de plateforme, valider les valeurs et présenter un aperçu avant sauvegarde.  
+  **Terminé quand :** l’auteur et la date des changements sont enregistrés et les valeurs sensibles restent masquées.
 
-### Étape 0 — Cadrage et contrats
+- [x] **ISSUE-16 — Enregistrer les événements d’audit**  
+  Journaliser les mutations administratives sensibles avec acteur, cible, date, résultat et motif.  
+  **Terminé quand :** les secrets et données sensibles sont exclus et les événements ne peuvent pas être modifiés depuis l’interface.
 
-- [x] **ISSUE-01 — Confirmer les parcours et les routes**
-  Conserver `/saas/tenants` pour la liste d’espaces déjà présente, utiliser `/saas` pour le nouveau tableau de bord, garder `/app/:tenant/setup` et servir `/annonces` ainsi que `/annonces/:slug` depuis l’application principale. La vitrine ne partage pas l’entrée `public-lite.html` d’Express.
-  **Terminé quand :** les routes existantes sont respectées, les nouveaux chemins sont documentés et la vitrine est séparée du bundle Express.
+- [x] **ISSUE-17 — Construire l’explorateur de journaux**  
+  Ajouter recherche, filtres, pagination et détail d’événement.  
+  **Terminé quand :** un administrateur autorisé peut retracer les actions selon les filtres disponibles.
 
-- [x] **ISSUE-02 — Définir les types métier et les statuts**
-  Définir `SubscriptionPlan`, `TrialPolicy`, `TenantSubscription`, `SpacePriceHistoryEntry`, `Listing` et sa projection `PublicListing` dans les contrats domaine partagés. Les types existants `Tenant`, `Site`, `Zone` et `Space` restent la base des espaces et des biens.
-  **Terminé quand :** les types n’ont pas de dépendance UI, les statuts sont documentés et la projection publique ne contient ni identifiant d’espace ni identifiant de local.
+### Étape 5 — Finition et intégration
 
-- [x] **ISSUE-03 — Définir les contrats et les frontières entre modules** *(coordination)*
-  Publier les ports de gestion des abonnements, d’inscription autonome et de gestion/lecture publique des annonces dans `src/core/contracts/ports/`. L’inscription est un cas d’usage unique qui renvoie le propriétaire, son espace et sa souscription ; la vitrine ne reçoit que `PublicListing`, jamais le modèle privé `Listing`.
-  **Terminé quand :** les contrats sont publiés dans `src/core/contracts/`, les frontières inter-modules sont explicites et les adaptateurs peuvent être branchés sans import direct entre modules métier.
+- [x] **ISSUE-18 — Harmoniser navigation, accessibilité et états**  
+  Aligner les pages sur le design system et assurer clavier, focus, contraste, adaptation mobile et états d’interface.  
+  **Terminé quand :** les parcours principaux sont cohérents et utilisables dans les tailles d’écran visées.
 
-- [x] **ISSUE-04 — Préparer persistance locale et jeux de démonstration**
-  Ajouter les tables IndexedDB pour plans, politique d’essai, souscriptions, historique des prix et annonces ; faire évoluer le seed marker pour initialiser les nouvelles données sans effacer les anciennes ; ajouter des exemples d’offres, d’essai, d’espace disponible et d’annonce publiée/brouillon.
-  **Terminé quand :** les nouveaux modèles ont des tables indexées par espace lorsque nécessaire et les seeds sont rejouables sans doublons.
+- [x] **ISSUE-19 — Préparer la revue d’intégration Admin**  
+  Documenter routes, contrats, adaptateurs, données de démonstration, permissions et décisions de configuration.  
+  **Terminé quand :** le périmètre d’administration est relisible et prêt à être raccordé aux services disponibles.
 
-### Étape 1 — Administration des offres et de l’essai
+### Étape 6 — Correctifs et mise en conformité (audit du backoffice)
 
-- [x] **ISSUE-05 — Afficher le tableau de bord Admin**
-  Construire `/saas` avec les compteurs d’espaces par statut, les inscriptions récentes, les échéances proches et les raccourcis vers les offres et l’essai.
-  **Terminé quand :** les indicateurs s’appuient sur les souscriptions locales et les états vide/chargement/erreur sont prévus.
+Les incohérences ci-dessous ont été relevées lors de l’audit du code existant par rapport aux sections 3 à 7 du présent plan et doivent être corrigées une à une :
 
-- [x] **ISSUE-06 — Lister et gérer les offres**
-  Construire `/saas/plans` avec liste des offres, formulaire de création/modification, périodes mensuelle/annuelle et statuts brouillon/publié/désactivé. Confirmer la désactivation et signaler les espaces qui utilisent encore l’offre.
-  **Terminé quand :** les offres sont persistées localement, les validations de prix et quotas sont appliquées et une offre désactivée est exclue des offres actives.
+- [x] **ISSUE-20 — Corriger le câblage de `savePlan` et les erreurs TypeScript bloquantes**  
+  Exposer `savePlan` dans `useSaasTenants.ts` (crash runtime actuel sur `SaasPlansPage`), corriger les erreurs TS du backoffice (`SaasPaymentSettingsPage`, `SaasRolesPage`, `SaasPaymentsPage`, `SaasPromotionsPage`, `SaasConsolePage`, `local-payment-admin.adapter.ts`, `AppShell.tsx`) ainsi que les erreurs bloquantes hors module (`seed-loader/index.ts`, `SpacesImportPage.tsx`).  
+  **Terminé quand :** `npm run typecheck` et `npm run build` réussissent sans erreur et la création/édition/désactivation d’offre fonctionne.
 
-- [x] **ISSUE-07 — Configurer la durée et les règles d’essai**
-  Construire `/saas/settings/trial` avec activation, durée, offre de référence, fonctionnalités disponibles et aperçu de date de fin.
-  **Terminé quand :** les règles sont validées et persistées dans la politique locale de la plateforme.
+- [x] **ISSUE-21 — Raccorder `PlatformAnalyticsPort` et aligner les KPI du tableau de bord (`/saas`)**  
+  Implémenter un adaptateur `PlatformAnalyticsPort` consommé par `SaasConsolePage`, ajouter les périodes `7j`, `30j`, `mois`, `trimestre`, `année` et plage personnalisée, afficher le fuseau `Africa/Dakar` et la date de mise à jour, distinguer facturé / encaissé brut / remboursé / encaissé net / en attente, calculer renouvellements, résiliations, taux de renouvellement et comparaison N-1 avec `AVAILABLE`/`PARTIAL`/`UNAVAILABLE` (`null` vs `0`), compléter les alertes exploitables et activer le drill-down depuis les graphiques et offres populaires (`?planId=...`).  
+  **Terminé quand :** tous les KPI, périodes, alertes et liens vers les listes filtrées respectent les définitions de la section 5.
 
-### Étape 2 — Inscription autonome et suivi des espaces
+- [x] **ISSUE-22 — Ajouter la route et la vue globale des abonnements (`/saas/subscriptions`)**  
+  Créer la page dédiée listant les abonnements (offre, montant, cycle, statut, prochaine échéance, client associé) avec filtres, tri et actions confirmées, puis l’enregistrer dans `AppRouter.tsx`, `saasConsoleManifest` et `AppShell.tsx`.  
+  **Terminé quand :** `/saas/subscriptions` est accessible depuis la navigation et reliée aux fiches clients et offres.
 
-- [x] **ISSUE-08 — Construire le choix d’offre et le formulaire d’inscription** *(coordination auth/app)*
-  Construire `/register` avec les offres actives, les informations du propriétaire et de l’espace, la langue, le type d’organisation et la durée d’essai configurée.
-  **Terminé quand :** seules les offres actives sont proposées et les erreurs de nom, espace, téléphone sénégalais ou offre choisie sont affichées près du champ.
+- [x] **ISSUE-23 — Compléter les filtres et actions sur les clients (`/saas/tenants`, `/saas/tenants/:tenantId`)**  
+  Ajouter les filtres par période d’inscription et état de paiement sur `SaasTenantsPage`, afficher les paiements associés et la gestion des modules activés (`updateModules`) sur `SaasTenantDetailPage`, exposer le démarrage d’une session support lecture seule (`startSupportSession`), imposer le motif de suspension dans `LocalTenantAdapter` et afficher date d’effet/conséquences lors d’un changement d’offre.  
+  **Terminé quand :** toutes les opérations clients prévues en section 4.B sont accessibles, validées dans l’adaptateur et tracées.
 
-- [x] **ISSUE-09 — Simuler la création automatique de l’espace** *(coordination auth/app)*
-  À la soumission, créer dans une transaction locale l’espace, le propriétaire et sa souscription d’essai/abonnement, puis ouvrir une session de démonstration et diriger vers la configuration initiale.
-  **Terminé quand :** aucune création manuelle par l’Admin n’est nécessaire, le téléphone ne peut pas être inscrit deux fois et le nouvel espace apparaît dans la console Admin.
+- [x] **ISSUE-24 — Permettre l’invitation d’administrateurs et appliquer le RBAC en lecture et navigation**  
+  Ajouter l’invitation/création de comptes admin dans `PlatformAccountAdminPort`, `LocalPlatformAccountAdapter` et `SaasAccountsPage`, afficher les rôles attribués sur la liste des comptes, appliquer `assertPlatformPermission` sur les méthodes de lecture (`list*`/`get*`), filtrer `ADMIN_NAV_GROUPS` dans `AppShell.tsx` selon les permissions actives et ajouter une recherche globale/accès rapide.  
+  **Terminé quand :** un opérateur ne voit et ne lit que ce que ses rôles autorisent et peut inviter un nouvel administrateur.
 
-- [x] **ISSUE-10 — Lister, rechercher et filtrer les espaces Admin**
-  Conserver `/saas/tenants` pour la liste des espaces, avec recherche par espace/propriétaire, filtres par statut et offre, et accès au détail.
-  **Terminé quand :** un espace inscrit apparaît avec son propriétaire, son offre, ses dates et son statut ; les filtres et la recherche réduisent la liste correctement.
+- [ ] **ISSUE-25 — Compléter les règles d’offres, promotions et paiements**  
+  Ajouter date d’entrée en vigueur et règles de renouvellement/prorata dans l’aperçu des offres (`SaasPlansPage`), traduire les statuts des codes promo, afficher les clients concernés et valider les combinaisons incompatibles (`SaasPromotionsPage`), ajouter pagination et liens client/abonnement dans `SaasPaymentsPage`, et intégrer règles de remboursement et notifications dans `SaasPaymentSettingsPage`.  
+  **Terminé quand :** les écrans d’offres, promotions et paiements couvrent toutes les règles décrites aux sections 4.C, 4.D et 4.E.
 
-- [x] **ISSUE-11 — Afficher le détail et gérer le statut d’un espace**
-  Construire `/saas/tenants/:tenantId` avec les informations, le propriétaire, l’abonnement, l’historique et les actions confirmées de changement d’offre, suspension et réactivation.
-  **Terminé quand :** les mutations sont persistées atomiquement avec les quotas/statuts concernés, les motifs facultatifs sont historisés et aucune donnée n’est supprimée.
+- [ ] **ISSUE-26 — Unifier les paramètres dynamiques et corriger le détail des journaux d’audit**  
+  Synchroniser `security.trialDurationDays` avec `TrialPolicy` (`/saas/settings/trial`), exploiter `billing.currencyCode` et `billing.timezone` dans les vues admin, ajouter la couverture `INTEGRATIONS` (`secretConfigured`), corriger `LocalPlatformAuditAdapter.mapEvent` pour afficher `reason` et `result` des événements `auditService.append`, et ajouter l’export des journaux soumis aux permissions.  
+  **Terminé quand :** les paramètres sont cohérents et effectifs, et les motifs/résultats et exports d’audit fonctionnent.
 
-- [x] **ISSUE-12 — Créer le parcours de démarrage propriétaire**
-  Construire `/app/:tenant/setup` avec checklist et progression vers biens, règles, encaissement et équipe. La vue de gestion des biens est accessible sur `/app/:tenant/properties`.
-  **Terminé quand :** la progression reflète les biens/règles configurés, le propriétaire peut reprendre plus tard et les paiements restent signalés comme bloqués tant que les étapes requises sont incomplètes.
+- [ ] **ISSUE-27 — Compléter l’i18n (`fr`/`wo`), le lint et les tests automatisés du backoffice**  
+  Compléter `src/modules/saas-console/i18n/dictionaries.ts` et traduire les libellés du backoffice pour le basculement `fr`/`wo`, configurer ESLint pour `npm run lint`, et ajouter des tests unitaires et d’intégration couvrant RBAC, anti-verrouillage, calculs KPI, promotions et masquage d’audit.  
+  **Terminé quand :** le backoffice supporte `fr`/`wo` et `npm run typecheck`, `npm run lint`, `npm run build` et les tests passent.
 
-### Étape 3 — Configuration des biens et de l’espace
+## 10. Ordre de livraison conseillé
 
-- [x] **ISSUE-13 — Construire la vue Sites → Zones → Locaux**
-  Construire `/app/:tenant/properties` avec la hiérarchie des biens, les compteurs par statut, la recherche et les filtres par site/statut.
-  **Terminé quand :** les données de démonstration sont présentées dans la hiérarchie et filtrables, avec des états vides explicites.
+Commencer par le cadrage et les définitions des indicateurs (ISSUE-01 à ISSUE-03), puis livrer le tableau de bord et l’analyse (ISSUE-04 à ISSUE-07). Enchaîner avec les clients, abonnements, promotions et paiements (ISSUE-08 à ISSUE-12), puis les comptes et accès (ISSUE-13 à ISSUE-14). Terminer par les paramètres dynamiques, l’audit et l’intégration (ISSUE-15 à ISSUE-19), puis dérouler les correctifs et mises en conformité un à un (ISSUE-20 à ISSUE-27) en commençant impérativement par `ISSUE-20` pour restaurer la compilation.
 
-- [x] **ISSUE-14 — Créer et modifier sites, zones et locaux**
-  Ajouter les formulaires et validations, archivage confirmé des éléments sans enfants actifs, validation des références locales et enregistrement de chaque changement de loyer dans l’historique.
-  **Terminé quand :** les éléments créés/modifiés sont persistés sous le tenant courant, les références dupliquées sont signalées et l’historique des prix est visible sur chaque local.
+## 11. Revue d’intégration du backoffice (prototype L1)
 
-- [x] **ISSUE-15 — Importer des locaux depuis CSV/Excel**
-  Construire `/app/:tenant/setup/import` pour lire CSV et XLSX, associer les colonnes, choisir une zone par défaut, prévisualiser les données et repérer doublons/erreurs avant import.
-  **Terminé quand :** seules les lignes valides cochées sont ajoutées, les doublons/erreurs restent exclus et un résumé indique les lignes importées/ignorées.
+Cette section reprend et centralise la revue d’intégration technique du backoffice SaaS du prototype L1. Les routes sont protégées dans `src/app/Router/AppRouter.tsx` ; les adaptateurs locaux servent les pages tant que les services de production ne sont pas raccordés.
 
-- [x] **ISSUE-16 — Configurer les règles de loyer et les frais**
-  Construire `/app/:tenant/settings/rent` avec jour d’échéance, délai de tolérance, frais Mobile Money et aperçu dynamique du loyer, des frais et du total.
-  **Terminé quand :** les plages sont validées, le calcul change immédiatement et les règles sont persistées dans l’espace courant.
+### Routes et permissions plateforme
 
-- [x] **ISSUE-17 — Configurer le compte d’encaissement simulé**
-  Construire `/app/:tenant/settings/payouts`, la double vérification simulée, le masquage après enregistrement et la checklist. Seuls les quatre derniers chiffres sont conservés ; les paiements restent bloqués tant que le compte n’est pas vérifié et que les biens/règles ne sont pas configurés.
-  **Terminé quand :** l’état incomplet/terminé est visible et les paiements de démonstration reflètent la checklist.
+Toutes les routes `/saas` exigent une session `SAMAPLACE_ADMIN` et le garde historique `tenant:manage`. Elles vérifient aussi une permission plateforme depuis les rôles actifs de l’opérateur.
 
-- [x] **ISSUE-18 — Gérer les membres de l’équipe**
-  Construire `/app/:tenant/settings/team`, l’invitation simulée d’un comptable, l’activation d’accès et la révocation confirmée. Les invitations sont isolées par tenant et ne déclenchent aucun SMS ni compte de connexion réel.
-  **Terminé quand :** les statuts d’invitation et les changements d’accès sont visibles après confirmation.
+| Route | Permission plateforme | Vue |
+| --- | --- | --- |
+| `/saas` | `dashboard:read` | Tableau de bord |
+| `/saas/tenants` | `clients:read` | Liste et filtres clients |
+| `/saas/tenants/:tenantId` | `clients:manage` | Fiche, suspension, réactivation, changement d’offre |
+| `/saas/subscriptions` | `subscriptions:read` | Liste globale, filtres, tri et ajustements d’abonnement |
+| `/saas/plans` | `subscriptions:manage` | Catalogue et période d’essai |
+| `/saas/promotions` | `promotions:manage` | Promotions, codes et aperçu de remise |
+| `/saas/payments` | `payments:read` | Transactions de démonstration |
+| `/saas/settings/payments` | `payments:manage` | Moyens activés, frais et délai de grâce |
+| `/saas/accounts` | `accounts:manage` | Comptes opérateurs et statut |
+| `/saas/roles` | `roles:manage` | Rôles et affectations |
+| `/saas/permissions` | `roles:read` | Référentiel des permissions |
+| `/saas/settings` | `settings:manage` | Paramètres de plateforme |
+| `/saas/settings/trial` | `settings:manage` | Politique d’essai |
+| `/saas/audit-logs` | `audit:read` | Journal filtrable en lecture seule |
 
-### Étape 4 — Annonces et vitrine publique
+Le rôle protégé `role_system_admin` est créé à l’initialisation des contrôles d’accès et reçoit toutes les permissions déclarées dans `src/core/domain-engines/platform-rbac/index.ts`. Les commandes sensibles vérifient également leur permission dans l’adaptateur (les lectures et le filtrage du menu sont à compléter dans `ISSUE-24`). Les règles bloquent la désactivation de son propre compte et la suppression du dernier accès d’administration.
 
-- [x] **ISSUE-19 — Définir le contrat de lecture publique des annonces** *(coordination route publique)*
-  Brancher `PublicListingPort` à un adaptateur public dédié qui ne projette que les champs autorisés, filtre les annonces non publiées et les espaces suspendus, et déclare `/annonces` dans l’application principale sans ajouter de dépendance à Express.
-  **Terminé quand :** la vitrine peut lire des annonces publiées sans importer l’interface privée ni exposer les données du locataire.
+### Ports et adaptateurs
 
-- [ ] **ISSUE-20 — Lister et filtrer les annonces du propriétaire**  
-  Construire `/owner/listings` avec statuts brouillon/publiée/retirée, filtres et actions.  
-  **Terminé quand :** les actions sont limitées aux annonces de l’espace courant et les statuts sont lisibles.
+Les contrats sont définis dans `src/core/contracts/ports/index.ts` : `PlatformAnalyticsPort`, `PlatformPromotionAdminPort`, `PlatformPaymentAdminPort`, `PlatformAccountAdminPort`, `PlatformAccessControlPort`, `PlatformSettingsPort` et `PlatformAuditPort`.
 
-- [ ] **ISSUE-21 — Créer, modifier et prévisualiser une annonce**  
-  Construire les formulaires avec association à un local, contenu, localisation publique, prix, contact et photos.  
-  **Terminé quand :** le propriétaire peut enregistrer un brouillon et visualiser le rendu public sans publier.
+Les implémentations locales vivent dans `src/modules/saas-console/infrastructure/` et sont exposées par `application/useSaasTenants.ts`. Elles doivent être remplacées par des adaptateurs HTTP quand les API de plateforme seront disponibles.
 
-- [ ] **ISSUE-22 — Publier et retirer une annonce**  
-  Ajouter les règles de validation et les transitions brouillon → publiée → retirée.  
-  **Terminé quand :** une annonce publiée apparaît dans la vitrine et une annonce retirée n’y apparaît plus.
+### Stockage du prototype
 
-- [ ] **ISSUE-23 — Construire la vitrine publique des annonces**  
-  Construire `/annonces` avec cartes, recherche, filtres et états vide/chargement/erreur.  
-  **Terminé quand :** seules les annonces publiées sont visibles et les filtres fonctionnent avec les données de démo.
+- IndexedDB (`SamaPlaceL1DB`) contient les promotions et codes (schéma v5), comptes opérateurs (v6), rôles (v7) et journaux append-only partagés.
+- Les préférences de paiement et paramètres plateforme non secrets sont conservés dans `localStorage`, propres au navigateur.
+- Le tableau de bord conserve ses agrégats mensuels simulés. La liste de paiements est générée à partir des clients de démonstration ; elle ne décrit aucun encaissement réel.
+- Les compteurs d’utilisation des promotions sont consultables et leurs plafonds validés. Aucun tunnel d’abonnement réel ne consomme encore ces codes.
+- La période d’essai existante reste enregistrée dans IndexedDB avec le catalogue de plans.
 
-- [ ] **ISSUE-24 — Construire la fiche publique d’annonce**  
-  Construire `/annonces/:slug` avec photos, description, prix, localisation publique, disponibilité et contact.  
-  **Terminé quand :** une annonce retirée ou indisponible ne se présente pas comme une offre active et aucune donnée privée n’est rendue.
+### Sécurité et audit
 
-### Étape 5 — Finition et préparation de l’intégration
+Les résumés d’audit plateforme masquent les propriétés dont le nom indique un secret, mot de passe, jeton, OTP ou numéro de compte/carte. Aucun champ de secret d’intégration n’est proposé dans le prototype. Le stockage des clés d’intégration et l’exécution des paiements relèvent d’un backend sécurisé.
 
-- [ ] **ISSUE-25 — Compléter les textes français et wolof**  
-  Ajouter les dictionnaires pour toutes les vues et erreurs utilisateur de ce périmètre.  
-  **Terminé quand :** aucun texte métier de ces vues n’est codé en dur hors des dictionnaires.
+Les événements de connexion administrateur, changements de compte, de rôle, de plan, de promotion et de paramètres sont écrits via le journal append-only. Les événements ne peuvent pas être modifiés depuis le backoffice.
 
-- [ ] **ISSUE-26 — Harmoniser les vues avec le design system**  
-  Utiliser les composants et tokens de `@shared/design-system`, vérifier mobile, clavier, focus, contraste et tailles tactiles.  
-  **Terminé quand :** les écrans respectent les règles d’interface de `ARCHITECTURE.md` et les états principaux sont représentés.
+### Raccordement aux services (Lot L2)
 
-- [ ] **ISSUE-27 — Préparer la revue d’intégration**  
-  Résumer les routes, contrats, adaptateurs, données de démo et décisions à transmettre au mainteneur.  
-  **Terminé quand :** les changements du périmètre peuvent être intégrés sans import inter-module direct et les points de coordination sont documentés.
-
-## 9. Ordre de livraison conseillé
-
-Pour une démonstration de bout en bout, viser d’abord **ISSUE-01 à ISSUE-12** (offres → inscription → espace créé → console Admin), puis **ISSUE-13 à ISSUE-18** (configuration propriétaire), et enfin **ISSUE-19 à ISSUE-24** (publication → vitrine). Les issues de finition **ISSUE-25 à ISSUE-27** accompagnent l’intégration. Les cases restent à cocher au fur et à mesure du développement.
+Avant le passage en production, les adaptateurs locaux devront être remplacés, les rôles et comptes devront être chargés depuis une source serveur faisant autorité, et toutes les commandes devront être autorisées côté serveur. Les paiements, remboursements, notifications et calculs d’usage de code promotionnel ne sont pas des opérations réelles dans ce prototype.
