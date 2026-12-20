@@ -1,4 +1,12 @@
-import { useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { MobileMoneyProvider } from '@core/contracts/domain-types';
@@ -26,9 +34,26 @@ import {
   SuccessCheck,
   useReceiptQrCode,
 } from './PortalBits';
+import {
+  AnimatedAmount,
+  EASE_LIQUID,
+  EASE_OUT,
+  T_LOAD,
+  T_REDUCED,
+  T_STEP,
+  T_SUCCESS,
+  usePrefersReducedMotion,
+  useStepStage,
+} from './liquid-motion';
 import { downloadReceiptHtml, shareReceipt } from './receipt-export';
 
 type FlowStep = 0 | 1 | 2;
+
+const STEP_TITLE_IDS = ['op-pay-amount-title', 'op-pay-operator-title', 'op-pay-summary-title'] as const;
+
+function revealStyle(index: number): CSSProperties {
+  return { '--reveal-index': index } as CSSProperties;
+}
 
 function extractLocalNineDigits(phone: string): string {
   const digits = phone.replace(/\D/g, '');
@@ -64,14 +89,326 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
   const current = selectedView?.current ?? null;
   const remaining = current?.remainingFcfa ?? 0;
   const installmentId = current?.installment.id ?? null;
+  const pendingActive =
+    (payment.phase === 'pending' && payment.installmentId === installmentId) || hasPendingPayment;
 
-  const [step, setStep] = useState<FlowStep>(0);
   const [amount, setAmount] = useState<number | null>(remaining > 0 ? remaining : null);
   const [provider, setProvider] = useState<MobileMoneyProvider | null>('WAVE');
   const [phoneDigits, setPhoneDigits] = useState<string>(() =>
     occupant ? extractLocalNineDigits(occupant.phone) : ''
   );
   const [receiptFeedback, setReceiptFeedback] = useState<string | null>(null);
+
+  /* ---------- Mouvement : réglages, étapes, annonces ---------- */
+  const reduced = usePrefersReducedMotion();
+  const stage = useStepStage(0, reduced);
+
+  const [liveMessage, setLiveMessage] = useState('');
+  const liveRafRef = useRef<number | null>(null);
+  const announce = useCallback((message: string) => {
+    setLiveMessage('');
+    if (liveRafRef.current !== null) cancelAnimationFrame(liveRafRef.current);
+    liveRafRef.current = requestAnimationFrame(() => {
+      liveRafRef.current = null;
+      setLiveMessage(message);
+    });
+  }, []);
+  useEffect(
+    () => () => {
+      if (liveRafRef.current !== null) cancelAnimationFrame(liveRafRef.current);
+    },
+    []
+  );
+
+  const firstStepRef = useRef(true);
+  useEffect(() => {
+    if (firstStepRef.current) {
+      firstStepRef.current = false;
+      return;
+    }
+    if (payment.phase === 'success' || payment.phase === 'error' || payment.phase === 'pending') return;
+    const title = document.getElementById(
+      STEP_TITLE_IDS[Math.min(2, Math.max(0, stage.shown))] ?? STEP_TITLE_IDS[0]
+    );
+    title?.focus({ preventScroll: true });
+    announce(t('pay.stepOf', { current: stage.shown + 1, total: 3 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage.shown]);
+
+  useEffect(() => {
+    if (payment.phase === 'submitting') announce(t('pay.paying'));
+    else if (payment.phase === 'success') announce(t('pay.successTitle'));
+    else if (payment.phase === 'pending') announce(t('pay.pendingTitle'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payment.phase]);
+
+  /* ---------- Paiement : verrou d'envoi et séquence liquide ---------- */
+  const paySlotRef = useRef<HTMLDivElement>(null);
+  const successOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const contractAnimRef = useRef<Animation | null>(null);
+  const payLockRef = useRef(false);
+  const payingRef = useRef(false);
+  const [paying, setPaying] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  /* Réseau coupé : le bouton reprend sa forme avant que l'encart ambre n'arrive. */
+  const revertPending = pendingActive && submitted && !reduced;
+  const holdAnimRef = useRef<Animation | null>(null);
+
+  useLayoutEffect(() => {
+    if (!revertPending) return undefined;
+    const btn = paySlotRef.current?.querySelector<HTMLButtonElement>('button') ?? null;
+    const finish = () => {
+      setSubmitted(false);
+      setPaying(false);
+      payingRef.current = false;
+      payLockRef.current = false;
+    };
+    if (!btn) {
+      finish();
+      return undefined;
+    }
+    const computed = getComputedStyle(btn);
+    const fromClip =
+      computed.clipPath && computed.clipPath !== 'none'
+        ? computed.clipPath
+        : 'inset(0px calc(50% - 28px) round 28px)';
+    contractAnimRef.current?.cancel();
+    contractAnimRef.current = null;
+    btn.style.willChange = 'clip-path';
+    const anim = btn.animate(
+      [{ clipPath: fromClip }, { clipPath: 'inset(0px round 16px)' }],
+      { duration: T_STEP, easing: EASE_LIQUID }
+    );
+    holdAnimRef.current = anim;
+    let cancelled = false;
+    anim.finished
+      .then(() => {
+        if (cancelled) return;
+        btn.style.willChange = '';
+        finish();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      btn.style.willChange = '';
+      if (holdAnimRef.current === anim) {
+        holdAnimRef.current = null;
+        anim.cancel();
+      }
+    };
+  }, [revertPending]);
+
+  useEffect(() => {
+    if (payment.phase === 'idle' || payment.phase === 'error' || payment.phase === 'success') {
+      setPaying(false);
+      payingRef.current = false;
+      payLockRef.current = false;
+      contractAnimRef.current?.cancel();
+      contractAnimRef.current = null;
+      setSubmitted(false);
+    }
+  }, [payment.phase]);
+
+  // Contraction du bouton en cercle de 56 px (clip-path, pas de width).
+  useEffect(() => {
+    if (!paying) return undefined;
+    const btn = paySlotRef.current?.querySelector<HTMLButtonElement>('button');
+    if (!btn) return undefined;
+    if (reduced) {
+      const fade = btn.animate([{ opacity: 1 }, { opacity: 0.75 }, { opacity: 1 }], {
+        duration: T_REDUCED,
+        easing: 'ease',
+      });
+      return () => fade.cancel();
+    }
+    btn.style.willChange = 'clip-path';
+    const anim = btn.animate(
+      [
+        { clipPath: 'inset(0px round 16px)' },
+        { clipPath: 'inset(0px calc(50% - 28px) round 28px)' },
+      ],
+      { duration: T_LOAD, easing: EASE_OUT, fill: 'forwards' }
+    );
+    contractAnimRef.current = anim;
+    anim.finished
+      .then(() => {
+        if (contractAnimRef.current === anim) btn.style.willChange = '';
+      })
+      .catch(() => {});
+    return () => {
+      if (contractAnimRef.current === anim) {
+        contractAnimRef.current = null;
+        anim.cancel();
+      }
+      btn.style.willChange = '';
+    };
+  }, [paying, reduced]);
+
+  /* ---------- Réussite : disque menthe + révélation en cascade ---------- */
+  const successTitleRef = useRef<HTMLHeadingElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const successTokenRef = useRef(0);
+  const [successRevealed, setSuccessRevealed] = useState(false);
+  const [veilVisible, setVeilVisible] = useState(false);
+  const [veilOrigin, setVeilOrigin] = useState<{ x: number; y: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (payment.phase !== 'success') {
+      successTokenRef.current += 1;
+      setSuccessRevealed(false);
+      setVeilVisible(false);
+      setVeilOrigin(null);
+      return;
+    }
+    const origin = successOriginRef.current;
+    successOriginRef.current = null;
+    if (reduced || !origin) {
+      setSuccessRevealed(true);
+      setVeilVisible(false);
+      setVeilOrigin(null);
+      return;
+    }
+    setVeilOrigin(origin);
+    setVeilVisible(true);
+    setSuccessRevealed(false);
+  }, [payment.phase, reduced]);
+
+  useEffect(() => {
+    if (payment.phase !== 'success' || !veilVisible || !veilOrigin) return undefined;
+    const veil = veilRef.current;
+    if (!veil) return undefined;
+    const token = ++successTokenRef.current;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const radius = Math.ceil(
+      Math.hypot(
+        Math.max(veilOrigin.x, width - veilOrigin.x),
+        Math.max(veilOrigin.y, height - veilOrigin.y)
+      )
+    );
+    veil.style.willChange = 'clip-path, border-radius';
+    // Le disque s'étend en douceur ; le bord ondulé se résorbe avec le ressort liquide.
+    const expand = veil.animate(
+      [
+        { clipPath: `circle(0px at ${veilOrigin.x}px ${veilOrigin.y}px)` },
+        { clipPath: `circle(${radius}px at ${veilOrigin.x}px ${veilOrigin.y}px)` },
+      ],
+      { duration: T_SUCCESS, easing: EASE_OUT, fill: 'forwards' }
+    );
+    const shape = veil.animate(
+      [
+        { borderRadius: '44% 56% 48% 52% / 52% 46% 56% 48%' },
+        { borderRadius: '0% 0% 0% 0% / 0% 0% 0% 0%' },
+      ],
+      { duration: T_SUCCESS, easing: EASE_LIQUID, fill: 'forwards' }
+    );
+    let cancelled = false;
+    Promise.all([expand.finished, shape.finished])
+      .then(() => {
+        if (cancelled || token !== successTokenRef.current) return undefined;
+        setSuccessRevealed(true);
+        veil.style.willChange = 'opacity';
+        const fade = veil.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 220,
+          easing: EASE_OUT,
+          fill: 'forwards',
+        });
+        return fade.finished.then(() => {
+          if (cancelled || token !== successTokenRef.current) return;
+          veil.style.willChange = '';
+          setVeilVisible(false);
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      expand.cancel();
+      shape.cancel();
+    };
+  }, [veilVisible, veilOrigin, payment.phase]);
+
+  useEffect(() => {
+    if (payment.phase === 'success' && successRevealed) {
+      successTitleRef.current?.focus({ preventScroll: true });
+    }
+  }, [payment.phase, successRevealed]);
+
+  /* ---------- Étape Opérateur : bordure de sélection qui glisse (FLIP) ---------- */
+  const operatorGroupRef = useRef<HTMLDivElement>(null);
+  const operatorCursorRef = useRef<HTMLSpanElement>(null);
+  const operatorCursorPrevRef = useRef<{ index: number; x: number; y: number } | null>(null);
+  const operatorCursorAnimRef = useRef<Animation | null>(null);
+
+  useLayoutEffect(() => {
+    const group = operatorGroupRef.current;
+    const cursor = operatorCursorRef.current;
+    if (!group || !cursor || stage.shown !== 1) {
+      operatorCursorPrevRef.current = null;
+      return undefined;
+    }
+    const cards = Array.from(group.querySelectorAll<HTMLElement>('.op-operator'));
+    const index = PROVIDER_IDS.indexOf(provider ?? 'WAVE');
+    const card = cards[index];
+    if (!card) return undefined;
+    const x = card.offsetLeft;
+    const y = card.offsetTop;
+    cursor.style.width = `${card.offsetWidth}px`;
+    cursor.style.height = `${card.offsetHeight}px`;
+    const target = `translate3d(${x}px, ${y}px, 0)`;
+    const previous = operatorCursorPrevRef.current;
+    operatorCursorAnimRef.current?.cancel();
+    operatorCursorAnimRef.current = null;
+    cursor.style.willChange = '';
+    cursor.style.transform = target;
+    if (previous && previous.index !== index && !reduced) {
+      cursor.style.willChange = 'transform';
+      const anim = cursor.animate(
+        [{ transform: `translate3d(${previous.x}px, ${previous.y}px, 0)` }, { transform: target }],
+        { duration: T_STEP, easing: EASE_LIQUID }
+      );
+      operatorCursorAnimRef.current = anim;
+      anim.finished
+        .then(() => {
+          if (operatorCursorAnimRef.current === anim) {
+            cursor.style.willChange = '';
+            operatorCursorAnimRef.current = null;
+          }
+        })
+        .catch(() => {});
+    }
+    operatorCursorPrevRef.current = { index, x, y };
+    return () => {
+      operatorCursorAnimRef.current?.cancel();
+      operatorCursorAnimRef.current = null;
+      cursor.style.willChange = '';
+    };
+  }, [provider, stage.shown, reduced]);
+
+  useEffect(() => {
+    if (stage.shown !== 1) return undefined;
+    const group = operatorGroupRef.current;
+    if (!group) return undefined;
+    const reposition = () => {
+      const cursor = operatorCursorRef.current;
+      if (!cursor) return;
+      const cards = Array.from(group.querySelectorAll<HTMLElement>('.op-operator'));
+      const index = PROVIDER_IDS.indexOf(provider ?? 'WAVE');
+      const card = cards[index];
+      if (!card) return;
+      cursor.style.width = `${card.offsetWidth}px`;
+      cursor.style.height = `${card.offsetHeight}px`;
+      cursor.style.transform = `translate3d(${card.offsetLeft}px, ${card.offsetTop}px, 0)`;
+      operatorCursorPrevRef.current = { index, x: card.offsetLeft, y: card.offsetTop };
+    };
+    window.addEventListener('resize', reposition);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(reposition) : null;
+    observer?.observe(group);
+    return () => {
+      window.removeEventListener('resize', reposition);
+      observer?.disconnect();
+    };
+  }, [stage.shown, provider]);
 
   const successReceipt =
     payment.phase === 'success'
@@ -87,10 +424,14 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
 
   // Changement d'échéance (ou arrivée des données) : le montant repart du reste à payer.
   useEffect(() => {
-    setStep(0);
+    stage.reset(0);
     setProvider('WAVE');
     setAmount(remaining > 0 ? remaining : null);
     setReceiptFeedback(null);
+    setPaying(false);
+    setSubmitted(false);
+    payingRef.current = false;
+    payLockRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [installmentId]);
 
@@ -112,30 +453,62 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
   const e164Phone = `+221${phoneDigits}`;
 
   const displayStep: FlowStep =
-    step === 2 && (provider === null || amount === null || !amountIsValid || !phoneIsValid)
+    stage.shown === 2 && (provider === null || amount === null || !amountIsValid || !phoneIsValid)
       ? 1
-      : step;
+      : (stage.shown as FlowStep);
   const breakdown = computePaymentBreakdown(amount ?? 0, feeBp);
 
+  const withLiveRegion = (view: ReactNode) => (
+    <>
+      {view}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveMessage}
+      </div>
+    </>
+  );
+
   function handleBack() {
-    if (displayStep === 0) navigate('/portal/accueil');
-    else if (displayStep === 1) setStep(0);
-    else setStep(1);
+    if (payment.phase === 'submitting' || paying) return;
+    if (stage.target === 0) navigate('/portal/accueil');
+    else stage.goTo(stage.target - 1);
   }
 
   function handleRetry() {
     const code = payment.errorCode;
     resetPayment();
+    setPaying(false);
+    setSubmitted(false);
+    payingRef.current = false;
+    payLockRef.current = false;
     if (code === 'AMOUNT_TOO_HIGH' || code === 'AMOUNT_INVALID') {
       setAmount(null);
-      setStep(0);
+      stage.reset(0);
     } else {
-      setStep(2);
+      stage.reset(2);
     }
+  }
+
+  function handleConfirmPay() {
+    if (payingRef.current || payment.phase !== 'idle') return;
+    if (provider === null || amount === null || !phoneIsValid) return;
+    const btn = paySlotRef.current?.querySelector<HTMLButtonElement>('button');
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      successOriginRef.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    }
+    payLockRef.current = true;
+    payingRef.current = true;
+    setPaying(true);
+    setSubmitted(true);
+    void pay({ amountFcfa: amount, provider, payerPhone: e164Phone });
   }
 
   function goHome() {
     resetPayment();
+    setPaying(false);
+    setSubmitted(false);
+    payingRef.current = false;
+    payLockRef.current = false;
     navigate('/portal/accueil');
   }
 
@@ -174,63 +547,83 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
       setReceiptFeedback(ok ? t('receipt.downloaded') : t('receipt.downloadError'));
     }
 
-    return (
-      <div className="flex flex-1 flex-col">
+    return withLiveRegion(
+      <div className={`op-success flex flex-1 flex-col${successRevealed ? ' op-success--in' : ''}`}>
+        {veilVisible && veilOrigin && (
+          <div
+            ref={veilRef}
+            className="op-success-veil"
+            aria-hidden="true"
+            style={{ clipPath: `circle(0px at ${veilOrigin.x}px ${veilOrigin.y}px)` }}
+          />
+        )}
         <header className="flex items-center justify-end px-4 pt-4">
           <LanguagePill />
         </header>
 
         <main className="grid flex-1 content-start gap-4 px-4 pb-6 pt-3">
           <div className="grid justify-items-center gap-2 text-center">
-            <SuccessCheck />
-            <h1 className="text-titre-1 text-primaire">{t('pay.successTitle')}</h1>
-            <p className="text-corps text-encre-douce">
+            <div data-reveal style={revealStyle(0)}>
+              <SuccessCheck />
+            </div>
+            <h1
+              ref={successTitleRef}
+              tabIndex={-1}
+              data-reveal
+              style={revealStyle(1)}
+              className="text-titre-1 text-primaire"
+            >
+              {t('pay.successTitle')}
+            </h1>
+            <p data-reveal style={revealStyle(2)} className="text-corps text-encre-douce">
               {t('pay.smsSentTo', { phone: smsPhone })}
             </p>
           </div>
 
           {receipt && (
-            <Card as="article" className="op-apparition grid gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="grid min-w-0 flex-1 gap-1.5">
-                  <div>
-                    <Badge statut="paye">{t('status.paid')}</Badge>
-                  </div>
-                  <p className="text-corps-fort text-primaire break-all">
-                    {t('receipt.number')} · {receipt.receiptNumber}
-                  </p>
-                  <p className="text-aide text-encre-douce">
-                    {t('home.paidOn', { date: paidAtText })}
-                  </p>
-                  <p className="text-corps text-encre">
-                    {t('pay.receiptPeriodLine', {
-                      space: selectedView.space.code,
-                      rent: rentLabel,
-                    })}
-                  </p>
-                  <p className="text-titre-2 tabular-nums text-encre">
-                    {formatMontant(totalPaidFcfa)}
-                  </p>
-                </div>
-
-                <div className="shrink-0">
-                  {qrDataUrl ? (
-                    <img
-                      src={qrDataUrl}
-                      alt={t('receipt.qrAlt', { number: receipt.receiptNumber })}
-                      width={116}
-                      height={116}
-                      className="op-qr-compact"
-                    />
-                  ) : !qrFailed ? (
-                    <div className="op-qr-compact op-qr--loading">
-                      <Spinner label={t('common.loading')} taille="petit" />
+            <div data-reveal style={revealStyle(3)}>
+              <Card as="article" className="grid gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="grid min-w-0 flex-1 gap-1.5">
+                    <div>
+                      <Badge statut="paye">{t('status.paid')}</Badge>
                     </div>
-                  ) : null}
+                    <p className="text-corps-fort text-primaire break-all">
+                      {t('receipt.number')} · {receipt.receiptNumber}
+                    </p>
+                    <p className="text-aide text-encre-douce">
+                      {t('home.paidOn', { date: paidAtText })}
+                    </p>
+                    <p className="text-corps text-encre">
+                      {t('pay.receiptPeriodLine', {
+                        space: selectedView.space.code,
+                        rent: rentLabel,
+                      })}
+                    </p>
+                    <p className="text-titre-2 tabular-nums text-encre">
+                      {formatMontant(totalPaidFcfa)}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    {qrDataUrl ? (
+                      <img
+                        src={qrDataUrl}
+                        alt={t('receipt.qrAlt', { number: receipt.receiptNumber })}
+                        width={116}
+                        height={116}
+                        className="op-qr-compact"
+                      />
+                    ) : !qrFailed ? (
+                      <div className="op-qr-compact op-qr--loading">
+                        <Spinner label={t('common.loading')} taille="petit" />
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-              {qrFailed && <p className="text-aide text-encre-douce">{t('receipt.qrError')}</p>}
-            </Card>
+                {qrFailed && <p className="text-aide text-encre-douce">{t('receipt.qrError')}</p>}
+              </Card>
+            </div>
           )}
 
           {receiptFeedback && (
@@ -243,21 +636,29 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
         <div className="op-cta">
           {receipt ? (
             <>
-              <Button icone="recu" onClick={onDownloadSuccessReceipt}>
-                {t('receipt.download')}
-              </Button>
-              <Button variante="secondaire" onClick={() => void onShareSuccessReceipt()}>
-                {t('receipt.share')}
-              </Button>
+              <div data-reveal style={revealStyle(5)}>
+                <Button icone="recu" onClick={onDownloadSuccessReceipt}>
+                  {t('receipt.download')}
+                </Button>
+              </div>
+              <div data-reveal style={revealStyle(6)}>
+                <Button variante="secondaire" onClick={() => void onShareSuccessReceipt()}>
+                  {t('receipt.share')}
+                </Button>
+              </div>
             </>
           ) : (
-            <Button icone="recu" onClick={() => navigate('/portal/recus')}>
-              {t('pay.viewReceipt')}
-            </Button>
+            <div data-reveal style={revealStyle(5)}>
+              <Button icone="recu" onClick={() => navigate('/portal/recus')}>
+                {t('pay.viewReceipt')}
+              </Button>
+            </div>
           )}
-          <Button variante="discret" onClick={goHome}>
-            {t('pay.backHome')}
-          </Button>
+          <div data-reveal style={revealStyle(7)}>
+            <Button variante="discret" onClick={goHome}>
+              {t('pay.backHome')}
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -282,8 +683,8 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
             ? t('pay.amountTooHigh', { amount: formatMontant(remaining) })
             : t('pay.failedText');
 
-    return (
-      <div className="flex flex-1 flex-col">
+    return withLiveRegion(
+      <div className="op-error-view flex flex-1 flex-col">
         <header className="flex items-center justify-end px-4 pt-4">
           <LanguagePill />
         </header>
@@ -308,9 +709,9 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
     );
   }
 
-  if ((payment.phase === 'pending' && payment.installmentId === installmentId) || hasPendingPayment) {
-    return (
-      <div className="flex flex-1 flex-col">
+  if (pendingActive && !revertPending) {
+    return withLiveRegion(
+      <div className="op-pending-view flex flex-1 flex-col">
         <header className="flex items-center justify-end px-4 pt-4">
           <LanguagePill />
         </header>
@@ -340,7 +741,7 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
   }
 
   if (!current) {
-    return (
+    return withLiveRegion(
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-end px-4 pt-4">
           <LanguagePill />
@@ -359,7 +760,7 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
 
   if (current.status === 'PAID') {
     const receiptNumber = selectedView.currentReceipt?.receiptNumber;
-    return (
+    return withLiveRegion(
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-end px-4 pt-4">
           <LanguagePill />
@@ -386,7 +787,7 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
   }
 
   if (!paymentsEnabled) {
-    return (
+    return withLiveRegion(
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-end px-4 pt-4">
           <LanguagePill />
@@ -425,14 +826,17 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
   }
 
   const half = Math.floor(remaining / 2);
+  const quickAllActive = amount === remaining;
+  const quickHalfActive = half > 0 && amount !== null && amount < remaining;
+  const quickIndex = quickAllActive ? 0 : quickHalfActive ? 1 : null;
 
-  return (
+  return withLiveRegion(
     <div className="op-payment op-flow-shell flex flex-1 flex-col">
       <header className="flex items-center justify-between gap-3 px-4 pt-4">
         <button
           type="button"
           className="op-back"
-          disabled={payment.phase === 'submitting'}
+          disabled={payment.phase === 'submitting' || paying}
           onClick={handleBack}
         >
           <Icon nom="retour" className="size-5" />
@@ -450,9 +854,17 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
         />
 
         {displayStep === 0 && (
-          <section className="grid gap-4" aria-labelledby="op-pay-amount-title">
-            <div className="grid gap-1">
-              <h1 id="op-pay-amount-title" className="text-titre-1 text-primaire">
+          <section
+            ref={stage.sectionRef}
+            className="grid gap-4"
+            aria-labelledby="op-pay-amount-title"
+          >
+            <div className="grid gap-1" data-stagger>
+              <h1
+                id="op-pay-amount-title"
+                tabIndex={-1}
+                className="text-titre-1 text-primaire"
+              >
                 {t('pay.amountTitle')}
               </h1>
               <p className="text-corps text-encre-douce">
@@ -463,27 +875,42 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
             </div>
 
             <div className="grid gap-3">
-              <Field
-                libelle={t('pay.amountLabel')}
-                value={amount === null ? '' : formatNombre(amount)}
-                onChange={(event) => {
-                  const digits = event.currentTarget.value.replace(/\D/g, '').slice(0, 9);
-                  setAmount(digits === '' ? null : Number(digits));
-                }}
-                placeholder="0"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                suffixe="F"
-                champClassName="sp-champ-montant op-amount-input"
-                {...fieldFeedback}
-              />
+              <div data-stagger>
+                <Field
+                  libelle={t('pay.amountLabel')}
+                  value={amount === null ? '' : formatNombre(amount)}
+                  onChange={(event) => {
+                    const digits = event.currentTarget.value.replace(/\D/g, '').slice(0, 9);
+                    setAmount(digits === '' ? null : Number(digits));
+                  }}
+                  placeholder="0"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  suffixe="F"
+                  champClassName="sp-champ-montant op-amount-input"
+                  {...fieldFeedback}
+                />
+              </div>
 
-              <div className="grid grid-cols-2 gap-3" role="group" aria-label={t('pay.quickLabel')}>
+              <div
+                className="op-quick-chips grid grid-cols-2 gap-3"
+                role="group"
+                aria-label={t('pay.quickLabel')}
+                data-stagger
+              >
+                {quickIndex !== null && (
+                  <span
+                    className="op-quick-indicator"
+                    data-pos={quickIndex === 1 ? '1' : '0'}
+                    aria-hidden="true"
+                  />
+                )}
                 <button
                   type="button"
                   className="op-quick-chip"
-                  aria-pressed={amount === remaining}
+                  data-liquid-ripple={quickAllActive ? 'light' : undefined}
+                  aria-pressed={quickAllActive}
                   onClick={() => setAmount(remaining)}
                 >
                   {t('pay.quickAll')}
@@ -492,7 +919,8 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
                   <button
                     type="button"
                     className="op-quick-chip"
-                    aria-pressed={amount !== null && amount < remaining}
+                    data-liquid-ripple={quickHalfActive ? 'light' : undefined}
+                    aria-pressed={quickHalfActive}
                     onClick={() => setAmount(half)}
                   >
                     {t('pay.quickHalf')}
@@ -504,15 +932,30 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
         )}
 
         {displayStep === 1 && (
-          <section className="grid gap-4" aria-labelledby="op-pay-operator-title">
-            <div className="grid gap-1">
-              <h1 id="op-pay-operator-title" className="text-titre-1 text-primaire">
+          <section
+            ref={stage.sectionRef}
+            className="grid gap-4"
+            aria-labelledby="op-pay-operator-title"
+          >
+            <div className="grid gap-1" data-stagger>
+              <h1
+                id="op-pay-operator-title"
+                tabIndex={-1}
+                className="text-titre-1 text-primaire"
+              >
                 {t('pay.operatorTitle')}
               </h1>
               <p className="text-corps text-encre-douce">{t('pay.operatorHelp')}</p>
             </div>
 
-            <div className="grid gap-3" role="radiogroup" aria-label={t('pay.operatorGroupLabel')}>
+            <div
+              ref={operatorGroupRef}
+              className="op-operator-group grid gap-3"
+              role="radiogroup"
+              aria-label={t('pay.operatorGroupLabel')}
+              data-stagger
+            >
+              <span ref={operatorCursorRef} className="op-operator-cursor" aria-hidden="true" />
               {PROVIDER_IDS.map((id) => {
                 const selected = provider === id;
                 return (
@@ -542,28 +985,38 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
               })}
             </div>
 
-            <Field
-              libelle={t('pay.phoneLabel')}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel-national"
-              placeholder="77 123 45 67"
-              value={formattedLocalPhone}
-              onChange={(event) => {
-                const digits = event.currentTarget.value.replace(/\D/g, '').slice(0, 9);
-                setPhoneDigits(digits);
-              }}
-              erreur={phoneDigits.length > 0 && !phoneIsValid ? t('pay.phoneError') : undefined}
-              succes={phoneIsValid ? t('pay.phoneReady') : undefined}
-              aide={phoneDigits.length === 0 ? t('pay.phoneHelp') : undefined}
-            />
+            <div data-stagger>
+              <Field
+                libelle={t('pay.phoneLabel')}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                placeholder="77 123 45 67"
+                value={formattedLocalPhone}
+                onChange={(event) => {
+                  const digits = event.currentTarget.value.replace(/\D/g, '').slice(0, 9);
+                  setPhoneDigits(digits);
+                }}
+                erreur={phoneDigits.length > 0 && !phoneIsValid ? t('pay.phoneError') : undefined}
+                succes={phoneIsValid ? t('pay.phoneReady') : undefined}
+                aide={phoneDigits.length === 0 ? t('pay.phoneHelp') : undefined}
+              />
+            </div>
           </section>
         )}
 
         {displayStep === 2 && provider !== null && amount !== null && (
-          <section className="grid gap-4" aria-labelledby="op-pay-summary-title">
-            <div className="grid gap-1">
-              <h1 id="op-pay-summary-title" className="text-titre-1 text-primaire">
+          <section
+            ref={stage.sectionRef}
+            className="grid gap-4"
+            aria-labelledby="op-pay-summary-title"
+          >
+            <div className="grid gap-1" data-stagger>
+              <h1
+                id="op-pay-summary-title"
+                tabIndex={-1}
+                className="text-titre-1 text-primaire"
+              >
                 {t('pay.summaryTitle')}
               </h1>
               <p className="text-aide text-encre-douce">
@@ -571,62 +1024,71 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
               </p>
             </div>
 
-            <Card className="grid gap-3">
-              <dl className="sp-recap">
-                <div>
-                  <dt>{rentLabel}</dt>
-                  <dd className="tabular-nums">{formatMontant(amount)}</dd>
-                </div>
-                <div>
-                  <dt>{t('pay.summaryFee', { operator: t(PROVIDER_NAME_KEYS[provider]) })}</dt>
-                  <dd className="tabular-nums">{formatMontant(breakdown.feeFcfa)}</dd>
-                </div>
-                <div className="sp-recap-total">
-                  <dt className="text-corps-fort text-encre">{t('pay.summaryTotal')}</dt>
-                  <dd>{formatMontant(breakdown.totalFcfa)}</dd>
-                </div>
-              </dl>
-            </Card>
+            <div data-stagger>
+              <Card className="grid gap-3">
+                <dl className="sp-recap">
+                  <div>
+                    <dt>{rentLabel}</dt>
+                    <dd className="tabular-nums">{formatMontant(amount)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('pay.summaryFee', { operator: t(PROVIDER_NAME_KEYS[provider]) })}</dt>
+                    <dd className="tabular-nums">{formatMontant(breakdown.feeFcfa)}</dd>
+                  </div>
+                  <div className="sp-recap-total">
+                    <dt className="text-corps-fort text-encre">{t('pay.summaryTotal')}</dt>
+                    <dd className="tabular-nums">
+                      <AnimatedAmount from={amount} to={breakdown.totalFcfa} format={formatMontant} />
+                    </dd>
+                  </div>
+                </dl>
+              </Card>
+            </div>
 
-            <Card className="flex items-center gap-3">
-              <ProviderLogo provider={provider} />
-              <div className="grid min-w-0 gap-0.5">
-                <span className="text-mention text-encre-douce">{t('pay.summaryPayWith')}</span>
-                <span className="text-corps-fort tabular-nums text-primaire">
-                  {t(PROVIDER_NAME_KEYS[provider])} · {formattedLocalPhone}
-                </span>
-              </div>
-            </Card>
+            <div data-stagger>
+              <Card className="flex items-center gap-3">
+                <ProviderLogo provider={provider} />
+                <div className="grid min-w-0 gap-0.5">
+                  <span className="text-mention text-encre-douce">{t('pay.summaryPayWith')}</span>
+                  <span className="text-corps-fort tabular-nums text-primaire">
+                    {t(PROVIDER_NAME_KEYS[provider])} · {formattedLocalPhone}
+                  </span>
+                </div>
+              </Card>
+            </div>
 
-            <Message ton="attente" titre={t('pay.summaryReassurance')} />
+            <div data-stagger>
+              <Message ton="attente" titre={t('pay.summaryReassurance')} />
+            </div>
           </section>
         )}
       </main>
 
       <div className="op-cta">
         {displayStep === 0 && (
-          <Button disabled={!amountIsValid} onClick={() => setStep(1)}>
+          <Button disabled={!amountIsValid} onClick={() => stage.goTo(1)}>
             {t('pay.continue')}
           </Button>
         )}
         {displayStep === 1 && (
-          <Button disabled={provider === null || !phoneIsValid} onClick={() => setStep(2)}>
+          <Button disabled={provider === null || !phoneIsValid} onClick={() => stage.goTo(2)}>
             {t('pay.continue')}
           </Button>
         )}
         {displayStep === 2 && (
-          <Button
-            disabled={!amountIsValid || provider === null || !phoneIsValid}
-            chargement={payment.phase === 'submitting'}
-            texteChargement={t('pay.paying')}
-            onClick={() => {
-              if (provider !== null && amount !== null && phoneIsValid) {
-                void pay({ amountFcfa: amount, provider, payerPhone: e164Phone });
-              }
-            }}
-          >
-            {t('pay.confirm', { amount: formatMontant(breakdown.totalFcfa) })}
-          </Button>
+          <div ref={paySlotRef} className="op-pay-slot">
+            <Button
+              className={`op-pay-button${
+                paying && payment.phase === 'submitting' ? ' op-pay-button--busy' : ''
+              }`}
+              disabled={!amountIsValid || provider === null || !phoneIsValid}
+              chargement={paying && payment.phase === 'submitting'}
+              texteChargement={t('pay.paying')}
+              onClick={handleConfirmPay}
+            >
+              {t('pay.confirm', { amount: formatMontant(breakdown.totalFcfa) })}
+            </Button>
+          </div>
         )}
       </div>
     </div>
