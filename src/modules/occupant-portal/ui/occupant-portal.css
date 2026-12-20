@@ -13,7 +13,7 @@
 
 /* Jetons propres au portail : ils prolongent la charte sans modifier le socle partagé. */
 .op-root {
-  --op-sidebar-width: 16.25rem;
+  --op-sidebar-width: 16rem;
   --op-content-max: 75rem;
   --op-rail-width: 20.625rem;
   --op-mobile-bottom-space: 9.5rem;
@@ -94,12 +94,12 @@
   padding-bottom: calc(0.875rem + env(safe-area-inset-bottom));
 }
 
-/* Lisibilité : le texte courant du portail ne descend jamais sous 17 px. */
+/* Le portail reste confortable sur mobile, sans gonfler les listes desktop. */
 .op-root .text-aide,
 .op-root .sp-aide,
 .op-root .sp-message {
-  font-size: 1.0625rem;
-  line-height: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 /* ---------- En-tête de page ---------- */
