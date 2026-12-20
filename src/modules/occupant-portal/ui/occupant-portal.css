@@ -435,10 +435,9 @@
 }
 
 .op-operator--selected {
-  border-color: var(--color-primaire);
-  box-shadow:
-    0 0 0 3px var(--color-ciel-100),
-    var(--shadow-carte);
+  /* La bordure bleu roi et son anneau sont dessinés par .op-operator-cursor (FLIP). */
+  border-color: var(--color-bordure);
+  box-shadow: var(--shadow-carte);
 }
 
 .op-logo {
@@ -489,7 +488,8 @@
   stroke: var(--color-succes);
   stroke-width: 3;
   transform-origin: 44px 44px;
-  animation: op-pop 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  opacity: 0;
+  transform: scale(0.6);
 }
 
 .op-coche-trait {
@@ -500,7 +500,15 @@
   stroke-linejoin: round;
   stroke-dasharray: 60;
   stroke-dashoffset: 60;
-  animation: op-draw 0.55s 0.2s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+
+/* Révélation de la réussite : la coche ne se dessine qu'une fois le disque menthe en place. */
+.op-success--in .op-coche-cercle {
+  animation: op-pop 0.42s var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1)) both;
+}
+
+.op-success--in .op-coche-trait {
+  animation: op-draw 0.4s 0.12s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
 }
 
 /* ---------- Reçu ---------- */
@@ -886,14 +894,41 @@
 }
 
 .op-step-bar {
+  position: relative;
   height: 0.375rem;
   border-radius: var(--radius-pastille);
   background: var(--color-ardoise-200);
-  transition: background-color 0.2s ease;
+  overflow: hidden;
 }
 
-.op-step-bar--active {
+.op-step-bar-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: var(--color-primaire);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--t-step, 420ms) var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1));
+}
+
+.op-step-bar--active .op-step-bar-fill {
+  transform: scaleX(1);
+}
+
+.op-step-swap {
+  display: inline-block;
+  animation: op-step-swap-in 360ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes op-step-swap-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 /* ---------- Cartes rappels sur l'accueil ---------- */
@@ -996,8 +1031,8 @@
 }
 
 .op-quick-chip[aria-pressed='true'] {
-  border-color: var(--color-primaire);
-  background: var(--color-primaire);
+  border-color: transparent;
+  background: transparent;
   color: var(--color-sur-primaire);
 }
 
@@ -1443,4 +1478,299 @@
   .op-rent-pay { width: 100%; margin-top: 1rem; }
   .op-home-secondary { order: -1; }
   .op-home-secondary > :not(:first-child) { display: none; }
+}
+
+/* =====================================================================
+   Mouvement liquide — parcours de paiement (mobile & web)
+   Uniquement transform / opacity / clip-path / filter (+ border-radius
+   du disque de réussite). Aucune largeur ni position animée.
+   ===================================================================== */
+
+/* ---------- 1. Boutons : ondulation au point de contact ---------- */
+
+.op-liquid-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.op-liquid-ripple {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ---------- 2. Transitions d'étapes ---------- */
+
+.op-payment main {
+  overflow-x: clip;
+}
+
+.op-payment h1[tabindex='-1']:focus,
+.op-success h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Étape Opérateur : une seule bordure de sélection qui glisse (FLIP). */
+.op-operator-group {
+  position: relative;
+}
+
+.op-operator-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  border: 2px solid var(--color-primaire);
+  border-radius: var(--radius-champ);
+  box-shadow:
+    0 0 0 3px var(--color-ciel-100),
+    var(--shadow-carte);
+  pointer-events: none;
+}
+
+.op-operator-chosen {
+  transform-origin: right center;
+  animation: op-chosen-in 380ms var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1)) both;
+}
+
+@keyframes op-chosen-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Étape Montant : indicateur qui glisse sous les puces. */
+.op-quick-chips {
+  position: relative;
+}
+
+.op-quick-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  width: calc((100% - 0.75rem) / 2);
+  border: 2px solid var(--color-primaire);
+  border-radius: var(--radius-bouton);
+  background: var(--color-primaire);
+  pointer-events: none;
+  transition: transform var(--t-step, 420ms) var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1));
+}
+
+.op-quick-indicator[data-pos='1'] {
+  transform: translate3d(calc(100% + 0.75rem), 0, 0);
+}
+
+.op-quick-chip {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- 3. Bouton « Payer » : contraction et réussite ---------- */
+
+.op-pay-slot {
+  display: contents;
+}
+
+.op-pay-button--busy {
+  position: relative;
+  cursor: progress;
+}
+
+/* Le libellé quitte le flux : la roue reste au centre du cercle contracté. */
+.op-pay-button--busy > span:not(.sp-roue) {
+  position: absolute;
+  animation: op-pay-label-out 120ms ease-out both;
+}
+
+.op-pay-button--busy > .sp-roue {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  animation:
+    op-wheel-spin 0.7s linear infinite,
+    op-wheel-in 180ms ease-out both;
+}
+
+@keyframes op-pay-label-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes op-wheel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes op-wheel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Disque menthe qui grandit depuis le centre du bouton ; bord ondulé via border-radius. */
+.op-success-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #7fe7d6;
+  border-radius: 46% 54% 48% 52% / 52% 46% 56% 48%;
+  pointer-events: none;
+}
+
+.op-success:not(.op-success--in) main,
+.op-success:not(.op-success--in) .op-cta {
+  visibility: hidden;
+}
+
+.op-success [data-reveal] {
+  opacity: 0;
+}
+
+.op-success--in [data-reveal] {
+  animation: op-reveal-up 440ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation-delay: calc(var(--reveal-index, 0) * var(--stagger, 60ms));
+}
+
+@keyframes op-reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.op-success .op-qr-compact {
+  opacity: 0;
+}
+
+.op-success--in .op-qr-compact {
+  animation: op-qr-fade 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 320ms both;
+}
+
+@keyframes op-qr-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Réseau coupé / attente : l'encart ambre glisse depuis le bas. */
+.op-pending-view main > * {
+  animation: op-reveal-up 460ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1))
+    calc(var(--stagger, 60ms) * 0.7) both;
+}
+
+.op-pending-view main > *:first-child {
+  animation: op-pending-rise 520ms var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1)) both;
+}
+
+@keyframes op-pending-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.op-pending-view .op-cta > * {
+  animation: op-reveal-up 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 120ms both;
+}
+
+/* Écran d'erreur : arrivée douce. */
+.op-error-view main > * {
+  animation: op-reveal-up 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.op-error-view .op-cta > * {
+  animation: op-reveal-up 380ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 90ms both;
+}
+
+/* ---------- 4. Mouvement réduit : tout devient un fondu de 120 ms ---------- */
+
+@keyframes op-reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-step-bar-fill,
+  .op-quick-indicator {
+    transition: none !important;
+  }
+
+  /* Réussite et encarts : affichage direct, sans cascade ni ressort. */
+  .op-step-swap,
+  .op-operator-chosen,
+  .op-success [data-reveal],
+  .op-pending-view main > *,
+  .op-pending-view .op-cta > *,
+  .op-error-view main > *,
+  .op-error-view .op-cta > * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .op-success [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .op-success .op-qr-compact,
+  .op-success--in .op-qr-compact {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .op-success--in .op-coche-cercle {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .op-success--in .op-coche-trait {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .op-pay-button--busy > span:not(.sp-roue) {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .op-pay-button--busy > .sp-roue {
+    animation: none !important;
+    opacity: 1;
+  }
 }
