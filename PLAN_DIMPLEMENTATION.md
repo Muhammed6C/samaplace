@@ -242,11 +242,11 @@ Les cases reflètent l’avancement de ce plan révisé. Les éléments marqués
   Le catalogue valide les prix et limites, gère les statuts et la période d’essai. Un aperçu confirmé présente les valeurs avant enregistrement et précise l’impact sur les souscriptions existantes ; l’archivage et le changement d’offre affichent aussi leurs conséquences.  
   **Terminé quand :** les validations, aperçus et conséquences sur les clients existants sont visibles.
 
-- [ ] **ISSUE-10 — Gérer réductions et codes promotionnels**  
+- [x] **ISSUE-10 — Gérer réductions et codes promotionnels**  
   Créer, modifier, activer et clôturer des promotions avec conditions et limites d’utilisation.  
   **Terminé quand :** le calcul de prix remisé est prévisualisé et les usages sont consultables.
 
-- [ ] **ISSUE-11 — Consulter les paiements**  
+- [x] **ISSUE-11 — Consulter les paiements**  
   Construire la liste filtrable et le détail des transactions disponibles.  
   **Terminé quand :** statuts, montants, devise et liens client/abonnement sont présentés sans données sensibles.
 
