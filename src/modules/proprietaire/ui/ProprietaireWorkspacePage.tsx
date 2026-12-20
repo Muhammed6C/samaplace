@@ -1,0 +1,404 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { LucideIcon } from 'lucide-react';
+import {
+  Building2,
+  CalendarClock,
+  FileSpreadsheet,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Receipt,
+  ShieldCheck,
+  SlidersHorizontal,
+  Wallet,
+  X,
+} from 'lucide-react';
+import type { SupportedLocale } from '@core/contracts/domain-types';
+import type {
+  AuditPort,
+  ExecutionContext,
+  IncidentPort,
+  OccupantLeasePort,
+  PaymentPort,
+  SetupPort,
+} from '@core/contracts/ports';
+import { getActiveLocale, switchAppLocale } from '@core/i18n';
+import { Button, Card, EmptyState, LanguageSwitch } from '@shared/design-system';
+import { ProprietaireBiensPage } from './ProprietaireBiensPage';
+import { ProprietaireDashboardPage } from './ProprietaireDashboardPage';
+import { ProprietaireReglesPage } from './ProprietaireReglesPage';
+
+type HeaderSection = 'dashboard' | 'configuration' | 'biens' | 'echeances' | 'impayes';
+type OwnerSection =
+  | HeaderSection
+  | 'regles'
+  | 'encaissement'
+  | 'import'
+  | 'loyers'
+  | 'retards'
+  | 'securite';
+
+type SidebarGroupKey = 'overview' | 'patrimoine' | 'finances';
+
+const SIDEBAR_GROUPS: Array<{
+  groupKey: SidebarGroupKey;
+  items: Array<{
+    id: OwnerSection;
+    ready: boolean;
+    icon: LucideIcon;
+  }>;
+}> = [
+  {
+    groupKey: 'overview',
+    items: [{ id: 'dashboard', ready: true, icon: LayoutDashboard }],
+  },
+  {
+    groupKey: 'patrimoine',
+    items: [
+      { id: 'biens', ready: true, icon: Building2 },
+      { id: 'regles', ready: true, icon: SlidersHorizontal },
+      { id: 'import', ready: false, icon: FileSpreadsheet },
+    ],
+  },
+  {
+    groupKey: 'finances',
+    items: [
+      { id: 'loyers', ready: false, icon: Receipt },
+      { id: 'retards', ready: false, icon: CalendarClock },
+      { id: 'encaissement', ready: false, icon: Wallet },
+      { id: 'securite', ready: false, icon: ShieldCheck },
+    ],
+  },
+];
+
+export interface ProprietaireWorkspacePageProps {
+  ctx: ExecutionContext;
+  setupPort: SetupPort;
+  leasesPort: OccupantLeasePort;
+  paymentsPort: PaymentPort;
+  incidentsPort: IncidentPort;
+  auditPort: AuditPort;
+  ownerName: string;
+  onLogout: () => void;
+}
+
+/**
+ * Espace dédié au Propriétaire de local (isolé sous `src/modules/proprietaire/`).
+ * Reprend l'architecture Sidebar rétractable + Header d'Amacodou (PR #3)
+ * adaptée aux sections Propriétaire, avec FR/WO instantané et sans bandeau bac à sable.
+ */
+export function ProprietaireWorkspacePage({
+  ctx,
+  setupPort,
+  leasesPort,
+  paymentsPort,
+  incidentsPort,
+  auditPort,
+  ownerName,
+  onLogout,
+}: ProprietaireWorkspacePageProps) {
+  const { t, i18n } = useTranslation('proprietaire');
+  const { t: tCommon } = useTranslation('common');
+  const locale: SupportedLocale = i18n.language?.startsWith('wo') ? 'wo' : getActiveLocale();
+  const [section, setSection] = useState<OwnerSection>('dashboard');
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 1024
+  );
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    sessionStorage.removeItem('samaplace:next_route');
+  }, []);
+
+  const allSidebarItems = SIDEBAR_GROUPS.flatMap((group) => group.items);
+  const toggleLabel = collapsed ? t('workspace.expandMenu') : t('workspace.collapseMenu');
+  const initials =
+    ownerName
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0] ?? '')
+      .join('')
+      .toUpperCase() || 'PR';
+
+  function selectSection(next: OwnerSection) {
+    setSection(next);
+    setMobileNavOpen(false);
+  }
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden bg-fond">
+      <div className="flex min-h-0 flex-1">
+        {/* Sidebar latérale rétractable (inspirée de AdminConsoleLayout) */}
+        <aside
+          className={`hidden h-full shrink-0 flex-col border-r border-bordure bg-carte transition-[width] duration-200 md:flex ${
+            collapsed ? 'w-[5.5rem]' : 'w-64'
+          }`}
+        >
+          <div
+            className={`relative flex min-h-[76px] items-center border-b border-bordure ${
+              collapsed ? 'justify-center px-2' : 'justify-between px-4'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => selectSection('biens')}
+              aria-label={t('workspace.eyebrow')}
+              className="flex min-w-0 items-center gap-2.5 text-primaire"
+            >
+              <img
+                src="/apple-touch-icon.png"
+                alt=""
+                width="34"
+                height="34"
+                className="shrink-0 rounded-xl"
+              />
+              {!collapsed && (
+                <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed((value) => !value)}
+              aria-label={toggleLabel}
+              aria-expanded={!collapsed}
+              aria-controls="owner-sidebar-navigation"
+              title={toggleLabel}
+              className={`grid size-9 shrink-0 place-items-center rounded-xl text-encre-douce transition hover:bg-fond hover:text-encre focus-visible:outline-2 focus-visible:outline-primaire ${
+                collapsed
+                  ? 'absolute right-[-12px] top-1/2 -translate-y-1/2 rounded-full border border-bordure bg-carte shadow-sm'
+                  : ''
+              }`}
+            >
+              {collapsed ? (
+                <PanelLeftOpen size={17} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose size={18} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <nav
+            id="owner-sidebar-navigation"
+            aria-label={t('workspace.sidebarLabel')}
+            className="flex-1 space-y-6 overflow-y-auto px-2 py-5"
+          >
+            {SIDEBAR_GROUPS.map((group) => (
+              <section key={group.groupKey} aria-label={t(`workspace.groups.${group.groupKey}`)}>
+                {!collapsed && (
+                  <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.14em] text-encre-douce">
+                    {t(`workspace.groups.${group.groupKey}`)}
+                  </h2>
+                )}
+                <ul className="space-y-1">
+                  {group.items.map((item) => {
+                    const ItemIcon = item.icon;
+                    const active = section === item.id;
+                    const label = t(`workspace.sections.${item.id}`);
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          aria-label={label}
+                          aria-current={active ? 'page' : undefined}
+                          title={collapsed ? label : undefined}
+                          onClick={() => selectSection(item.id)}
+                          className={`group relative flex min-h-11 w-full items-center rounded-xl text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire ${
+                            collapsed ? 'justify-center px-0' : 'gap-3 px-3'
+                          } ${
+                            active
+                              ? 'bg-accent-doux text-primaire'
+                              : 'text-encre-douce hover:bg-fond hover:text-encre'
+                          }`}
+                        >
+                          <ItemIcon size={19} strokeWidth={1.9} aria-hidden="true" className="shrink-0" />
+                          {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
+                          {!collapsed && !item.ready && (
+                            <span className="shrink-0 rounded-full bg-glace-50 px-2 py-0.5 text-[11px] font-semibold text-encre-douce">
+                              {t('workspace.badgeSoon')}
+                            </span>
+                          )}
+                          {collapsed && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                            >
+                              {label}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </nav>
+
+          <div
+            className={`border-t border-bordure p-3 ${
+              collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'
+            }`}
+          >
+            <div
+              className={`flex min-w-0 items-center rounded-xl bg-fond p-2 ${
+                collapsed ? 'justify-center' : 'gap-2.5'
+              }`}
+              title={collapsed ? ownerName : undefined}
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primaire text-xs font-bold text-sur-primaire">
+                {initials}
+              </span>
+              {!collapsed && (
+                <span className="min-w-0 truncate text-xs font-semibold text-encre">{ownerName}</span>
+              )}
+            </div>
+            <div className={`flex ${collapsed ? 'flex-col' : 'items-center'} gap-1`}>
+              <button
+                type="button"
+                onClick={onLogout}
+                aria-label={tCommon('nav.logout')}
+                title={collapsed ? tCommon('nav.logout') : undefined}
+                className={`flex min-h-10 items-center rounded-xl text-xs font-semibold text-alerte transition hover:bg-alerte-doux ${
+                  collapsed ? 'w-10 justify-center' : 'flex-1 justify-center gap-2 px-2'
+                }`}
+              >
+                <LogOut size={17} aria-hidden="true" />
+                {!collapsed && tCommon('nav.logout')}
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Colonne droite : Header épuré + Contenu */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="z-30 shrink-0 border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
+            <div className="flex min-h-10 items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen((value) => !value)}
+                  aria-expanded={mobileNavOpen}
+                  aria-controls="owner-mobile-navigation"
+                  aria-label={mobileNavOpen ? t('workspace.closeMenu') : t('workspace.openMenu')}
+                  className="grid size-10 shrink-0 place-items-center rounded-xl border border-bordure text-encre md:hidden"
+                >
+                  {mobileNavOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectSection('biens')}
+                  className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire md:hidden"
+                >
+                  <img src="/apple-touch-icon.png" alt="SamaPlace" width="28" height="28" />
+                  <span>SamaPlace</span>
+                </button>
+                <span className="hidden truncate text-sm font-semibold text-encre md:inline">
+                  {t('workspace.eyebrow')} · {t(`workspace.sections.${section}`)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="hidden max-w-52 truncate text-xs font-medium text-encre-douce lg:inline">
+                  {ownerName}
+                </span>
+                <LanguageSwitch
+                  value={locale}
+                  onChange={switchAppLocale}
+                  groupLabel={tCommon('lang.groupLabel')}
+                  frLabel={tCommon('lang.fr')}
+                  woLabel={tCommon('lang.wo')}
+                />
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  aria-label={tCommon('nav.logout')}
+                  title={tCommon('nav.logout')}
+                  className="hidden size-10 place-items-center rounded-xl text-alerte transition hover:bg-alerte-doux md:grid"
+                >
+                  <LogOut size={17} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {mobileNavOpen && (
+              <div id="owner-mobile-navigation" className="mt-3 border-t border-bordure pt-3 md:hidden">
+                <nav aria-label={t('workspace.sidebarLabel')} className="flex flex-col space-y-1">
+                  {allSidebarItems.map((item) => {
+                    const ItemIcon = item.icon;
+                    const active = section === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => selectSection(item.id)}
+                        className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition ${
+                          active
+                            ? 'bg-accent-doux text-primaire'
+                            : 'text-encre-douce hover:bg-fond hover:text-encre'
+                        }`}
+                      >
+                        <ItemIcon size={18} className="shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 truncate">{t(`workspace.sections.${item.id}`)}</span>
+                        {!item.ready && (
+                          <span className="shrink-0 rounded-full bg-glace-50 px-2 py-0.5 text-[11px] font-semibold text-encre-douce">
+                            {t('workspace.badgeSoon')}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+                <div className="mt-3 border-t border-bordure pt-2">
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-alerte hover:bg-alerte-doux"
+                  >
+                    <LogOut size={18} aria-hidden="true" />
+                    <span>{tCommon('nav.logout')}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </header>
+
+          <main className="mx-auto min-h-0 w-full max-w-[1600px] min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-6 xl:p-8">
+            {section === 'dashboard' ? (
+              <ProprietaireDashboardPage
+                ctx={ctx}
+                setupPort={setupPort}
+                leasesPort={leasesPort}
+                paymentsPort={paymentsPort}
+                incidentsPort={incidentsPort}
+                auditPort={auditPort}
+                onNavigate={(target) => selectSection(target)}
+              />
+            ) : section === 'biens' ? (
+              <ProprietaireBiensPage ctx={ctx} setupPort={setupPort} />
+            ) : section === 'regles' ? (
+              <ProprietaireReglesPage ctx={ctx} setupPort={setupPort} />
+            ) : (
+              <Card className="p-6">
+                <EmptyState
+                  icone="historique"
+                  titre={`${t(`workspace.sections.${section}`)} — ${t('workspace.comingSoonTitle')}`}
+                  texte={t('workspace.comingSoonBody')}
+                  action={
+                    <Button taille="compact" variante="secondaire" onClick={() => selectSection('biens')}>
+                      {t('workspace.comingSoonAction')}
+                    </Button>
+                  }
+                />
+              </Card>
+            )}
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ import { paymentsFr, paymentsWo } from '@modules/payments-receipts/i18n/dictiona
 import { fieldFr, fieldWo } from '@modules/field-agent/i18n/dictionaries';
 import { arrearsFr, arrearsWo } from '@modules/arrears-incidents/i18n/dictionaries';
 import { analyticsFr, analyticsWo } from '@modules/analytics-reconciliation/i18n/dictionaries';
+import { proprietaireFr, proprietaireWo } from '@modules/proprietaire/i18n/dictionaries';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +31,7 @@ registerModuleTranslations('payments-receipts', paymentsFr, paymentsWo);
 registerModuleTranslations('field-agent', fieldFr, fieldWo);
 registerModuleTranslations('arrears-incidents', arrearsFr, arrearsWo);
 registerModuleTranslations('analytics-reconciliation', analyticsFr, analyticsWo);
+registerModuleTranslations('proprietaire', proprietaireFr, proprietaireWo);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -44,7 +46,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-encre-douce">
-        Initialisation du stockage local SamaPlace...
+        Initialisation du stockage local SamaPlace…
       </div>
     );
   }
