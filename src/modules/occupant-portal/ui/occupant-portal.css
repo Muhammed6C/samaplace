@@ -1,0 +1,968 @@
+/* =====================================================================
+   Portail occupant — mobile d'abord.
+   Tout est cadré sous .op-root pour ne pas toucher aux autres modules.
+   ===================================================================== */
+
+.op-root {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-fond);
+  color: var(--color-encre);
+}
+
+.op-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 30rem;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--color-fond);
+}
+
+@media (min-width: 30.0625rem) {
+  .op-frame {
+    box-shadow:
+      0 0 0 1px rgba(194, 214, 232, 0.45),
+      0 24px 64px rgba(11, 61, 145, 0.08);
+  }
+}
+
+.op-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.op-nav-wrap {
+  flex: 0 0 auto;
+  background: var(--color-carte);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Le bouton principal reste à portée de pouce, juste au-dessus de la barre basse. */
+.op-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.875rem;
+  background: var(--color-fond);
+}
+
+.op-frame--no-nav .op-cta {
+  padding-bottom: calc(0.875rem + env(safe-area-inset-bottom));
+}
+
+/* Lisibilité : le texte courant du portail ne descend jamais sous 17 px. */
+.op-root .text-aide,
+.op-root .sp-aide,
+.op-root .sp-message {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+}
+
+/* ---------- En-tête de page ---------- */
+
+.op-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 3rem;
+  margin-left: -0.25rem;
+  padding: 0 0.75rem 0 0.25rem;
+  border-radius: var(--radius-pastille);
+  background: transparent;
+  color: var(--color-primaire);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.op-back:hover {
+  background: var(--color-accent-doux);
+}
+
+.op-back:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Pastille de langue FR / WO ---------- */
+
+.op-lang {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem;
+  border: 2px solid var(--color-bordure);
+  border-radius: var(--radius-pastille);
+  background: var(--color-carte);
+}
+
+.op-lang-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pastille);
+  background: transparent;
+  color: var(--color-encre-douce);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.op-lang-btn:hover {
+  background: var(--color-glace-50);
+  color: var(--color-primaire);
+}
+
+.op-lang-btn[aria-pressed='true'] {
+  background: var(--color-primaire);
+  color: var(--color-sur-primaire);
+}
+
+/* ---------- Accueil ---------- */
+
+.op-space-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+  border: 2px solid var(--color-bordure);
+  border-radius: var(--radius-pastille);
+  background: var(--color-carte);
+  box-shadow: var(--shadow-carte);
+  color: var(--color-encre);
+  font-size: var(--text-bouton-compact);
+  line-height: 1.375rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.op-space-pill:hover {
+  border-color: var(--color-primaire);
+}
+
+.op-space-pill-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.op-space-pill svg {
+  color: var(--color-primaire);
+}
+
+.op-rappels-tab {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 3.25rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.625rem;
+  border: 2px solid var(--color-bordure);
+  border-radius: var(--radius-champ);
+  background: var(--color-carte);
+  box-shadow: var(--shadow-carte);
+  color: var(--color-primaire);
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.op-rappels-tab:hover {
+  border-color: var(--color-primaire);
+  background: var(--color-glace-50);
+}
+
+.op-rappels-count {
+  position: absolute;
+  top: -0.4375rem;
+  right: -0.4375rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3125rem;
+  border: 2px solid var(--color-fond);
+  border-radius: var(--radius-pastille);
+  background: var(--color-primaire);
+  color: var(--color-sur-primaire);
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.op-rent-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem;
+  border-radius: var(--radius-feuille);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.16), transparent 46%),
+    linear-gradient(160deg, var(--color-primaire) 0%, var(--color-roi-700) 100%);
+  box-shadow: 0 14px 30px rgba(11, 61, 145, 0.22);
+  color: var(--color-sur-primaire);
+}
+
+.op-apparition {
+  animation: op-rise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.op-logout {
+  min-height: 3rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-champ);
+  background: transparent;
+  color: var(--color-encre-douce);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.op-logout:hover {
+  background: var(--color-carte);
+  color: var(--color-primaire);
+}
+
+/* ---------- Rappels ---------- */
+
+.op-reminder {
+  padding: 1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-carte);
+}
+
+.op-reminder--upcoming {
+  border-color: var(--color-ciel-200);
+  background: var(--color-accent-doux);
+  color: var(--color-ciel-900);
+}
+
+.op-reminder--overdue {
+  border-color: var(--color-corail-100);
+  background: var(--color-corail-50);
+  color: var(--color-corail-700);
+}
+
+.op-reminder-title {
+  color: inherit;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+}
+
+.op-reminder-text {
+  color: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+.op-reminder-meta {
+  color: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.op-reminder-amount {
+  color: inherit;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 800;
+}
+
+.op-reminder .sp-bouton-secondaire {
+  background: var(--color-carte);
+}
+
+.op-reminder .sp-bouton-secondaire:hover {
+  background: var(--color-ciel-100);
+}
+
+/* ---------- Rejoindre un espace ---------- */
+
+.op-join .sp-champ {
+  min-height: 4.5rem;
+}
+
+.op-join .sp-champ input {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.op-join .sp-champ input::placeholder {
+  color: var(--color-ardoise-500);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Paiement ---------- */
+
+.op-payment .sp-puces {
+  gap: 0.75rem;
+}
+
+.op-operator {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--color-bordure);
+  border-radius: var(--radius-champ);
+  background: var(--color-carte);
+  box-shadow: var(--shadow-carte);
+  color: var(--color-encre);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.op-operator:hover {
+  border-color: var(--color-ciel-400);
+}
+
+.op-operator--selected {
+  border-color: var(--color-primaire);
+  box-shadow:
+    0 0 0 3px var(--color-ciel-100),
+    var(--shadow-carte);
+}
+
+.op-logo {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.op-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.op-operator-state {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 3.5rem;
+  color: var(--color-primaire);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.op-radio-dot {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-ardoise-400);
+  border-radius: var(--radius-pastille);
+  background: var(--color-carte);
+}
+
+/* Coche de succès : le cercle pose, puis le trait se dessine en menthe. */
+.op-coche {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.op-coche-cercle {
+  fill: var(--color-succes-doux);
+  stroke: var(--color-succes);
+  stroke-width: 3;
+  transform-origin: 44px 44px;
+  animation: op-pop 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.op-coche-trait {
+  fill: none;
+  stroke: var(--color-menthe-600);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: op-draw 0.55s 0.2s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+
+/* ---------- Reçu ---------- */
+
+.op-receipt-dl {
+  display: grid;
+  margin: 0;
+}
+
+.op-receipt-dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-bordure);
+}
+
+.op-receipt-dl dt {
+  flex: 0 0 auto;
+  color: var(--color-encre-douce);
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+.op-receipt-dl dd {
+  margin: 0;
+  color: var(--color-encre);
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.op-qr {
+  display: block;
+  width: 13rem;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--color-bordure);
+  border-radius: var(--radius-champ);
+  background: #ffffff;
+}
+
+.op-qr--loading {
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Signaler ---------- */
+
+.op-photo-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 11rem;
+  padding: 1rem;
+  overflow: hidden;
+  border: 2px dashed var(--color-ardoise-400);
+  border-radius: var(--radius-carte);
+  background: var(--color-carte);
+  color: var(--color-primaire);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.op-photo-area:hover {
+  border-color: var(--color-primaire);
+  background: var(--color-glace-50);
+}
+
+.op-photo-area:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.op-photo-area--filled {
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-style: solid;
+  border-color: var(--color-bordure);
+}
+
+.op-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.op-photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 17rem;
+  border-radius: var(--radius-champ);
+  object-fit: cover;
+}
+
+.op-photo-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-pastille);
+  background: var(--color-accent-doux);
+  color: var(--color-primaire);
+}
+
+.op-photo-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-bouton);
+  background: var(--color-accent-doux);
+  color: var(--color-primaire);
+  font-size: var(--text-bouton);
+  line-height: 1.5rem;
+  font-weight: 700;
+}
+
+.op-report-state {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-pastille);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.op-report-state--open {
+  background: var(--color-accent-doux);
+  color: var(--color-primaire);
+}
+
+.op-report-state--seen {
+  background: var(--color-attente-doux);
+  color: var(--color-attente);
+}
+
+.op-report-state--resolved {
+  background: var(--color-succes);
+  color: var(--color-primaire);
+}
+
+.op-track {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--color-bordure);
+  list-style: none;
+}
+
+.op-track-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0;
+  color: var(--color-ardoise-500);
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+}
+
+.op-track-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 2.125rem;
+  bottom: -0.75rem;
+  left: calc(0.875rem - 1px);
+  width: 2px;
+  background: var(--color-bordure);
+}
+
+.op-track-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--color-ardoise-300);
+  border-radius: var(--radius-pastille);
+  background: var(--color-carte);
+  color: var(--color-ardoise-500);
+}
+
+.op-track-num {
+  font-size: 0.8125rem;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.op-track-step--done .op-track-dot {
+  border-color: var(--color-succes-texte);
+  background: var(--color-succes-doux);
+  color: var(--color-succes-texte);
+}
+
+.op-track-step--done:not(.op-track-step--current) .op-track-dot {
+  background: var(--color-succes);
+  color: var(--color-primaire);
+}
+
+.op-track-step--done .op-track-label {
+  color: var(--color-encre);
+}
+
+.op-track-step--current .op-track-label {
+  font-weight: 700;
+}
+
+.op-track-label {
+  min-width: 0;
+}
+
+/* ---------- Feuille « Mes espaces » ---------- */
+
+.op-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.5);
+  animation: op-fade 0.18s ease-out both;
+}
+
+.op-sheet-panel {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
+  background: var(--color-carte);
+  box-shadow: var(--shadow-feuille);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: op-sheet-up 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.op-sheet-panel .sp-feuille {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.op-space-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.op-space-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.75rem 0.875rem;
+  border: 2px solid var(--color-bordure);
+  border-radius: var(--radius-champ);
+  background: var(--color-carte);
+  color: var(--color-encre);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.op-space-option:hover {
+  border-color: var(--color-primaire);
+}
+
+.op-space-option--current {
+  border-color: var(--color-primaire);
+  background: var(--color-glace-50);
+}
+
+.op-space-current {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 3.75rem;
+  color: var(--color-primaire);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Animations douces ---------- */
+
+@keyframes op-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes op-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes op-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes op-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes op-sheet-up {
+  from {
+    opacity: 0.6;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Barre d'étapes paiement (3 segments épurés) ---------- */
+
+.op-step-bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.op-step-bar {
+  height: 0.375rem;
+  border-radius: var(--radius-pastille);
+  background: var(--color-ardoise-200);
+  transition: background-color 0.2s ease;
+}
+
+.op-step-bar--active {
+  background: var(--color-primaire);
+}
+
+/* ---------- Cartes rappels sur l'accueil ---------- */
+
+.op-home-reminder {
+  padding: 1rem;
+  border-radius: var(--radius-carte);
+  border: 2px solid transparent;
+}
+
+.op-home-reminder--upcoming {
+  border-color: var(--color-ciel-200);
+  background: var(--color-accent-doux);
+  color: var(--color-ciel-900);
+}
+
+.op-home-reminder--overdue {
+  border-color: var(--color-corail-100);
+  background: var(--color-corail-50);
+  color: var(--color-corail-700);
+}
+
+.op-home-reminder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pastille);
+  background: var(--color-carte);
+  color: var(--color-primaire);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.op-home-reminder-tab:hover {
+  background: var(--color-glace-50);
+}
+
+.op-home-reminder-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pastille);
+  background: var(--color-primaire);
+  color: var(--color-sur-primaire);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.op-reminders-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-bordure);
+  border-radius: var(--radius-carte);
+  background: var(--color-carte);
+  box-shadow: var(--shadow-carte);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.op-reminders-link:hover {
+  border-color: var(--color-primaire);
+}
+
+/* ---------- Paiement : puces rapides, badge Choisi, QR compact ---------- */
+
+.op-amount-input {
+  border-color: var(--color-primaire);
+  border-radius: var(--radius-carte);
+}
+
+.op-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.625rem 1rem;
+  border: 2px solid var(--color-accent-doux);
+  border-radius: var(--radius-bouton);
+  background: var(--color-accent-doux);
+  color: var(--color-primaire);
+  font-size: var(--text-bouton-compact);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.op-quick-chip[aria-pressed='true'] {
+  border-color: var(--color-primaire);
+  background: var(--color-primaire);
+  color: var(--color-sur-primaire);
+}
+
+.op-operator-chosen {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-pastille);
+  background: var(--color-succes-doux);
+  color: var(--color-succes-texte);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+}
+
+.op-qr-compact {
+  display: block;
+  width: 7.25rem;
+  height: 7.25rem;
+  padding: 0.375rem;
+  border: 1px solid var(--color-bordure);
+  border-radius: var(--radius-champ);
+  background: #ffffff;
+}
+
+/* ---------- Photo miniature sur signalement envoyé ---------- */
+
+.op-incident-photo {
+  display: block;
+  width: 100%;
+  max-height: 14rem;
+  border: 1px solid var(--color-bordure);
+  border-radius: var(--radius-champ);
+  object-fit: cover;
+}
