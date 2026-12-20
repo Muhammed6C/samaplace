@@ -11,6 +11,10 @@ import { paymentsFr, paymentsWo } from '@modules/payments-receipts/i18n/dictiona
 import { fieldFr, fieldWo } from '@modules/field-agent/i18n/dictionaries';
 import { arrearsFr, arrearsWo } from '@modules/arrears-incidents/i18n/dictionaries';
 import { analyticsFr, analyticsWo } from '@modules/analytics-reconciliation/i18n/dictionaries';
+import {
+  occupantPortalFr,
+  occupantPortalWo,
+} from '@modules/occupant-portal/i18n/dictionaries';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +34,7 @@ registerModuleTranslations('payments-receipts', paymentsFr, paymentsWo);
 registerModuleTranslations('field-agent', fieldFr, fieldWo);
 registerModuleTranslations('arrears-incidents', arrearsFr, arrearsWo);
 registerModuleTranslations('analytics-reconciliation', analyticsFr, analyticsWo);
+registerModuleTranslations('occupant-portal', occupantPortalFr, occupantPortalWo);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);

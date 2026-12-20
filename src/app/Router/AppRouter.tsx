@@ -58,9 +58,9 @@ const OccupantBalancePage = lazy(() =>
     default: m.OccupantBalancePage,
   }))
 );
-const PaymentsReceiptsPage = lazy(() =>
-  import('@modules/payments-receipts/ui/PaymentsReceiptsPage').then((m) => ({
-    default: m.PaymentsReceiptsPage,
+const OccupantPortalRoute = lazy(() =>
+  import('@app/OccupantPortal/OccupantPortalRoute').then((m) => ({
+    default: m.OccupantPortalRoute,
   }))
 );
 const FieldTourPage = lazy(() =>
@@ -90,7 +90,7 @@ function RoleHomeRedirect() {
     case 'FIELD_AGENT':
       return <Navigate to="/field/tour" replace />;
     case 'OCCUPANT':
-      return <Navigate to="/portal/balance" replace />;
+      return <Navigate to="/portal/accueil" replace />;
   }
 }
 
@@ -303,8 +303,10 @@ export function AppRouter() {
               }
             />
 
+            <Route path="/portal/balance" element={<Navigate to="/portal/accueil" replace />} />
+            <Route path="/portal/pay" element={<Navigate to="/portal/payer" replace />} />
             <Route
-              path="/portal/balance"
+              path="/portal/*"
               element={
                 <RouteGuard
                   allowedRoles={['OCCUPANT']}
@@ -313,20 +315,7 @@ export function AppRouter() {
                   offlineCapable
                   activeTenant={activeTenant}
                 >
-                  <OccupantBalancePage ctx={ctx} />
-                </RouteGuard>
-              }
-            />
-            <Route
-              path="/portal/pay"
-              element={
-                <RouteGuard
-                  allowedRoles={['OCCUPANT']}
-                  requiredModule="payments-receipts"
-                  requiredPermission="payments:initiate"
-                  activeTenant={activeTenant}
-                >
-                  <PaymentsReceiptsPage ctx={ctx} />
+                  <OccupantPortalRoute activeTenant={activeTenant} />
                 </RouteGuard>
               }
             />

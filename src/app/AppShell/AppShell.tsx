@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { switchAppLocale } from '@core/i18n';
 import { isReadOnlySession } from '@core/domain-engines/rbac';
@@ -10,8 +10,14 @@ import type { SupportedLocale } from '@core/contracts/domain-types';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
+  const location = useLocation();
   const { session, logout } = useAuthStore();
   const [locale, setLocale] = useState<SupportedLocale>((i18n.language as SupportedLocale) || 'fr');
+
+  // Le portail occupant est une expérience mobile plein écran : pas de bandeau ni de navigation desktop.
+  if (location.pathname === '/portal' || location.pathname.startsWith('/portal/')) {
+    return <>{children}</>;
+  }
 
   function toggleLang() {
     const next: SupportedLocale = locale === 'fr' ? 'wo' : 'fr';
@@ -89,14 +95,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             )}
             {session?.user.role === 'OCCUPANT' && (
-              <>
-                <Link to="/portal/balance" className="text-encre-douce hover:text-primaire no-underline">
-                  Mon Solde
-                </Link>
-                <Link to="/portal/pay" className="text-encre-douce hover:text-primaire no-underline">
-                  Payer
-                </Link>
-              </>
+              <Link to="/portal/accueil" className="text-encre-douce hover:text-primaire no-underline">
+                Portail occupant
+              </Link>
             )}
             <a href="/public-lite.html?token=sms-san-a101" className="text-xs text-primaire underline">
               Lien SMS Public (&lt;150Ko)
