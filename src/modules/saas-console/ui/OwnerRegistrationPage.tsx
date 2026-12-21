@@ -119,7 +119,10 @@ export function OwnerRegistrationPage({ onRegistered, invitedUser }: OwnerRegist
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
       <header>
-        <Link to="/login" className="text-sm font-semibold text-lien">← Déjà membre ? Se connecter</Link>
+        <Link to="/" aria-label="Retour à la vitrine SamaPlace" className="inline-flex items-center">
+          <img src="/samaplace-logo.svg" alt="SamaPlace" width="132" height="36" className="h-9 w-auto" />
+        </Link>
+        <Link to="/login" className="mt-3 inline-block text-sm font-semibold text-lien">← Déjà membre ? Se connecter</Link>
         <p className="mt-5 text-sm font-semibold text-primaire">Bienvenue sur SamaPlace</p>
         <h1 className="mt-1 text-2xl font-bold text-encre">Créez votre espace de gestion</h1>
         <p className="mt-2 text-sm text-encre-douce">Choisissez une offre et renseignez les informations de votre espace.</p>

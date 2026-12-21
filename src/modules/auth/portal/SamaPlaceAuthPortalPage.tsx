@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -336,16 +337,15 @@ export function SamaPlaceAuthPortalPage({
       {/* En-tête épuré : logo SamaPlace à gauche, langue FR/WO sur la même ligne à droite */}
       <header className="w-full border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-primaire">
+          <Link to="/" aria-label="Retour à la vitrine SamaPlace" className="flex items-center gap-2.5 text-primaire no-underline">
             <img
-              src="/apple-touch-icon.png"
+              src="/samaplace-logo.svg"
               alt="SamaPlace"
-              width="32"
-              height="32"
-              className="shrink-0 rounded-xl"
+              width="132"
+              height="36"
+              className="h-9 w-auto shrink-0"
             />
-            <span className="text-base font-extrabold tracking-tight">SamaPlace</span>
-          </div>
+          </Link>
           <LanguageSwitch
             value={locale}
             onChange={handleSwitchLocale}
