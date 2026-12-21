@@ -23,13 +23,8 @@ import { domainEventBus } from '@core/contracts/events';
 
 export class LocalPaymentAdapter implements PaymentPort {
   async canInitiatePayments(ctx: ExecutionContext): Promise<boolean> {
-    const tenantId = requireTenantId(ctx);
-    const [payout, spaces, rule] = await Promise.all([
-      db.payoutConfigurations.where('tenant_id').equals(tenantId).first(),
-      db.spaces.where('tenant_id').equals(tenantId).toArray(),
-      db.billingRules.where('tenant_id').equals(tenantId).first(),
-    ]);
-    return payout?.status === 'VERIFIED' && spaces.some((space) => !space.archivedAt) && Boolean(rule);
+    // En L1, les transactions sont simulées : la configuration d’encaissement réelle ne doit pas bloquer les essais.
+    return Boolean(requireTenantId(ctx));
   }
 
   async initiatePayment(

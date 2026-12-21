@@ -42,6 +42,7 @@ async function ensureListingsModuleEnabled(): Promise<void> {
 export async function ensureSeedsLoaded(): Promise<void> {
   if (localPrefs.isSeeded()) {
     await ensureListingsModuleEnabled();
+    await ensureDemoPaymentInstallments();
     await loadAdminDashboardDemoData();
     await ensureVitrineSeedListings();
     return;
@@ -65,6 +66,7 @@ export async function ensureSeedsLoaded(): Promise<void> {
       });
     }
     localPrefs.markSeeded();
+    await ensureDemoPaymentInstallments();
     await loadAdminDashboardDemoData();
     return;
   }
@@ -127,8 +129,19 @@ export async function ensureSeedsLoaded(): Promise<void> {
   );
 
   localPrefs.markSeeded();
+  await ensureDemoPaymentInstallments();
   await loadAdminDashboardDemoData();
   await ensureVitrineSeedListings();
+}
+
+/** Ajoute des échéances de démonstration sans écraser les paiements déjà testés. */
+async function ensureDemoPaymentInstallments(): Promise<void> {
+  const demoInstallments = (sandagaData.installments as Installment[]).filter((item) => item.id.startsWith('inst_demo_san_'));
+  await db.transaction('rw', db.installments, async () => {
+    for (const installment of demoInstallments) {
+      if (!(await db.installments.get(installment.id))) await db.installments.add(installment);
+    }
+  });
 }
 
 /** Additively ensures demo spaces and realistic showcase listings exist in existing installations. */
