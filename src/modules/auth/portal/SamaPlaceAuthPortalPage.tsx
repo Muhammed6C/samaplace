@@ -332,14 +332,15 @@ export function SamaPlaceAuthPortalPage({
       {/* En-tête épuré : logo SamaPlace à gauche, langue FR/WO sur la même ligne à droite */}
       <header className="w-full border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <Link to="/" aria-label="Retour à la vitrine SamaPlace" className="flex items-center gap-2.5 text-primaire no-underline">
+          <Link to="/" aria-label="Retour à la vitrine SamaPlace" className="flex shrink-0 items-center gap-2.5 text-[20px] font-extrabold tracking-[-0.02em] text-[#0B3D91] no-underline">
             <img
-              src="/samaplace-logo.png"
-              alt="SamaPlace"
-              width="132"
-              height="36"
-              className="h-9 w-auto shrink-0"
+              src="/samaplace-symbol.png"
+              alt=""
+              width="42"
+              height="42"
+              className="h-10 w-10 object-contain"
             />
+            <span>SamaPlace</span>
           </Link>
           <LanguageSwitch
             value={locale}

@@ -176,10 +176,16 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
     return data.occupants.find((candidate) => candidate.phone.replace(/\D/g, '') === digits) ?? null;
   }, [data, session.user.phone]);
 
+  const occupantIds = useMemo(() => {
+    if (!data) return new Set<string>();
+    const digits = session.user.phone.replace(/\D/g, '');
+    return new Set(data.occupants.filter((candidate) => candidate.phone.replace(/\D/g, '') === digits).map((candidate) => candidate.id));
+  }, [data, session.user.phone]);
+
   const myLeases = useMemo<Lease[]>(() => {
-    if (!data || !occupant) return [];
-    return data.leases.filter((lease) => lease.occupantId === occupant.id && lease.status === 'ACTIVE');
-  }, [data, occupant]);
+    if (!data || occupantIds.size === 0) return [];
+    return data.leases.filter((lease) => occupantIds.has(lease.occupantId) && lease.status === 'ACTIVE');
+  }, [data, occupantIds]);
 
   const spaceViews = useMemo<PortalLeaseView[]>(() => {
     if (!data || !occupant) return [];
@@ -290,10 +296,12 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
       if (!occupant) return { ok: false, reason: 'NO_OCCUPANT' };
 
       const target = findJoinCode(rawCode);
+      const targetOccupant = data?.occupants.find((candidate) => candidate.id === target?.occupantId);
       if (
         !target ||
         isJoinCodeExpired(target) ||
-        target.occupantId !== occupant.id ||
+        !targetOccupant ||
+        targetOccupant.phone.replace(/\D/g, '') !== occupant.phone.replace(/\D/g, '') ||
         target.tenantId !== c.tenantId
       ) {
         return { ok: false, reason: 'INVALID' };
@@ -312,7 +320,7 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
       setPayment({ phase: 'idle' });
       return { ok: true, leaseId: target.leaseId };
     },
-    [occupant, myLeases, joinedIds, userId]
+    [data, occupant, myLeases, joinedIds, userId]
   );
 
   const pay = useCallback(
