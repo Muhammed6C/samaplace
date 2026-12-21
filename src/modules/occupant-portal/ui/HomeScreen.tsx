@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LogOut, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { MobileMoneyProvider, SupportedLocale } from '@core/contracts/domain-types';
@@ -236,8 +237,8 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout 
                 {initiales(occupant.fullName)}
               </button>
               {profileMenuOpen && <div role="menu" aria-label={t('home.profileAria')} className="absolute right-0 top-[calc(100%+8px)] z-40 grid min-w-52 gap-1 rounded-2xl border border-bordure bg-white p-2 shadow-xl">
-                <button type="button" role="menuitem" className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-encre hover:bg-fond" onClick={() => { setProfileMenuOpen(false); setProfileModalOpen(true); }}>Voir mon profil</button>
-                <button type="button" role="menuitem" className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-alerte hover:bg-alerte-doux" onClick={() => { setProfileMenuOpen(false); void onLogout(); }}>{t('home.logout')}</button>
+                <button type="button" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-encre hover:bg-fond" onClick={() => { setProfileMenuOpen(false); setProfileModalOpen(true); }}><UserRound size={17} aria-hidden="true" /><span>Voir mon profil</span></button>
+                <button type="button" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-alerte hover:bg-alerte-doux" onClick={() => { setProfileMenuOpen(false); void onLogout(); }}><LogOut size={17} aria-hidden="true" /><span>{t('home.logout')}</span></button>
               </div>}
             </div>
           </div>
