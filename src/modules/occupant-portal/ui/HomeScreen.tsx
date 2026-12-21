@@ -212,43 +212,7 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
       {/* ==================== VERSION MOBILE (< 1024 px) ==================== */}
       <div className="op-home-mobile-only">
         <header className="op-v2-topbar">
-          <svg
-            className="op-v2-logo"
-            viewBox="0 0 265 72"
-            width="132"
-            height="36"
-            role="img"
-            aria-label="SamaPlace"
-          >
-            <g transform="translate(4 4)">
-              <path
-                d="M11 29 32 11.5 53 29v21a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z"
-                fill="#0B3D91"
-                stroke="#0B3D91"
-                strokeWidth="4"
-                strokeLinejoin="round"
-              />
-              <path
-                d="m22.5 36.5 6.5 6.5 13.5-14"
-                fill="none"
-                stroke="#7FE7D6"
-                strokeWidth="6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
-            <text
-              x="76"
-              y="47"
-              fill="#0B3D91"
-              fontSize="33"
-              fontWeight="800"
-              fontFamily="Plus Jakarta Sans, sans-serif"
-              letterSpacing="-0.5"
-            >
-              SamaPlace
-            </text>
-          </svg>
+          <span className="op-v2-logo op-brand-mark"><img src="/samaplace-symbol.png" alt="SamaPlace" width="36" height="36" fetchPriority="high" /><span>SamaPlace</span></span>
 
           <div className="op-v2-topbar-actions">
             <button

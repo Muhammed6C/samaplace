@@ -81,6 +81,11 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
   const navigate = useNavigate();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [sidebarTooltip, setSidebarTooltip] = useState<{
+    label: string;
+    left: number;
+    top: number;
+  } | null>(null);
 
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   useLiquidPress(rootEl);
@@ -225,6 +230,12 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
   const toggleLanguage = () => switchAppLocale(locale === 'fr' ? 'wo' : 'fr');
   const toggleLabel = collapsed ? t('portal.expandNav') : t('portal.collapseNav');
 
+  function showSidebarTooltip(label: string, target: HTMLElement) {
+    if (!collapsed) return;
+    const rect = target.getBoundingClientRect();
+    setSidebarTooltip({ label, left: rect.right + 10, top: rect.top + rect.height / 2 });
+  }
+
   function handleNav(id: SidebarItemId) {
     navigate(NAV_TARGETS[id]);
   }
@@ -253,7 +264,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
             aria-label={t('nav.ariaLabel')}
           >
             <div
-              className={`relative flex min-h-[76px] items-center border-b border-bordure ${
+              className={`relative flex min-h-[76px] shrink-0 items-center border-b border-bordure ${
                 collapsed ? 'justify-center px-2' : 'justify-between px-4'
               }`}
             >
@@ -263,16 +274,8 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                 className="flex min-w-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-primaire"
                 aria-label="SamaPlace"
               >
-                <img
-                  src="/apple-touch-icon.png"
-                  alt=""
-                  width="34"
-                  height="34"
-                  className="shrink-0 rounded-xl"
-                />
-                {!collapsed && (
-                  <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>
-                )}
+                <img src="/samaplace-symbol.png" alt="SamaPlace" width="36" height="36" fetchPriority="high" className="size-9 shrink-0 object-contain" />
+                {!collapsed && <span className="text-xl font-extrabold tracking-tight">SamaPlace</span>}
               </button>
               <button
                 type="button"
@@ -295,7 +298,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
               </button>
             </div>
 
-            <div className="px-2 pt-3">
+            <div className="shrink-0 px-2 pt-3">
               <button
                 type="button"
                 onClick={() => setSheetOpen(true)}
@@ -322,7 +325,8 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
             <nav
               id="occupant-sidebar-navigation"
               aria-label={t('nav.ariaLabel')}
-              className="flex-1 space-y-6 px-2 py-5"
+              tabIndex={0}
+              className="scrollbar-invisible min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 py-5"
             >
               {OCCUPANT_NAV_GROUPS.map((group) => (
                 <section key={group.labelKey} aria-label={t(group.labelKey)}>
@@ -340,6 +344,14 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                           <button
                             type="button"
                             onClick={() => handleNav(item.id)}
+                            onMouseEnter={(event) =>
+                              showSidebarTooltip(t(item.labelKey), event.currentTarget)
+                            }
+                            onMouseLeave={() => setSidebarTooltip(null)}
+                            onFocus={(event) =>
+                              showSidebarTooltip(t(item.labelKey), event.currentTarget)
+                            }
+                            onBlur={() => setSidebarTooltip(null)}
                             aria-label={t(item.labelKey)}
                             aria-current={isActive ? 'page' : undefined}
                             title={collapsed ? t(item.labelKey) : undefined}
@@ -353,14 +365,6 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                           >
                             <NavIcon size={19} strokeWidth={1.9} aria-hidden="true" />
                             {!collapsed && <span className="truncate">{t(item.labelKey)}</span>}
-                            {collapsed && (
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                              >
-                                {t(item.labelKey)}
-                              </span>
-                            )}
                           </button>
                         </li>
                       );
@@ -369,9 +373,18 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                 </section>
               ))}
             </nav>
+            {collapsed && sidebarTooltip && (
+              <span
+                role="tooltip"
+                className="pointer-events-none fixed z-[100] -translate-y-1/2 whitespace-nowrap rounded-lg bg-encre px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg"
+                style={{ left: sidebarTooltip.left, top: sidebarTooltip.top }}
+              >
+                {sidebarTooltip.label}
+              </span>
+            )}
 
             <div
-              className={`border-t border-bordure p-3 ${
+              className={`shrink-0 border-t border-bordure p-3 ${
                 collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'
               }`}
             >

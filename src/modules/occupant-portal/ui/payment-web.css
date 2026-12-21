@@ -1,0 +1,671 @@
+/* =====================================================================
+   Page web « Payer mon loyer » (>= 1024 px) — étape 1/2/3
+   La page mobile reste dans occupant-portal.css, inchangée.
+   ===================================================================== */
+
+.op-pay-web,
+.op-pay-web * {
+  box-sizing: border-box;
+}
+
+.op-pay-web {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px 28px 32px;
+  background: #e8f6ff;
+  color: #1e2a3b;
+}
+
+.op-pay-web button,
+.op-pay-web input {
+  font-family: inherit;
+}
+
+.op-pay-web button:focus-visible {
+  outline: 3px solid #0b3d91;
+  outline-offset: 2px;
+}
+
+.op-pay-web-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #0b3d91;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.op-pay-web-back-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.op-pay-web-title {
+  margin: 2px 0;
+  color: #0b3d91;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.op-pay-web-step {
+  margin: 0;
+  color: #1268b3;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+/* ---------- Frise d'avancement ---------- */
+
+.op-pay-web-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 10px;
+  margin: 14px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.op-pay-web-rail-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.op-pay-web-rail-dot {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.op-pay-web-rail-dot--done {
+  background: #7fe7d6;
+  color: #0b3d91;
+  animation: op-pay-web-pop 420ms var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1)) both;
+}
+
+.op-pay-web-rail-dot--current {
+  background: #0b3d91;
+  color: #ffffff;
+  animation: op-pay-web-pop 420ms var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1)) both;
+}
+
+.op-pay-web-rail-dot--upcoming {
+  border: 2px solid #6f86a0;
+  background: #ffffff;
+  color: #4a5b70;
+}
+
+.op-pay-web-rail-label {
+  color: #4a5b70;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.op-pay-web-rail-item--done .op-pay-web-rail-label,
+.op-pay-web-rail-item--current .op-pay-web-rail-label {
+  color: #0b3d91;
+}
+
+.op-pay-web-rail-check {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #0b3d91;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: op-pay-web-draw 400ms 80ms cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+
+.op-pay-web-rail-line {
+  position: relative;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 2px;
+  overflow: hidden;
+  background: #d6e6f3;
+}
+
+.op-pay-web-rail-line-fill {
+  position: absolute;
+  inset: 0;
+  background: #6f86a0;
+  transform-origin: left center;
+  animation: op-pay-web-line-fill 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes op-pay-web-line-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes op-pay-web-pop {
+  from {
+    opacity: 0.55;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes op-pay-web-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Grille et cartes ---------- */
+
+.op-pay-web-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.op-pay-web-card {
+  min-width: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(11, 61, 145, 0.08);
+}
+
+.op-pay-web-form {
+  padding: 20px;
+}
+
+.op-pay-web-summary {
+  padding: 18px;
+}
+
+.op-pay-web-step {
+  min-width: 0;
+}
+
+.op-pay-web-heading {
+  margin: 0 0 12px;
+}
+
+.op-pay-web-form-title {
+  margin: 0;
+  color: #0b3d91;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.op-pay-web-form-title:focus {
+  outline: none;
+}
+
+.op-pay-web-amount-help {
+  margin: 6px 0 0;
+  color: #4a5b70;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ---------- Étape 1 : montant ---------- */
+
+.op-pay-web-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 14px;
+  border: 2px solid #0b3d91;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.op-pay-web-amount:focus-within {
+  box-shadow: 0 0 0 3px rgba(11, 61, 145, 0.12);
+}
+
+.op-pay-web-amount input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #1e2a3b;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-pay-web-amount input::placeholder {
+  color: #6f86a0;
+}
+
+.op-pay-web-amount-unit {
+  flex: 0 0 auto;
+  color: #4a5b70;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+.op-pay-web-help {
+  margin: 6px 0 0;
+  color: #4a5b70;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.op-pay-web-quick {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.op-pay-web-quick--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.op-pay-web-quick .op-quick-indicator {
+  width: calc((100% - 10px) / 2);
+  border: 0;
+  border-radius: 12px;
+  background: #0b3d91;
+}
+
+.op-pay-web-quick--single .op-quick-indicator {
+  width: 100%;
+}
+
+.op-pay-web-quick .op-quick-chip {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #d8eefd;
+  color: #0b3d91;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+}
+
+.op-pay-web-quick .op-quick-chip[aria-pressed='true'] {
+  background: transparent;
+  color: #ffffff;
+}
+
+/* ---------- Étape 2 : opérateur + téléphone ---------- */
+
+.op-pay-web-ops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.op-pay-web .op-operator-cursor {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.op-web-op {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 92px;
+  padding: 14px 6px 6px;
+  border: 2px solid #d6e6f3;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0b3d91;
+  cursor: pointer;
+}
+
+.op-web-op:hover {
+  border-color: #9bb8d4;
+}
+
+.op-web-op--selected,
+.op-web-op--selected:hover {
+  /* La bordure bleu roi est dessinée par l'unique curseur FLIP. */
+  border-color: transparent;
+}
+
+.op-web-op .op-logo {
+  width: 36px;
+  height: 36px;
+  margin-top: 2px;
+}
+
+.op-web-op-name {
+  max-width: 100%;
+  color: #0b3d91;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.op-web-op-chosen {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ddf8f3;
+  color: #0b6e5f;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  transform-origin: right top;
+  animation: op-chosen-in 380ms var(--ease-liquid, cubic-bezier(0.34, 1.45, 0.5, 1)) both;
+}
+
+.op-web-op-chosen-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.op-pay-web-phone-block {
+  min-width: 0;
+}
+
+.op-pay-web-field-label {
+  display: block;
+  margin: 18px 0 6px;
+  color: #1e2a3b;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.op-pay-web-phone {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 14px;
+  border: 2px solid #6f86a0;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.op-pay-web-phone:focus-within {
+  border-color: #0b3d91;
+  box-shadow: 0 0 0 3px rgba(11, 61, 145, 0.12);
+}
+
+.op-pay-web-phone input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #1e2a3b;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-pay-web-phone input::placeholder {
+  color: #9aa9ba;
+}
+
+/* ---------- Étape 3 : vérification ---------- */
+
+.op-pay-web-paywith {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid #d6e6f3;
+  border-radius: 12px;
+  background: #f8fcff;
+}
+
+.op-pay-web-paywith .op-logo {
+  width: 28px;
+  height: 28px;
+}
+
+.op-pay-web-paywith-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.op-pay-web-paywith-label {
+  color: #4a5b70;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.op-pay-web-paywith-value {
+  color: #0b3d91;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Pied de carte ---------- */
+
+.op-pay-web-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.op-pay-web-actions--end {
+  justify-content: flex-end;
+}
+
+.op-pay-web-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.op-pay-web-btn--primary {
+  background: #0b3d91;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.op-pay-web-btn--secondary {
+  background: #d8eefd;
+  color: #0b3d91;
+}
+
+.op-pay-web-btn:disabled:not([aria-busy='true']) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.op-pay-web-btn[aria-busy='true'] {
+  opacity: 1;
+  cursor: progress;
+}
+
+.op-pay-web-pay-slot {
+  width: 100%;
+}
+
+.op-pay-web-pay {
+  width: 100%;
+}
+
+/* ---------- Récapitulatif ---------- */
+
+.op-pay-web-summary-title {
+  margin: 0 0 6px;
+  color: #0b3d91;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.op-pay-web-recap {
+  margin: 0;
+}
+
+.op-pay-web-recap-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #d6e6f3;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.op-pay-web-recap-row:first-child {
+  border-top: 0;
+}
+
+.op-pay-web-recap-row dt {
+  min-width: 0;
+  color: #4a5b70;
+  font-weight: 500;
+}
+
+.op-pay-web-recap-row dd {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #1e2a3b;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.op-pay-web-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #d6e6f3;
+}
+
+.op-pay-web-total dt {
+  color: #1e2a3b;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.op-pay-web-total dd {
+  margin: 0;
+  color: #0b3d91;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.op-pay-web-amber {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff3d6;
+  color: #8a5300;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.op-pay-web-amber svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Mouvement réduit ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .op-pay-web-rail-dot--done,
+  .op-pay-web-rail-dot--current,
+  .op-pay-web-rail-check,
+  .op-pay-web-rail-line-fill,
+  .op-web-op-chosen {
+    animation: none !important;
+  }
+
+  .op-pay-web-rail-line-fill {
+    transform: scaleX(1);
+  }
+
+  .op-pay-web-rail-check {
+    stroke-dashoffset: 0;
+  }
+
+  .op-pay-web-quick .op-quick-indicator {
+    transition: none !important;
+  }
+}
