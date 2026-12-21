@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   UserRound,
   UserRoundCheck,
+  Search,
   Users,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
@@ -193,14 +194,27 @@ export function PublicHomePage() {
                 {t('homeTitleSuffix')}
               </h1>
 
-              <div className="vitrine-fade-up vitrine-delay-1 mt-6 max-w-[510px] border-l-[3px] border-[#1D7BE5]/30 pl-4 sm:pl-5">
-                <p className="text-[16.5px] font-normal leading-[1.7] text-[#4A5B70] sm:text-[17.5px]">
-                  {t('homeTextLead')}
-                </p>
-                <p className="mt-2 inline-flex items-center gap-2 text-[15px] font-bold tracking-[-0.01em] text-[#0B3D91] sm:text-[16px]">
-                  <span aria-hidden="true" className="inline-block size-2 rounded-full bg-[#22B39C]" />
-                  {t('homeTextHighlight')}
-                </p>
+              <p className="vitrine-fade-up vitrine-delay-1 mt-5 max-w-[500px] text-[16.5px] leading-[1.7] text-[#4A5B70] sm:text-[17.5px]">
+                {t('homeTextLead')}
+              </p>
+
+              {/* 3 frameless fluid benefits */}
+              <div className="vitrine-fade-up vitrine-delay-1 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {[
+                  { icon: ShieldCheck, label: t('homeHeroBenefit1'), color: 'text-[#1D7BE5]' },
+                  { icon: Zap, label: t('homeHeroBenefit2'), color: 'text-[#0B6E5F]' },
+                  { icon: Clock3, label: t('homeHeroBenefit3'), color: 'text-[#0B3D91]' },
+                ].map(({ icon: Icon, label, color }) => (
+                  <div key={label} className="group inline-flex items-center gap-2.5">
+                    <Icon
+                      size={22}
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                      className={`${color} shrink-0 transition-transform duration-200 group-hover:scale-115`}
+                    />
+                    <span className="text-[14.5px] font-bold text-[#152238]">{label}</span>
+                  </div>
+                ))}
               </div>
 
               <div className="vitrine-fade-up vitrine-delay-2 mt-8 flex flex-wrap items-center gap-5">
