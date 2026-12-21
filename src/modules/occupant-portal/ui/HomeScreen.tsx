@@ -1,8 +1,10 @@
+import { useState } from 'react';
+import { LogOut, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { MobileMoneyProvider, SupportedLocale } from '@core/contracts/domain-types';
 import { switchAppLocale } from '@core/i18n';
-import { formatMontant, initiales } from '@shared/design-system';
+import { formatMontant, initiales, Modal } from '@shared/design-system';
 import type { OccupantPortalController } from '../application/useOccupantPortal';
 import type { RentStatus } from '../domain/rent-view';
 import { firstName, formatShortDate, periodMonthLabel } from '../domain/rent-view';
@@ -13,6 +15,7 @@ interface HomeScreenProps {
   controller: OccupantPortalController;
   tenantName: string;
   onOpenSpaceSheet: () => void;
+  onLogout: () => void | Promise<void>;
 }
 
 const PROVIDER_LABELS: Record<MobileMoneyProvider, string> = {
@@ -74,18 +77,17 @@ function StatusBadge({ status, label }: { status: RentStatus; label: string }) {
   );
 }
 
-export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScreenProps) {
+export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout }: HomeScreenProps) {
   const { t, i18n } = useTranslation('occupant-portal');
   const navigate = useNavigate();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const {
     loading,
     loadError,
     refresh,
     occupant,
     selectedView,
-    spaceViews,
-    selectedLeaseId,
-    selectSpace,
     reminders,
     receipts,
     intents,
@@ -223,14 +225,22 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
             >
               FR · Wolof
             </button>
-            <button
-              type="button"
-              className="op-v2-avatar-btn"
-              onClick={onOpenSpaceSheet}
-              aria-label={t('home.profileAria')}
-            >
-              {initiales(occupant.fullName)}
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                className="op-v2-avatar-btn"
+                onClick={() => setProfileMenuOpen((open) => !open)}
+                aria-label={t('home.profileAria')}
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+              >
+                {initiales(occupant.fullName)}
+              </button>
+              {profileMenuOpen && <div role="menu" aria-label={t('home.profileAria')} className="absolute right-0 top-[calc(100%+8px)] z-40 grid min-w-52 gap-1 rounded-2xl border border-bordure bg-white p-2 shadow-xl">
+                <button type="button" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-encre hover:bg-fond" onClick={() => { setProfileMenuOpen(false); setProfileModalOpen(true); }}><UserRound size={17} aria-hidden="true" /><span>Voir mon profil</span></button>
+                <button type="button" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-alerte hover:bg-alerte-doux" onClick={() => { setProfileMenuOpen(false); void onLogout(); }}><LogOut size={17} aria-hidden="true" /><span>{t('home.logout')}</span></button>
+              </div>}
+            </div>
           </div>
         </header>
 
@@ -397,6 +407,10 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
         </section>
       </div>
 
+      <Modal open={profileModalOpen} titre="Mon profil" onClose={() => setProfileModalOpen(false)} className="!fixed !left-1/2 !top-1/2 !m-0 !-translate-x-1/2 !-translate-y-1/2 max-w-md">
+        <dl className="grid gap-4 text-sm"><div><dt className="font-semibold text-encre-douce">Nom complet</dt><dd className="mt-1 text-encre">{occupant.fullName}</dd></div><div><dt className="font-semibold text-encre-douce">Téléphone</dt><dd className="mt-1 text-encre">{occupant.phone}</dd></div><div><dt className="font-semibold text-encre-douce">Espace actif</dt><dd className="mt-1 text-encre">{selectedView.space.code} · {spaceDisplayOwner}</dd></div></dl>
+      </Modal>
+
       {/* ==================== VERSION WEB (>= 1024 px) ==================== */}
       <div className="op-home-web-only">
         <header className="op-web-header">
@@ -404,6 +418,10 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
             <p className="op-web-greeting">{t('home.greeting')}</p>
             <h1 className="op-web-name">{occupant.fullName}</h1>
           </div>
+          <button type="button" className="op-btn-secondary" onClick={onOpenSpaceSheet} aria-haspopup="dialog">
+            <span>{selectedView.space.code} · {spaceDisplayOwner}</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
           <button
             type="button"
             className="op-btn-secondary op-web-reminders-btn"
@@ -515,60 +533,6 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
                 <p className="op-local-amount">{formatMontant(selectedView.space.monthlyRentFcfa)}</p>
               </div>
               <p className="op-local-meta">{t('home.monthlyRent')}</p>
-            </section>
-
-            <section className="op-white-card" aria-labelledby="op-web-spaces-title">
-              <h2 id="op-web-spaces-title" className="op-card-title">
-                {t('home.spaceSheetTitle')}
-              </h2>
-              <div className="op-spaces-stack">
-                {spaceViews.map((view) => {
-                  const isActive = view.lease.id === selectedLeaseId;
-                  const cityLabel = view.site?.city ?? '';
-                  return (
-                    <button
-                      key={view.lease.id}
-                      type="button"
-                      className={`op-space-item ${isActive ? 'op-space-item--active' : ''}`}
-                      onClick={() => selectSpace(view.lease.id)}
-                    >
-                      <span className="min-w-0">
-                        <span className="op-space-item-name">{view.space.code}</span>
-                        <span className="op-space-item-meta">
-                          {spaceDisplayOwner}
-                          {cityLabel ? ` · ${cityLabel}` : ''}
-                        </span>
-                      </span>
-                      {isActive && (
-                        <span className="op-status-badge op-status-badge--paid">
-                          <StatusIcon status="PAID" />
-                          <span>{t('home.activeSpaceBadge')}</span>
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                className="op-btn-secondary w-full"
-                onClick={() => navigate('/portal/rejoindre')}
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span>{t('home.addWithCode')}</span>
-              </button>
             </section>
 
             <section className="op-white-card" aria-labelledby="op-web-problem-title">

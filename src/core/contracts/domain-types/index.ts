@@ -98,6 +98,10 @@ export interface TenantSubscription {
   previousStatus?: 'TRIAL' | 'ACTIVE' | 'EXPIRED' | null;
   startsAt: string;
   endsAt: string | null;
+  appliedPromotionId?: EntityId;
+  promoCodeId?: EntityId;
+  priceBeforeDiscountFcfa?: FcfaAmount;
+  priceAfterDiscountFcfa?: FcfaAmount;
   createdAt: string;
   history?: TenantSubscriptionEvent[];
 }
@@ -114,6 +118,12 @@ export interface TenantSubscriptionEvent {
 export interface User {
   id: EntityId;
   phone: string;
+  email?: string;
+  emailVerifiedAt?: string | null;
+  phoneVerifiedAt?: string | null;
+  contactVerificationRequired?: boolean;
+  invitationToken?: string;
+  invitationExpiresAt?: string;
   fullName: string;
   role: UserRole;
   tenantId: TenantId | null;
@@ -190,13 +200,15 @@ export interface PlatformPromotion {
   updatedAt: string;
 }
 
-/** Code de réduction lié à une promotion ; le code est normalisé en majuscules. */
+/** Code de réduction autonome, à communiquer au moment de la souscription. */
 export interface PlatformPromoCode {
   id: EntityId;
-  promotionId: EntityId;
   code: string;
+  discount: PlatformPromotionDiscount;
+  planIds: EntityId[];
   status: PlatformPromoCodeStatus;
   maxRedemptions: number | null;
+  perClientLimit: number | null;
   redemptionCount: number;
   startsAt: string;
   endsAt: string | null;

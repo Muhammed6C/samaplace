@@ -215,6 +215,138 @@
   }
 }
 
+@keyframes vitrinePhoneFloat {
+  0%, 100% {
+    transform: perspective(1000px) rotateY(-11deg) rotateX(4deg) rotateZ(9.5deg);
+  }
+  50% {
+    transform: perspective(1000px) rotateY(-8deg) rotateX(3deg) rotateZ(8.2deg);
+  }
+}
+
+@keyframes vitrineOrbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vitrineGlowBreathe {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.85;
+  }
+}
+
+@keyframes vitrineDockRipple {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes vitrineDockSheen {
+  0%, 100% {
+    transform: translateX(-140px);
+    opacity: 0;
+  }
+  35%, 65% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(180px);
+    opacity: 0;
+  }
+}
+
+@keyframes vitrineSparkRise {
+  0% {
+    transform: translateY(10px) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-48px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes vitrineMarkerBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.vitrine-marker-bob {
+  animation: vitrineMarkerBob 4.2s ease-in-out infinite;
+}
+
+.vitrine-dock-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vitrineDockRipple 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.vitrine-dock-ripple-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vitrineDockRipple 3.2s cubic-bezier(0.22, 1, 0.36, 1) 1.6s infinite;
+}
+
+.vitrine-dock-sheen {
+  animation: vitrineDockSheen 4.8s ease-in-out infinite;
+}
+
+.vitrine-spark-rise-1 {
+  animation: vitrineSparkRise 3.4s ease-out infinite;
+}
+
+.vitrine-spark-rise-2 {
+  animation: vitrineSparkRise 4.1s ease-out 1.1s infinite;
+}
+
+.vitrine-spark-rise-3 {
+  animation: vitrineSparkRise 3.7s ease-out 2.2s infinite;
+}
+
+.vitrine-phone-float {
+  transform-origin: 42% 96%;
+  animation: vitrinePhoneFloat 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.vitrine-phone-float:hover {
+  animation-play-state: paused;
+}
+
+.vitrine-orbit-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vitrineOrbitSpin 32s linear infinite;
+}
+
+.vitrine-glow-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vitrineGlowBreathe 5.5s ease-in-out infinite;
+}
+
 .vitrine-loupe-sweep {
   animation: vitrineLoupeSweep 4.4s ease-in-out infinite;
 }
@@ -258,11 +390,25 @@
   .vitrine-float,
   .vitrine-float-slow,
   .vitrine-pulse-ring,
-  .vitrine-loupe-sweep {
+  .vitrine-loupe-sweep,
+  .vitrine-orbit-spin,
+  .vitrine-glow-breathe,
+  .vitrine-dock-ripple,
+  .vitrine-dock-ripple-delay,
+  .vitrine-dock-sheen,
+  .vitrine-spark-rise-1,
+  .vitrine-spark-rise-2,
+  .vitrine-spark-rise-3,
+  .vitrine-marker-bob {
     animation: none;
     opacity: 1;
     stroke-dashoffset: 0;
     transform: none;
+  }
+
+  .vitrine-phone-float {
+    animation: none;
+    transform: perspective(1000px) rotateY(-11deg) rotateX(4deg) rotateZ(9.5deg);
   }
 
   .vitrine-marquee-viewport {

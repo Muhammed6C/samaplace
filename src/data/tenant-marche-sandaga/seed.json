@@ -270,6 +270,54 @@
       "adjustedAmountFcfa": 0,
       "status": "OVERDUE",
       "version": 1
+    },
+    {
+      "id": "inst_demo_san_1_jan",
+      "tenant_id": "ten_sandaga",
+      "leaseId": "lease_san_1",
+      "periodLabel": "2027-01",
+      "dueDate": "2027-01-05",
+      "dueAmountFcfa": 45000,
+      "paidAmountFcfa": 0,
+      "adjustedAmountFcfa": 0,
+      "status": "PENDING",
+      "version": 1
+    },
+    {
+      "id": "inst_demo_san_1_feb",
+      "tenant_id": "ten_sandaga",
+      "leaseId": "lease_san_1",
+      "periodLabel": "2027-02",
+      "dueDate": "2027-02-05",
+      "dueAmountFcfa": 45000,
+      "paidAmountFcfa": 0,
+      "adjustedAmountFcfa": 0,
+      "status": "PENDING",
+      "version": 1
+    },
+    {
+      "id": "inst_demo_san_3_jan",
+      "tenant_id": "ten_sandaga",
+      "leaseId": "lease_san_3",
+      "periodLabel": "2027-01",
+      "dueDate": "2027-01-05",
+      "dueAmountFcfa": 30000,
+      "paidAmountFcfa": 0,
+      "adjustedAmountFcfa": 0,
+      "status": "PENDING",
+      "version": 1
+    },
+    {
+      "id": "inst_demo_san_3_feb",
+      "tenant_id": "ten_sandaga",
+      "leaseId": "lease_san_3",
+      "periodLabel": "2027-02",
+      "dueDate": "2027-02-05",
+      "dueAmountFcfa": 30000,
+      "paidAmountFcfa": 0,
+      "adjustedAmountFcfa": 0,
+      "status": "PENDING",
+      "version": 1
     }
   ],
   "publicLinks": [

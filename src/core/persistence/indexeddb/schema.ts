@@ -202,6 +202,41 @@ export class SamaPlaceDatabase extends Dexie {
       platformAdminAccounts: 'id, userId, status, phone', platformAdminRoles: 'id, status, systemProtected',
       spacePriceHistory: 'id, tenant_id, spaceId, effectiveAt', listings: 'id, tenant_id, slug, status, propertyId',
     });
+    this.version(8).stores({
+      tenants: 'id, slug, status', users: 'id, phone, role, tenantId', otpChallenges: 'challengeId, phone',
+      sites: 'id, tenant_id', zones: 'id, tenant_id, siteId', spaces: 'id, tenant_id, zoneId, code, occupancyStatus',
+      billingRules: 'id, tenant_id', payoutConfigurations: 'id, tenant_id, status', teamMembers: 'id, tenant_id, phone, status',
+      occupants: 'id, tenant_id, phone', leases: 'id, tenant_id, occupantId, spaceId, status',
+      installments: 'id, tenant_id, leaseId, status, dueDate', adjustments: 'id, tenant_id, installmentId',
+      paymentIntents: 'id, tenant_id, installmentId, idempotencyKey, status', receipts: 'id, tenant_id, receiptNumber, paymentIntentId',
+      publicLinks: 'token, tenant_id, installmentId', fieldTours: 'id, tenant_id, agentUserId, tourDate',
+      fieldVisits: 'id, tenant_id, agentUserId, occupantId', promisesToPay: 'id, tenant_id, installmentId, status',
+      incidents: 'id, tenant_id, spaceId, status', mediaBlobs: 'id, tenant_id',
+      offlineSyncQueue: 'id, tenant_id, agentUserId, status, createdAt', auditLogs: 'id, sequence, tenant_id, timestamp',
+      subscriptionPlans: 'id, status', trialPolicies: 'id', subscriptions: 'id, tenant_id, planId, status, endsAt',
+      platformPromotions: 'id, status, startsAt, endsAt', platformPromoCodes: 'id, code, status, startsAt, endsAt',
+      platformAdminAccounts: 'id, userId, status, phone', platformAdminRoles: 'id, status, systemProtected',
+      spacePriceHistory: 'id, tenant_id, spaceId, effectiveAt', listings: 'id, tenant_id, slug, status, propertyId',
+    }).upgrade(async (transaction) => {
+      const promotionRows = await transaction.table('platformPromotions').toArray() as PlatformPromotion[];
+      const activePlans = (await transaction.table('subscriptionPlans').toArray() as SubscriptionPlan[])
+        .filter((plan) => plan.status === 'ACTIVE').map((plan) => plan.id);
+      const promotionById = new Map(promotionRows.map((promotion) => [promotion.id, promotion]));
+      const codeTable = transaction.table('platformPromoCodes');
+      const legacyCodes = await codeTable.toArray() as Array<Record<string, unknown>>;
+      for (const legacy of legacyCodes) {
+        const promotionId = typeof legacy.promotionId === 'string' ? legacy.promotionId : '';
+        const linkedPromotion = promotionById.get(promotionId);
+        const code = { ...legacy };
+        delete code.promotionId;
+        await codeTable.put({
+          ...code,
+          discount: linkedPromotion?.discount ?? { type: 'PERCENTAGE', valueBasisPoints: 1000 },
+          planIds: linkedPromotion?.planIds ?? activePlans,
+          perClientLimit: linkedPromotion?.perClientLimit ?? null,
+        });
+      }
+    });
   }
 }
 

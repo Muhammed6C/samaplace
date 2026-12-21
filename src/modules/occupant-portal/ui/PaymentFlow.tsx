@@ -23,7 +23,7 @@ import {
   formatTelephone,
 } from '@shared/design-system';
 import type { OccupantPortalController } from '../application/useOccupantPortal';
-import { PROVIDER_IDS, PROVIDER_NAME_KEYS, PROVIDER_NOTE_KEYS } from '../domain/providers';
+import { PROVIDER_IDS, PROVIDER_NAME_KEYS } from '../domain/providers';
 import { computePaymentBreakdown, formatShortDate, periodMonthLabel } from '../domain/rent-view';
 import {
   LanguagePill,
@@ -972,7 +972,6 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
               >
                 {t('pay.operatorTitle')}
               </h1>
-              <p className="text-corps text-encre-douce">{t('pay.operatorHelp')}</p>
             </div>
 
             <div
@@ -995,14 +994,10 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
                     onClick={() => setProvider(id)}
                   >
                     <ProviderLogo provider={id} />
-                    <span className="grid min-w-0 flex-1 gap-0.5 text-left">
-                      <span className="text-corps-fort text-primaire">{t(PROVIDER_NAME_KEYS[id])}</span>
-                      <span className="text-aide text-encre-douce">{t(PROVIDER_NOTE_KEYS[id])}</span>
-                    </span>
+                    <span className="min-w-0 flex-1 text-left text-corps-fort text-primaire">{t(PROVIDER_NAME_KEYS[id])}</span>
                     {selected ? (
                       <span className="op-operator-chosen">
-                        <Icon nom="coche" className="size-4.5 shrink-0" />
-                        <span>{t('operator.chosen')}</span>
+                        <Icon nom="coche" className="size-5 shrink-0" aria-hidden="true" />
                       </span>
                     ) : (
                       <span className="op-radio-dot" aria-hidden="true" />

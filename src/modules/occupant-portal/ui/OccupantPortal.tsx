@@ -116,7 +116,6 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
   const mustJoin = !loading && !loadError && spaceViews.length === 0;
 
   const hiddenNav =
-    pathname.startsWith('/portal/payer') ||
     pathname.startsWith('/portal/rejoindre') ||
     /^\/portal\/recus\/[^/]+/.test(pathname);
 
@@ -447,6 +446,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                     controller={controller}
                     tenantName={tenantName}
                     onOpenSpaceSheet={() => setSheetOpen(true)}
+                    onLogout={onLogout}
                   />
                 }
               />

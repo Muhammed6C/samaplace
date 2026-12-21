@@ -176,15 +176,20 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
     return data.occupants.find((candidate) => candidate.phone.replace(/\D/g, '') === digits) ?? null;
   }, [data, session.user.phone]);
 
+  const occupantIds = useMemo(() => {
+    if (!data) return new Set<string>();
+    const digits = session.user.phone.replace(/\D/g, '');
+    return new Set(data.occupants.filter((candidate) => candidate.phone.replace(/\D/g, '') === digits).map((candidate) => candidate.id));
+  }, [data, session.user.phone]);
+
   const myLeases = useMemo<Lease[]>(() => {
-    if (!data || !occupant) return [];
-    return data.leases.filter((lease) => lease.occupantId === occupant.id && lease.status === 'ACTIVE');
-  }, [data, occupant]);
+    if (!data || occupantIds.size === 0) return [];
+    return data.leases.filter((lease) => occupantIds.has(lease.occupantId) && lease.status === 'ACTIVE');
+  }, [data, occupantIds]);
 
   const spaceViews = useMemo<PortalLeaseView[]>(() => {
     if (!data || !occupant) return [];
     const now = new Date();
-    const joinedSet = new Set(joinedIds);
     const spacesById = new Map(data.spaces.map((space) => [space.id, space]));
     const sitesById = new Map(data.sites.map((site) => [site.id, site]));
     const zonesById = new Map(data.zones.map((zone) => [zone.id, zone]));
@@ -198,7 +203,6 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
 
     const views: PortalLeaseView[] = [];
     for (const lease of myLeases) {
-      if (!joinedSet.has(lease.id)) continue;
       const space = spacesById.get(lease.spaceId);
       if (!space || space.archivedAt) continue;
 
@@ -292,10 +296,12 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
       if (!occupant) return { ok: false, reason: 'NO_OCCUPANT' };
 
       const target = findJoinCode(rawCode);
+      const targetOccupant = data?.occupants.find((candidate) => candidate.id === target?.occupantId);
       if (
         !target ||
         isJoinCodeExpired(target) ||
-        target.occupantId !== occupant.id ||
+        !targetOccupant ||
+        targetOccupant.phone.replace(/\D/g, '') !== occupant.phone.replace(/\D/g, '') ||
         target.tenantId !== c.tenantId
       ) {
         return { ok: false, reason: 'INVALID' };
@@ -304,7 +310,10 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
         return { ok: false, reason: 'INVALID' };
       }
       if (joinedIds.includes(target.leaseId)) {
-        return { ok: false, reason: 'ALREADY' };
+        setPreferredLeaseId(target.leaseId);
+        writeSelectedLeaseId(userId, target.leaseId);
+        setPayment({ phase: 'idle' });
+        return { ok: true, leaseId: target.leaseId };
       }
 
       const next = addJoinedLeaseId(userId, target.leaseId);
@@ -314,7 +323,7 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
       setPayment({ phase: 'idle' });
       return { ok: true, leaseId: target.leaseId };
     },
-    [occupant, myLeases, joinedIds, userId]
+    [data, occupant, myLeases, joinedIds, userId]
   );
 
   const pay = useCallback(

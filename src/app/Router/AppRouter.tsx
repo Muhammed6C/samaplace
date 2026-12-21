@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import type { Tenant } from '@core/contracts/domain-types';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import type { Tenant, User } from '@core/contracts/domain-types';
 import type { ExecutionContext } from '@core/contracts/ports';
 import { isReadOnlySession } from '@core/domain-engines/rbac';
 import { appPorts } from '@app/DependencyContainer';
@@ -39,6 +39,12 @@ const SaasPaymentSettingsPage = lazy(() =>
 );
 const SaasAccountsPage = lazy(() =>
   import('@modules/saas-console/ui/SaasAccountsPage').then((m) => ({ default: m.SaasAccountsPage }))
+);
+const AccountInvitationPage = lazy(() =>
+  import('@modules/saas-console/ui/AccountInvitationPage').then((m) => ({ default: m.AccountInvitationPage }))
+);
+const OccupantAccountLinkPage = lazy(() =>
+  import('@modules/saas-console/ui/OccupantAccountLinkPage').then((m) => ({ default: m.OccupantAccountLinkPage }))
 );
 const SaasRolesPage = lazy(() =>
   import('@modules/saas-console/ui/SaasRolesPage').then((m) => ({ default: m.SaasRolesPage }))
@@ -131,20 +137,24 @@ function RoleHomeRedirect() {
     case 'SAMAPLACE_ADMIN':
       return <Navigate to="/saas" replace />;
     case 'INSTITUTION_ADMIN':
+      return session.activeTenantId ? <Navigate to="/app/marche-sandaga/dashboard" replace /> : <Navigate to="/register" replace />;
     case 'DECIDER':
       return <Navigate to="/app/marche-sandaga/dashboard" replace />;
     case 'FIELD_AGENT':
       return <Navigate to="/field/tour" replace />;
     case 'OCCUPANT':
-      return <Navigate to="/portal/accueil" replace />;
+      return session.activeTenantId ? <Navigate to="/portal/accueil" replace /> : <Navigate to="/portal/link" replace />;
   }
 }
 
 function OwnerRegistrationRoute() {
   const navigate = useNavigate();
+  const location = useLocation();
   const loginDemo = useAuthStore((state) => state.loginDemo);
+  const invitedUser = (location.state as { invitedUser?: User } | null)?.invitedUser;
   return (
     <OwnerRegistrationPage
+      invitedUser={invitedUser}
       onRegistered={async ({ tenant, owner }) => {
         await loginDemo(owner.phone);
         navigate(`/app/${tenant.slug}/setup`, { replace: true });
@@ -180,12 +190,13 @@ export function AppRouter() {
       <AppShell>
         <Suspense fallback={<p className="text-sm text-encre-douce">Chargement du module...</p>}>
           <Routes>
-            <Route path="/" element={<PublicHomePage />} />
-            <Route path="/annonces" element={<PublicListingsPage />} />
-            <Route path="/annonces/:slug" element={<PublicListingDetailPage />} />
-            <Route path="/design-system" element={<DesignSystemPage />} />
+            <Route path="/" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <PublicHomePage />} />
+            <Route path="/annonces" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <PublicListingsPage />} />
+            <Route path="/annonces/:slug" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <PublicListingDetailPage />} />
+            <Route path="/design-system" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <DesignSystemPage />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
             <Route path="/register" element={<OwnerRegistrationRoute />} />
+            <Route path="/invitation/:token" element={<AccountInvitationPage />} />
 
             <Route
               path="/saas"
@@ -486,6 +497,7 @@ export function AppRouter() {
 
             <Route path="/portal/balance" element={<Navigate to="/portal/accueil" replace />} />
             <Route path="/portal/pay" element={<Navigate to="/portal/payer" replace />} />
+            <Route path="/portal/link" element={<RouteGuard allowedRoles={['OCCUPANT']}><OccupantAccountLinkPage /></RouteGuard>} />
             <Route
               path="/portal/*"
               element={
