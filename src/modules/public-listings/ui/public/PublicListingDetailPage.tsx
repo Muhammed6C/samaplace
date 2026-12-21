@@ -30,7 +30,7 @@ export function PublicListingDetailPage() {
 
   if (isLoading) {
     return (
-      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1220px] px-5 py-12 sm:px-8 lg:px-10">
         <div className="h-8 w-44 animate-pulse rounded-full bg-[#EAF2FC]" />
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.55fr_0.65fr]">
           <div className="aspect-[16/9] animate-pulse rounded-[28px] bg-[#EAF2FC]" />
@@ -64,7 +64,7 @@ export function PublicListingDetailPage() {
 
   return (
     <main className="vitrine-grid-soft min-h-[70vh] py-8 sm:py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10">
         <Link
           to="/annonces"
           className="inline-flex h-10 items-center gap-2 rounded-full border border-[#DCE8F6] bg-white px-4 text-sm font-bold text-[#0B3D91] no-underline shadow-sm transition hover:border-[#9CC3F2]"

@@ -67,7 +67,7 @@ export function PublicListingsPage() {
   return (
     <main>
       <section className="vitrine-grid-bg border-b border-[#E7EFF9] py-10 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="inline-flex items-center rounded-full border border-[#CBE0FA] bg-[#E8F3FE] px-3.5 py-1 text-xs font-bold text-[#0B3D91]">
@@ -192,7 +192,7 @@ export function PublicListingsPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1220px] px-5 py-12 sm:px-8 lg:px-10">
         {isLoading && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((idx) => (
