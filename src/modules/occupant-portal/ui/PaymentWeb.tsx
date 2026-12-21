@@ -1,6 +1,5 @@
 import { Fragment, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock } from 'lucide-react';
 import type { MobileMoneyProvider } from '@core/contracts/domain-types';
 import { Icon, formatMontant, formatNombre } from '@shared/design-system';
 import { PROVIDER_IDS, PROVIDER_NAME_KEYS } from '../domain/providers';
@@ -380,7 +379,10 @@ export function PaymentWeb({
             </div>
           </dl>
           <div className="op-pay-web-amber">
-            <Clock size={18} aria-hidden="true" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
             <span>{t('pay.summaryReassurance')}</span>
           </div>
         </aside>

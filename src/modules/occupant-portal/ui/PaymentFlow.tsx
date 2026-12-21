@@ -470,12 +470,6 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
     </>
   );
 
-  function handleBack() {
-    if (payment.phase === 'submitting' || paying) return;
-    if (stage.target === 0) navigate('/portal/accueil');
-    else stage.goTo(stage.target - 1);
-  }
-
   function handleRetry() {
     const code = payment.errorCode;
     resetPayment();
@@ -868,12 +862,12 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
       <header className="flex items-center justify-between gap-3 px-4 pt-4">
         <button
           type="button"
-          className="op-back"
+          className="op-payment-brand"
           disabled={payment.phase === 'submitting' || paying}
-          onClick={handleBack}
+          onClick={goHome}
+          aria-label="SamaPlace"
         >
-          <Icon nom="retour" className="size-5" />
-          <span>{t('common.back')}</span>
+          <span className="op-payment-brand-logo op-brand-mark"><img src="/samaplace-symbol.png" alt="SamaPlace" width="36" height="36" fetchPriority="high" /><span>SamaPlace</span></span>
         </button>
         <div className="op-mobile-only">
           <LanguagePill />
