@@ -117,7 +117,6 @@ export function PublicHomePage() {
     return () => window.clearInterval(timer);
   }, [valuesPaused]);
 
-  const featuredListing = items[0];
   const showcaseItems = items.slice(0, 3);
 
   function handleContactSubmit(event: FormEvent) {
@@ -238,18 +237,7 @@ export function PublicHomePage() {
 
             {/* Right Bespoke SVG Senegal Map Column */}
             <div className="vitrine-fade-up vitrine-delay-1 relative">
-              <SenegalHeroMapIllustration
-                featuredTitle={featuredListing?.propertyCategory ?? 'Local commercial'}
-                featuredLocation={
-                  featuredListing
-                    ? `${featuredListing.publicArea}, ${featuredListing.publicCity}`
-                    : 'Plateau, Dakar'
-                }
-                featuredPriceFcfa={featuredListing?.monthlyRentFcfa ?? 35000}
-                directContactLabel={t('homeMapDirectContact')}
-                availableLabel={t('homeMapAvailable')}
-                perMonthLabel={t('homePerMonth')}
-              />
+              <SenegalHeroMapIllustration listings={items} />
             </div>
           </div>
 
