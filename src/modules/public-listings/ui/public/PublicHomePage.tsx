@@ -167,7 +167,7 @@ export function PublicHomePage() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_45%,rgba(208,232,255,0.45),transparent_55%)]"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-16 lg:pt-14">
+        <div className="relative mx-auto max-w-[1220px] px-5 pb-12 pt-10 sm:px-8 sm:pt-14 lg:px-10 lg:pb-16 lg:pt-14">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1.08fr)] lg:gap-6">
             {/* Left Copy Column */}
             <div className="max-w-[560px]">
@@ -303,14 +303,9 @@ export function PublicHomePage() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(208,232,255,0.48),transparent_60%)]"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#CBE0FA] bg-white/90 px-4 py-1.5 text-[12px] font-bold tracking-[0.02em] text-[#0B3D91] shadow-[0_4px_12px_rgba(11,61,145,0.06)]">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#22B39C]" />
-              {t('homeHowEyebrow')}
-            </span>
-
-            <h2 className="vitrine-hero-title mt-5 text-[34px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#152238] sm:text-[42px] lg:text-[46px]">
+            <h2 className="vitrine-hero-title text-[34px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#152238] sm:text-[42px] lg:text-[46px]">
               {t('homeHowTitlePrefix')}{' '}
               <span className="relative mx-1 inline-block bg-gradient-to-r from-[#0B3D91] via-[#1D7BE5] to-[#1F8ED9] bg-clip-text pb-2 text-transparent">
                 {t('homeHowTitleHighlight')}
@@ -650,10 +645,12 @@ export function PublicHomePage() {
         </div>
       </section>
 
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-[#22B39C]" />
-                {t('homeRecentEyebrow')}
-              </span>
-              <h2 className="vitrine-hero-title mt-3 text-[30px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#152238] sm:text-[38px]">
+      {/* ==================== FEATURED LISTINGS (3 ON HOME) ==================== */}
+      <section className="border-y border-[#E7EFF9] bg-white py-16 lg:py-20">
+        <div className="mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-xl">
+              <h2 className="vitrine-hero-title text-[30px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#152238] sm:text-[38px]">
                 {t('homeRecentTitlePrefix')}{' '}
                 <span className="relative mx-1 inline-block bg-gradient-to-r from-[#0B3D91] via-[#1D7BE5] to-[#1F8ED9] bg-clip-text pb-1.5 text-transparent">
                   {t('homeRecentTitleHighlight')}
@@ -700,7 +697,7 @@ export function PublicHomePage() {
 
       {/* ==================== 4-COLUMN VALUES BAND (COMPACT + SPOTLIGHT WAVE) ==================== */}
       <section aria-label={t('homeValuesAria')} className="bg-white py-6 lg:py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10">
           <div
             onMouseEnter={() => setValuesPaused(true)}
             onMouseLeave={() => setValuesPaused(false)}
@@ -769,7 +766,7 @@ export function PublicHomePage() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_35%,rgba(208,232,255,0.45),transparent_55%)]"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="vitrine-hero-title text-[32px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#152238] sm:text-[42px]">
               {t('homeContactTitlePrefix')}{' '}
