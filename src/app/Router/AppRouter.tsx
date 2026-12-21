@@ -190,10 +190,10 @@ export function AppRouter() {
       <AppShell>
         <Suspense fallback={<p className="text-sm text-encre-douce">Chargement du module...</p>}>
           <Routes>
-            <Route path="/" element={<PublicHomePage />} />
-            <Route path="/annonces" element={<PublicListingsPage />} />
-            <Route path="/annonces/:slug" element={<PublicListingDetailPage />} />
-            <Route path="/design-system" element={<DesignSystemPage />} />
+            <Route path="/" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <PublicHomePage />} />
+            <Route path="/annonces" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <PublicListingsPage />} />
+            <Route path="/annonces/:slug" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <PublicListingDetailPage />} />
+            <Route path="/design-system" element={session?.user.role === 'SAMAPLACE_ADMIN' ? <Navigate to="/saas" replace /> : <DesignSystemPage />} />
             <Route path="/login" element={session ? <RoleHomeRedirect /> : <AuthLoginPage />} />
             <Route path="/register" element={<OwnerRegistrationRoute />} />
             <Route path="/invitation/:token" element={<AccountInvitationPage />} />
