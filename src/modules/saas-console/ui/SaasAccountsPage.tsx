@@ -42,6 +42,7 @@ export function SaasAccountsPage() {
   const [roleTarget, setRoleTarget] = useState<PlatformAdminAccount | null>(null);
   const [roleDraft, setRoleDraft] = useState<string[]>([]);
   const [memberInvite, setMemberInvite] = useState<MemberInviteForm | null>(null);
+  const [memberInviteError, setMemberInviteError] = useState<string | null>(null);
   const [createdInvitation, setCreatedInvitation] = useState<{ user: User; url: string } | null>(null);
   const [memberRoleTarget, setMemberRoleTarget] = useState<User | null>(null);
   const [memberRoleDraft, setMemberRoleDraft] = useState<'INSTITUTION_ADMIN' | 'OCCUPANT'>('OCCUPANT');
@@ -125,6 +126,7 @@ export function SaasAccountsPage() {
     event.preventDefault();
     if (!memberInvite) return;
     setSaving(true);
+    setMemberInviteError(null);
     setError(null);
     setNotice(null);
     try {
@@ -139,7 +141,8 @@ export function SaasAccountsPage() {
         setError('Compte créé, mais la liste des comptes n’a pas pu être actualisée.');
       }
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Le compte n’a pas pu être créé.');
+      const message = failure instanceof Error ? failure.message : 'Le compte n’a pas pu être créé.';
+      setMemberInviteError(message);
     } finally {
       setSaving(false);
     }
@@ -223,7 +226,7 @@ export function SaasAccountsPage() {
             Consultez les comptes administrateurs, propriétaires et occupants, puis gérez leurs accès.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2"><Button taille="compact" variante="secondaire" icone="plus" onClick={() => { setError(null); setMemberInvite({ ...EMPTY_MEMBER_INVITE }); }}>Créer un compte propriétaire / occupant</Button><Button taille="compact" icone="plus" onClick={openInvite}>Créer un compte administrateur</Button></div>
+        <div className="flex flex-wrap gap-2"><Button taille="compact" variante="secondaire" icone="plus" onClick={() => { setError(null); setMemberInviteError(null); setMemberInvite({ ...EMPTY_MEMBER_INVITE }); }}>Créer un compte propriétaire / occupant</Button><Button taille="compact" icone="plus" onClick={openInvite}>Créer un compte administrateur</Button></div>
       </header>
 
       {error && <Message ton="erreur" titre="Une action a échoué">{error}</Message>}
@@ -358,6 +361,7 @@ export function SaasAccountsPage() {
           <div className="grid gap-3 sm:grid-cols-2"><Field libelle="Prénom" required maxLength={60} value={memberInvite.firstName} onChange={(event) => setMemberInvite({ ...memberInvite, firstName: event.target.value })} /><Field libelle="Nom" required maxLength={60} value={memberInvite.lastName} onChange={(event) => setMemberInvite({ ...memberInvite, lastName: event.target.value })} /></div>
           <Field libelle="Téléphone mobile sénégalais" type="tel" required placeholder="+221 77 123 45 67" value={memberInvite.phone} onChange={(event) => setMemberInvite({ ...memberInvite, phone: normalizeSenegalPhone(event.target.value) })} />
           <Field libelle="Email" type="email" required maxLength={120} value={memberInvite.email} onChange={(event) => setMemberInvite({ ...memberInvite, email: event.target.value })} />
+          {memberInviteError && <Message ton="erreur" titre="Compte non créé">{memberInviteError}</Message>}
           <div className="flex justify-end gap-2"><Button type="button" variante="secondaire" disabled={saving} onClick={() => setMemberInvite(null)}>Annuler</Button><Button type="submit" chargement={saving} texteChargement="Création…">Créer le compte</Button></div>
         </form>}
       </Modal>
