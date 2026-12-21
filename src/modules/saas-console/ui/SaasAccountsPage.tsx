@@ -107,9 +107,13 @@ export function SaasAccountsPage() {
         email: inviteForm.email || undefined,
         roleIds: inviteForm.roleIds,
       });
-      await refresh();
       setInviteForm(null);
       setNotice(`L’invitation de ${created.fullName} a été enregistrée. Activez son compte lorsqu’il est prêt.`);
+      try {
+        await refresh();
+      } catch {
+        setError('Invitation enregistrée, mais la liste des comptes n’a pas pu être actualisée.');
+      }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'L’invitation n’a pas pu être créée.');
     } finally {
@@ -126,10 +130,14 @@ export function SaasAccountsPage() {
     try {
       const user = await createUserInvitation(memberInvite);
       const url = `${window.location.origin}/invitation/${user.invitationToken}`;
-      await refresh();
       setMemberInvite(null);
       setCreatedInvitation({ user, url });
       setNotice(`Le compte de ${user.fullName} est créé et actif. Son email reste à vérifier.`);
+      try {
+        await refresh();
+      } catch {
+        setError('Compte créé, mais la liste des comptes n’a pas pu être actualisée.');
+      }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Le compte n’a pas pu être créé.');
     } finally {
