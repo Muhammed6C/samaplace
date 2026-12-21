@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Power } from 'lucide-react';
+import { Power, Shield } from 'lucide-react';
 import { Button, Card, ConfirmDialog, Field, Message, Modal, SelectField } from '@shared/design-system';
 import type { PlatformAdminAccount, PlatformAdminRole } from '@core/contracts/domain-types';
 import { normalizeSenegalPhone } from '@shared/utils/sn-phone';
@@ -24,7 +24,7 @@ const EMPTY_INVITE: InviteForm = { fullName: '', phone: '', email: '', roleIds: 
 
 export function SaasAccountsPage() {
   const {
-    listPlatformAccounts, listPlatformRoles, invitePlatformAccount, updatePlatformAccountStatus,
+    listPlatformAccounts, listPlatformRoles, invitePlatformAccount, updatePlatformAccountStatus, assignPlatformRoles,
   } = useSaasTenants();
   const currentUserId = useAuthStore((state) => state.session?.user.id);
   const [accounts, setAccounts] = useState<PlatformAdminAccount[]>([]);
@@ -34,6 +34,8 @@ export function SaasAccountsPage() {
   const [target, setTarget] = useState<PlatformAdminAccount | null>(null);
   const [reason, setReason] = useState('');
   const [inviteForm, setInviteForm] = useState<InviteForm | null>(null);
+  const [roleTarget, setRoleTarget] = useState<PlatformAdminAccount | null>(null);
+  const [roleDraft, setRoleDraft] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -129,6 +131,23 @@ export function SaasAccountsPage() {
     }
   }
 
+  async function saveAccountRoles() {
+    if (!roleTarget) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await assignPlatformRoles(roleTarget.id, roleDraft);
+      await refresh();
+      setNotice(`Les rôles de ${roleTarget.fullName} sont mis à jour.`);
+      setRoleTarget(null);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Les rôles du compte n’ont pas pu être modifiés.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -139,7 +158,7 @@ export function SaasAccountsPage() {
             Invitez des opérateurs, consultez leurs rôles, leur dernière connexion et gérez leur accès.
           </p>
         </div>
-        <Button taille="compact" icone="plus" onClick={openInvite}>Inviter un administrateur</Button>
+        <Button taille="compact" icone="plus" onClick={openInvite}>Créer un compte administrateur</Button>
       </header>
 
       {error && <Message ton="erreur" titre="Une action a échoué">{error}</Message>}
@@ -195,19 +214,26 @@ export function SaasAccountsPage() {
                     {' · '}Créé : {new Date(account.createdAt).getTime() ? new Date(account.createdAt).toLocaleDateString('fr-SN') : 'Compte initial'}
                   </p>
                 </div>
-                <TooltipIconButton
-                  label={account.status === 'ACTIVE' ? 'Désactiver le compte' : account.status === 'INVITED' ? 'Activer le compte' : 'Réactiver le compte'}
-                  disabled={account.userId === currentUserId && account.status === 'ACTIVE'}
-                  onClick={() => { setTarget(account); setReason(''); setError(null); }}
-                  icon={<Power size={17} aria-hidden="true" />}
-                />
+                <div className="flex items-center gap-1">
+                  <TooltipIconButton
+                    label={`Modifier les rôles de ${account.fullName}`}
+                    onClick={() => { setRoleTarget(account); setRoleDraft([...account.roleIds]); setError(null); }}
+                    icon={<Shield size={17} aria-hidden="true" />}
+                  />
+                  <TooltipIconButton
+                    label={account.status === 'ACTIVE' ? 'Désactiver le compte' : account.status === 'INVITED' ? 'Activer le compte' : 'Réactiver le compte'}
+                    disabled={account.userId === currentUserId && account.status === 'ACTIVE'}
+                    onClick={() => { setTarget(account); setReason(''); setError(null); }}
+                    icon={<Power size={17} aria-hidden="true" />}
+                  />
+                </div>
               </Card>
             );
           })}
         </section>
       )}
 
-      <Modal open={inviteForm !== null} titre="Inviter un administrateur" onClose={() => setInviteForm(null)} className="max-w-lg">
+      <Modal open={inviteForm !== null} titre="Créer un compte administrateur" onClose={() => setInviteForm(null)} className="max-w-lg">
         {inviteForm && (
           <form onSubmit={(event) => void submitInvite(event)} className="space-y-4">
             <Field
@@ -233,7 +259,7 @@ export function SaasAccountsPage() {
               onChange={(event) => setInviteForm({ ...inviteForm, email: event.target.value })}
             />
             <fieldset className="space-y-2">
-              <legend className="text-xs font-semibold text-encre-douce">Rôles attribués</legend>
+              <legend className="text-xs font-semibold text-encre-douce">Rôles à attribuer</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {activeRoles.map((role) => (
                   <label key={role.id} className="flex min-h-10 items-center gap-2 rounded-xl border border-bordure px-3 text-sm text-encre">
@@ -248,11 +274,19 @@ export function SaasAccountsPage() {
               </div>
             </fieldset>
             <div className="flex flex-wrap gap-3">
-              <Button type="submit" chargement={saving} texteChargement="Enregistrement…">Créer l’invitation</Button>
+              <Button type="submit" chargement={saving} texteChargement="Création…">Créer le compte</Button>
               <Button type="button" variante="secondaire" disabled={saving} onClick={() => setInviteForm(null)}>Annuler</Button>
             </div>
           </form>
         )}
+      </Modal>
+
+      <Modal open={roleTarget !== null} titre={roleTarget ? `Rôles de ${roleTarget.fullName}` : 'Modifier les rôles'} onClose={() => setRoleTarget(null)} className="max-w-lg">
+        {roleTarget && <div className="space-y-4">
+          <p className="text-sm text-encre-douce">Coche les rôles à attribuer à ce compte. Ses droits seront mis à jour avec ces rôles.</p>
+          {activeRoles.length === 0 ? <p className="text-sm text-encre-douce">Aucun rôle actif disponible.</p> : <fieldset className="grid gap-2 sm:grid-cols-2"><legend className="sr-only">Rôles du compte</legend>{activeRoles.map((role) => <label key={role.id} className="flex min-h-11 items-center gap-3 rounded-xl border border-bordure px-3 text-sm text-encre"><input type="checkbox" checked={roleDraft.includes(role.id)} disabled={roleTarget.userId === currentUserId && role.systemProtected} onChange={(event) => setRoleDraft(event.target.checked ? [...roleDraft, role.id] : roleDraft.filter((id) => id !== role.id))} /><span>{role.name}</span>{role.systemProtected && <span className="ml-auto text-xs text-encre-douce">Protégé</span>}</label>)}</fieldset>}
+          <div className="flex flex-wrap justify-end gap-2"><Button variante="secondaire" disabled={saving} onClick={() => setRoleTarget(null)}>Annuler</Button><Button disabled={roleDraft.length === 0} chargement={saving} texteChargement="Enregistrement…" onClick={() => void saveAccountRoles()}>Enregistrer les rôles</Button></div>
+        </div>}
       </Modal>
 
       <ConfirmDialog
