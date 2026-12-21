@@ -232,19 +232,43 @@ export function PublicVitrineShell({
 
       <div className="flex-1">{children}</div>
 
-      <footer className="border-t border-[#E6EEF8] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
-            <div className="max-w-sm">
-              <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-extrabold text-[#0B3D91] no-underline">
-                <img
-                  src="/samaplace-symbol.png"
-                  alt=""
-                  width="36"
-                  height="36"
-                  className="h-9 w-9 object-contain"
-                />
-                <span>SamaPlace</span>
+      <footer className="relative overflow-hidden bg-[#071432] text-white">
+        {/* Subtle dotted world/grid matrix background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-45"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(96, 165, 250, 0.28) 1.35px, transparent 1.35px)',
+            backgroundSize: '16px 16px',
+            maskImage: 'radial-gradient(ellipse 80% 70% at 52% 48%, #000 35%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 80% 70% at 52% 48%, #000 35%, transparent 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/3 h-64 w-96 rounded-full bg-[#1D6BFF]/15 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-[1220px] px-5 pb-8 pt-12 sm:px-8 lg:px-10 lg:pt-14">
+          {/* Top CTA Banner */}
+          <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-10 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <h2 className="vitrine-hero-title text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-[30px]">
+                Prêt à développer votre{' '}
+                <span className="text-[#2F80FF]">activité</span> ?
+              </h2>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[#9FB3D1]">
+                Publiez votre local ou contactez directement les propriétaires partout au Sénégal.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/register"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1D6BFF] px-5 text-[14px] font-bold text-white no-underline shadow-[0_10px_24px_rgba(29,107,255,0.28)] transition hover:-translate-y-0.5 hover:bg-[#1558D6]"
+              >
+                {t('homePrimaryCta')}
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <p className="mt-3 text-sm leading-6 text-[#5E6E80]">{t('homeFooterTagline')}</p>
             </div>
