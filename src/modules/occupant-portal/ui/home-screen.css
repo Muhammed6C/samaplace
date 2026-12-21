@@ -106,10 +106,10 @@
 }
 
 .op-v2-logo {
-  display: block;
+  display: inline-flex;
   width: 132px;
   max-width: 42%;
-  height: auto;
+  height: 36px;
   flex: 0 0 auto;
 }
 

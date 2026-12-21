@@ -4,9 +4,41 @@ import * as QRCode from 'qrcode';
 import type { MobileMoneyProvider, SupportedLocale } from '@core/contracts/domain-types';
 import { switchAppLocale } from '@core/i18n';
 import { Badge, BottomNav, Button, Icon, Message, Spinner, formatMontant } from '@shared/design-system';
+import waveLogo from '../../../assets/icons/logo_wave.jpg';
+import orangeMoneyLogo from '../../../assets/icons/logo_orange_money.png';
+import freeMoneyLogo from '../../../assets/icons/logo_free_money.png';
 import type { ReminderView, RentStatus } from '../domain/rent-view';
 import { formatShortDate, periodMonthLabel } from '../domain/rent-view';
 import { buildVerifyUrl } from './receipt-export';
+
+const PROVIDER_LOGOS: Record<MobileMoneyProvider, string> = {
+  WAVE: waveLogo,
+  ORANGE_MONEY: orangeMoneyLogo,
+  FREE_MONEY: freeMoneyLogo,
+};
+
+const PROVIDER_INITIALS: Record<MobileMoneyProvider, string> = {
+  WAVE: 'W',
+  ORANGE_MONEY: 'O',
+  FREE_MONEY: 'F',
+};
+
+const preloadedLogos = new Set<string>();
+
+/** Précharge et décode les trois logos avant leur première apparition. */
+export function preloadProviderLogos(): void {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') return;
+  for (const src of Object.values(PROVIDER_LOGOS)) {
+    if (preloadedLogos.has(src)) continue;
+    preloadedLogos.add(src);
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = src;
+    void image.decode?.().catch(() => {});
+  }
+}
+
+if (typeof window !== 'undefined') preloadProviderLogos();
 
 const STATUS_META: Record<RentStatus, { statut: 'paye' | 'attente' | 'retard' | 'nouveau'; key: string }> = {
   UPCOMING: { statut: 'nouveau', key: 'status.upcoming' },
@@ -48,60 +80,40 @@ export function RentStatusBadge({ status }: { status: RentStatus }) {
 }
 
 /** Marque de l'opérateur : le nom écrit reste à côté, le logo est décoratif. */
-export function ProviderLogo({ provider }: { provider: MobileMoneyProvider }) {
-  if (provider === 'WAVE') {
-    return (
-      <span className="op-logo" aria-hidden="true">
-        <svg viewBox="0 0 40 40">
-          <rect width="40" height="40" rx="12" fill="#1FC7F2" />
-          <path
-            d="M8 22c4-8 8-8 12 0s8 8 12 0"
-            fill="none"
-            stroke="#0B3D91"
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </span>
-    );
-  }
-  if (provider === 'ORANGE_MONEY') {
-    return (
-      <span className="op-logo" aria-hidden="true">
-        <svg viewBox="0 0 40 40">
-          <rect width="40" height="40" rx="12" fill="#FF7900" />
-          <rect x="8" y="13" width="24" height="14" rx="3.5" fill="#FFFFFF" />
-          <text
-            x="20"
-            y="23.5"
-            textAnchor="middle"
-            fontSize="8.5"
-            fontWeight="800"
-            fontFamily="sans-serif"
-            fill="#FF7900"
-          >
-            OM
-          </text>
-        </svg>
-      </span>
-    );
-  }
+export function ProviderLogo({
+  provider,
+  size = 'default',
+}: {
+  provider: MobileMoneyProvider;
+  size?: 'default' | 'summary';
+}) {
+  const [failed, setFailed] = useState(false);
+  const dimension = size === 'summary' ? 28 : 44;
+
+  useEffect(() => {
+    setFailed(false);
+  }, [provider]);
+
   return (
-    <span className="op-logo" aria-hidden="true">
-      <svg viewBox="0 0 40 40">
-        <rect width="40" height="40" rx="12" fill="#E2001A" />
-        <text
-          x="20"
-          y="24.5"
-          textAnchor="middle"
-          fontSize="10"
-          fontWeight="800"
-          fontFamily="sans-serif"
-          fill="#FFFFFF"
-        >
-          Free
-        </text>
-      </svg>
+    <span
+      className={`op-logo${size === 'summary' ? ' op-logo--summary' : ''}`}
+      aria-hidden="true"
+    >
+      {failed ? (
+        <span className="op-logo-initial">{PROVIDER_INITIALS[provider]}</span>
+      ) : (
+        <img
+          src={PROVIDER_LOGOS[provider]}
+          alt=""
+          aria-hidden="true"
+          width={dimension}
+          height={dimension}
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          onError={() => setFailed(true)}
+        />
+      )}
     </span>
   );
 }

@@ -42,9 +42,11 @@ import {
   T_REDUCED,
   T_STEP,
   T_SUCCESS,
+  useMediaQuery,
   usePrefersReducedMotion,
   useStepStage,
 } from './liquid-motion';
+import { PaymentWeb } from './PaymentWeb';
 import { downloadReceiptHtml, shareReceipt } from './receipt-export';
 
 type FlowStep = 0 | 1 | 2;
@@ -101,6 +103,7 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
 
   /* ---------- Mouvement : réglages, étapes, annonces ---------- */
   const reduced = usePrefersReducedMotion();
+  const isWebPayment = useMediaQuery('(min-width: 1024px)');
   const stage = useStepStage(0, reduced);
 
   const [liveMessage, setLiveMessage] = useState('');
@@ -347,7 +350,7 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
       operatorCursorPrevRef.current = null;
       return undefined;
     }
-    const cards = Array.from(group.querySelectorAll<HTMLElement>('.op-operator'));
+    const cards = Array.from(group.querySelectorAll<HTMLElement>('.op-operator, .op-web-op'));
     const index = PROVIDER_IDS.indexOf(provider ?? 'WAVE');
     const card = cards[index];
     if (!card) return undefined;
@@ -392,7 +395,7 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
     const reposition = () => {
       const cursor = operatorCursorRef.current;
       if (!cursor) return;
-      const cards = Array.from(group.querySelectorAll<HTMLElement>('.op-operator'));
+      const cards = Array.from(group.querySelectorAll<HTMLElement>('.op-operator, .op-web-op'));
       const index = PROVIDER_IDS.indexOf(provider ?? 'WAVE');
       const card = cards[index];
       if (!card) return;
@@ -466,12 +469,6 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
       </div>
     </>
   );
-
-  function handleBack() {
-    if (payment.phase === 'submitting' || paying) return;
-    if (stage.target === 0) navigate('/portal/accueil');
-    else stage.goTo(stage.target - 1);
-  }
 
   function handleRetry() {
     const code = payment.errorCode;
@@ -830,17 +827,47 @@ export function PaymentFlow({ controller }: { controller: OccupantPortalControll
   const quickHalfActive = half > 0 && amount !== null && amount < remaining;
   const quickIndex = quickAllActive ? 0 : quickHalfActive ? 1 : null;
 
+  /* La composition web partage le même état et les mêmes garde-fous que le parcours mobile. */
+  if (isWebPayment) {
+    return withLiveRegion(
+      <PaymentWeb
+        step={displayStep}
+        amount={amount}
+        remaining={remaining}
+        month={month}
+        rentLabel={rentLabel}
+        provider={provider}
+        formattedLocalPhone={formattedLocalPhone}
+        phoneIsValid={phoneIsValid}
+        amountIsValid={amountIsValid}
+        breakdown={breakdown}
+        busy={paying || payment.phase === 'submitting'}
+        sectionRef={stage.sectionRef}
+        paySlotRef={paySlotRef}
+        operatorGroupRef={operatorGroupRef}
+        operatorCursorRef={operatorCursorRef}
+        onAmountChange={setAmount}
+        onProviderChange={setProvider}
+        onPhoneChange={setPhoneDigits}
+        onContinue={() => stage.goTo(Math.min(2, displayStep + 1))}
+        onEditAmount={() => stage.goTo(0)}
+        onPay={handleConfirmPay}
+        onBackHome={goHome}
+      />
+    );
+  }
+
   return withLiveRegion(
     <div className="op-payment op-flow-shell flex flex-1 flex-col">
       <header className="flex items-center justify-between gap-3 px-4 pt-4">
         <button
           type="button"
-          className="op-back"
+          className="op-payment-brand"
           disabled={payment.phase === 'submitting' || paying}
-          onClick={handleBack}
+          onClick={goHome}
+          aria-label="SamaPlace"
         >
-          <Icon nom="retour" className="size-5" />
-          <span>{t('common.back')}</span>
+          <span className="op-payment-brand-logo op-brand-mark"><img src="/samaplace-symbol.png" alt="SamaPlace" width="36" height="36" fetchPriority="high" /><span>SamaPlace</span></span>
         </button>
         <div className="op-mobile-only">
           <LanguagePill />
