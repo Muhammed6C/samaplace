@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Power, Shield } from 'lucide-react';
+import { Copy, Mail, Power, Shield } from 'lucide-react';
 import { Button, Card, ConfirmDialog, Field, Message, Modal, SelectField } from '@shared/design-system';
 import type { PlatformAdminAccount, PlatformAdminRole, Tenant, User } from '@core/contracts/domain-types';
 import { normalizeSenegalPhone } from '@shared/utils/sn-phone';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 import { TooltipIconButton } from '@shared/ui-primitives/TooltipIconButton';
+import { Pagination } from '@shared/ui-primitives/Pagination';
+
+const MEMBER_PAGE_SIZE = 10;
 
 const statusLabels: Record<PlatformAdminAccount['status'], string> = {
   ACTIVE: 'Actif',
@@ -46,6 +49,7 @@ export function SaasAccountsPage() {
   const [createdInvitation, setCreatedInvitation] = useState<{ user: User; url: string } | null>(null);
   const [memberRoleTarget, setMemberRoleTarget] = useState<User | null>(null);
   const [memberRoleDraft, setMemberRoleDraft] = useState<'INSTITUTION_ADMIN' | 'OCCUPANT'>('OCCUPANT');
+  const [memberPage, setMemberPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -75,6 +79,14 @@ export function SaasAccountsPage() {
       && (!term || `${account.fullName} ${account.phone} ${account.email ?? ''}`.toLocaleLowerCase('fr').includes(term))
     );
   }, [accounts, filter, query]);
+
+  const filteredMemberUsers = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase('fr');
+    return memberUsers.filter((user) => `${user.fullName} ${user.phone} ${user.email ?? ''}`.toLocaleLowerCase('fr').includes(term));
+  }, [memberUsers, query]);
+  const visibleMemberUsers = filteredMemberUsers.slice((memberPage - 1) * MEMBER_PAGE_SIZE, memberPage * MEMBER_PAGE_SIZE);
+
+  useEffect(() => setMemberPage(1), [query]);
 
   function openInvite() {
     setError(null);
@@ -221,7 +233,7 @@ export function SaasAccountsPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-primaire">Gestion de la plateforme</p>
-          <h1 className="mt-1 text-2xl font-bold text-encre">Comptes de la plateforme</h1>
+          <h1 className="mt-1 text-2xl font-bold text-encre">Comptes</h1>
           <p className="mt-1 text-sm text-encre-douce">
             Consultez les comptes administrateurs, propriétaires et occupants, puis gérez leurs accès.
           </p>
@@ -231,6 +243,8 @@ export function SaasAccountsPage() {
 
       {error && <Message ton="erreur" titre="Une action a échoué">{error}</Message>}
       {notice && <Message ton="succes" titre="C’est enregistré">{notice}</Message>}
+
+      {createdInvitation && <Card className="grid gap-3 border border-succes/30 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"><div><h2 className="font-bold text-encre">Invitation de {createdInvitation.user.fullName}</h2><Field libelle="Lien d’invitation (valable 7 jours)" readOnly value={createdInvitation.url} onFocus={(event) => event.currentTarget.select()} /></div><div className="flex justify-end gap-1"><TooltipIconButton label="Copier le lien d’invitation" onClick={() => void navigator.clipboard?.writeText(createdInvitation.url)} icon={<Copy size={17} aria-hidden="true" />} /><TooltipIconButton label="Préparer l’email d’invitation" onClick={() => { window.location.href = invitationMailto(); }} icon={<Mail size={17} aria-hidden="true" />} /><TooltipIconButton label="Fermer le lien d’invitation" onClick={() => setCreatedInvitation(null)} icon={<span aria-hidden="true">×</span>} /></div></Card>}
 
       <Card className="grid gap-4 p-4 md:grid-cols-[minmax(16rem,1fr)_minmax(12rem,.5fr)]">
         <Field
@@ -303,7 +317,7 @@ export function SaasAccountsPage() {
 
       {!loading && <section className="space-y-3" aria-label="Autres comptes de la plateforme">
         <h2 className="font-bold text-encre">Propriétaires, occupants et autres comptes</h2>
-        {memberUsers.length === 0 ? <Card className="p-5 text-sm text-encre-douce">Aucun autre compte utilisateur.</Card> : <Card className="overflow-x-auto p-0"><table className="w-full min-w-[860px] border-collapse text-left text-sm"><thead className="bg-fond text-xs uppercase tracking-wide text-encre-douce"><tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Téléphone</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Rôle</th><th className="px-4 py-3">Tenant</th><th className="px-4 py-3">État</th><th className="px-4 py-3 text-right">Action</th></tr></thead><tbody className="divide-y divide-bordure">{memberUsers.filter((user) => `${user.fullName} ${user.phone} ${user.email ?? ''}`.toLocaleLowerCase('fr').includes(query.trim().toLocaleLowerCase('fr'))).map((user) => <tr key={user.id} className="hover:bg-fond/60"><td className="px-4 py-3 font-semibold text-encre">{user.fullName}</td><td className="px-4 py-3 text-encre-douce">{user.phone}</td><td className="px-4 py-3 text-encre-douce">{user.email ?? '—'}</td><td className="px-4 py-3 text-encre">{user.role === 'INSTITUTION_ADMIN' ? 'Propriétaire' : user.role === 'OCCUPANT' ? 'Occupant' : user.role === 'DECIDER' ? 'Décideur' : user.role === 'FIELD_AGENT' ? 'Agent terrain' : user.role}</td><td className="px-4 py-3 text-encre-douce">{user.tenantId ? tenants.find((tenant) => tenant.id === user.tenantId)?.name ?? user.tenantId : 'À rattacher'}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${(!user.contactVerificationRequired || user.emailVerifiedAt || user.phoneVerifiedAt) ? 'bg-succes-doux text-succes-texte' : 'bg-attente-doux text-attente'}`}>{user.status === 'DISABLED' ? 'Désactivé' : (!user.contactVerificationRequired || user.emailVerifiedAt || user.phoneVerifiedAt) ? 'Vérifié' : 'Actif · à vérifier'}</span></td><td className="px-4 py-3 text-right">{(user.role === 'INSTITUTION_ADMIN' || user.role === 'OCCUPANT') && <TooltipIconButton label={`Modifier le rôle de ${user.fullName}`} onClick={() => { setMemberRoleTarget(user); setMemberRoleDraft(user.role === 'INSTITUTION_ADMIN' ? 'INSTITUTION_ADMIN' : 'OCCUPANT'); }} icon={<Shield size={17} aria-hidden="true" />} />}</td></tr>)}</tbody></table></Card>}
+        {filteredMemberUsers.length === 0 ? <Card className="p-5 text-sm text-encre-douce">Aucun autre compte utilisateur.</Card> : <><Card className="overflow-x-auto p-0"><table className="w-full min-w-[860px] border-collapse text-left text-sm"><thead className="bg-fond text-xs uppercase tracking-wide text-encre-douce"><tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Téléphone</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Rôle</th><th className="px-4 py-3">Tenant</th><th className="px-4 py-3">État</th><th className="px-4 py-3 text-right">Action</th></tr></thead><tbody className="divide-y divide-bordure">{visibleMemberUsers.map((user) => <tr key={user.id} className="hover:bg-fond/60"><td className="px-4 py-3 font-semibold text-encre">{user.fullName}</td><td className="px-4 py-3 text-encre-douce">{user.phone}</td><td className="px-4 py-3 text-encre-douce">{user.email ?? '—'}</td><td className="px-4 py-3 text-encre">{user.role === 'INSTITUTION_ADMIN' ? 'Propriétaire' : user.role === 'OCCUPANT' ? 'Occupant' : user.role === 'DECIDER' ? 'Décideur' : user.role === 'FIELD_AGENT' ? 'Agent terrain' : user.role}</td><td className="px-4 py-3 text-encre-douce">{user.tenantId ? tenants.find((tenant) => tenant.id === user.tenantId)?.name ?? user.tenantId : 'À rattacher'}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${(!user.contactVerificationRequired || user.emailVerifiedAt || user.phoneVerifiedAt) ? 'bg-succes-doux text-succes-texte' : 'bg-attente-doux text-attente'}`}>{user.status === 'DISABLED' ? 'Désactivé' : (!user.contactVerificationRequired || user.emailVerifiedAt || user.phoneVerifiedAt) ? 'Vérifié' : 'Actif · à vérifier'}</span></td><td className="px-4 py-3 text-right">{(user.role === 'INSTITUTION_ADMIN' || user.role === 'OCCUPANT') && <TooltipIconButton label={`Modifier le rôle de ${user.fullName}`} onClick={() => { setMemberRoleTarget(user); setMemberRoleDraft(user.role === 'INSTITUTION_ADMIN' ? 'INSTITUTION_ADMIN' : 'OCCUPANT'); }} icon={<Shield size={17} aria-hidden="true" />} />}</td></tr>)}</tbody></table></Card>{filteredMemberUsers.length > MEMBER_PAGE_SIZE && <Pagination page={memberPage} totalItems={filteredMemberUsers.length} pageSize={MEMBER_PAGE_SIZE} onPageChange={setMemberPage} />}</>}
       </section>}
 
       <Modal open={inviteForm !== null} titre="Créer un compte administrateur" onClose={() => setInviteForm(null)} className="!fixed !left-1/2 !top-1/2 !m-0 !-translate-x-1/2 !-translate-y-1/2 max-w-lg">
@@ -365,8 +379,6 @@ export function SaasAccountsPage() {
           <div className="flex justify-end gap-2"><Button type="button" variante="secondaire" disabled={saving} onClick={() => setMemberInvite(null)}>Annuler</Button><Button type="submit" chargement={saving} texteChargement="Création…">Créer le compte</Button></div>
         </form>}
       </Modal>
-
-      {createdInvitation && <Card className="grid gap-4 border border-succes/30 bg-white p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div><h2 className="font-bold text-encre">Compte créé et actif</h2><p className="mt-1 text-sm text-encre-douce">Le compte de {createdInvitation.user.fullName} est actif. Son email reste à vérifier.</p></div><Button type="button" variante="secondaire" taille="compact" onClick={() => setCreatedInvitation(null)}>Fermer</Button></div><Field libelle="Lien d’invitation (valable 7 jours)" readOnly value={createdInvitation.url} onFocus={(event) => event.currentTarget.select()} /><div className="flex flex-wrap justify-end gap-2"><Button variante="secondaire" onClick={() => void navigator.clipboard?.writeText(createdInvitation.url)}>Copier le lien</Button><a className="inline-flex min-h-11 items-center rounded-xl bg-primaire px-4 text-sm font-semibold text-white no-underline hover:bg-primaire/90" href={invitationMailto()}>Préparer l’email</a></div></Card>}
 
       <Modal open={memberRoleTarget !== null} titre={memberRoleTarget ? `Modifier le rôle de ${memberRoleTarget.fullName}` : 'Modifier le rôle'} onClose={() => setMemberRoleTarget(null)} className="!fixed !left-1/2 !top-1/2 !m-0 !-translate-x-1/2 !-translate-y-1/2 max-w-lg"><div className="mx-auto grid w-full max-w-md gap-4"><p className="text-sm text-encre-douce">Ce rôle détermine l’espace auquel ce compte peut accéder. Les rôles de permissions du back-office restent réservés aux administrateurs.</p><SelectField libelle="Rôle du compte" value={memberRoleDraft} onChange={(event) => setMemberRoleDraft(event.target.value as typeof memberRoleDraft)} options={[{ valeur: 'INSTITUTION_ADMIN', libelle: 'Propriétaire' }, { valeur: 'OCCUPANT', libelle: 'Occupant' }]} /><div className="flex justify-end gap-2"><Button variante="secondaire" disabled={saving} onClick={() => setMemberRoleTarget(null)}>Annuler</Button><Button disabled={!memberRoleTarget || memberRoleTarget.role === memberRoleDraft} chargement={saving} texteChargement="Enregistrement…" onClick={() => void saveMemberRole()}>Enregistrer le rôle</Button></div></div></Modal>
 

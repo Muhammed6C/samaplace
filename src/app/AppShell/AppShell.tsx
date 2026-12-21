@@ -39,7 +39,7 @@ const ADMIN_NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
       { label: 'Promotions et codes', to: '/saas/promotions', icon: BadgePercent, permission: 'promotions:manage' },
       { label: 'Paiements', to: '/saas/payments', icon: CreditCard, permission: 'payments:read' },
       { label: 'Règles de paiement', to: '/saas/settings/payments', icon: SlidersHorizontal, permission: 'payments:manage' },
-      { label: 'Comptes administrateurs', to: '/saas/accounts', icon: UserCog, permission: 'accounts:manage' },
+      { label: 'Comptes', to: '/saas/accounts', icon: UserCog, permission: 'accounts:manage' },
       { label: 'Rôles', to: '/saas/roles', icon: ShieldCheck, permission: 'roles:manage' },
       { label: 'Permissions', to: '/saas/permissions', icon: KeyRound, permission: 'roles:read' },
       { label: 'Paramètres plateforme', to: '/saas/settings', icon: Settings, permission: 'settings:manage' },
