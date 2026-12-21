@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { PlatformPromoCode, PlatformPromotion, SubscriptionPlan, Tenant, TrialPolicy } from '@core/contracts/domain-types';
+import type { PlatformPromoCode, PlatformPromotion, SubscriptionPlan, Tenant, TrialPolicy, User } from '@core/contracts/domain-types';
 import type { OwnerRegistrationPort } from '@core/contracts/ports';
 import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { isValidSenegalMobile, normalizeSenegalPhone } from '@shared/utils/sn-phone';
@@ -29,15 +29,16 @@ const INITIAL_FORM: RegistrationForm = {
 
 type OwnerRegistrationPageProps = {
   onRegistered: (result: Awaited<ReturnType<OwnerRegistrationPort['registerOwner']>>) => Promise<void>;
+  invitedUser?: User;
 };
 
-export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPageProps) {
+export function OwnerRegistrationPage({ onRegistered, invitedUser }: OwnerRegistrationPageProps) {
   const { listPlans, getTrialPolicy, listPromoCodes, listPromotions, registerOwner } = useSaasTenants();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [trialPolicy, setTrialPolicy] = useState<TrialPolicy | null>(null);
   const [promoCodes, setPromoCodes] = useState<PlatformPromoCode[]>([]);
   const [promotions, setPromotions] = useState<PlatformPromotion[]>([]);
-  const [form, setForm] = useState<RegistrationForm>(INITIAL_FORM);
+  const [form, setForm] = useState<RegistrationForm>(() => ({ ...INITIAL_FORM, fullName: invitedUser?.fullName ?? '', phone: invitedUser?.phone ?? '' }));
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -187,6 +188,7 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
               libelle="Nom complet"
               autoComplete="name"
               value={form.fullName}
+              readOnly={Boolean(invitedUser)}
               onChange={(event) => setForm({ ...form, fullName: event.target.value })}
               erreur={errors.fullName}
               required
@@ -198,6 +200,7 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
               autoComplete="tel"
               placeholder="+221 77 123 45 67"
               value={form.phone}
+              readOnly={Boolean(invitedUser)}
               onChange={(event) => setForm({ ...form, phone: normalizeSenegalPhone(event.target.value) })}
               erreur={errors.phone}
               required

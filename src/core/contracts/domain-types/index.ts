@@ -118,6 +118,12 @@ export interface TenantSubscriptionEvent {
 export interface User {
   id: EntityId;
   phone: string;
+  email?: string;
+  emailVerifiedAt?: string | null;
+  phoneVerifiedAt?: string | null;
+  contactVerificationRequired?: boolean;
+  invitationToken?: string;
+  invitationExpiresAt?: string;
   fullName: string;
   role: UserRole;
   tenantId: TenantId | null;

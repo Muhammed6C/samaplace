@@ -44,7 +44,9 @@ export class LocalOwnerRegistrationAdapter implements OwnerRegistrationPort {
       }
 
       const existingUser = await db.users.where('phone').equals(input.phone).first();
-      if (existingUser) throw new Error('Un compte existe déjà pour ce numéro. Connectez-vous ou utilisez un autre numéro.');
+      const invitedOwner = existingUser?.role === 'INSTITUTION_ADMIN' && existingUser.tenantId === null
+        && Boolean(existingUser.emailVerifiedAt || existingUser.phoneVerifiedAt);
+      if (existingUser && !invitedOwner) throw new Error('Un compte existe déjà pour ce numéro. Connectez-vous ou utilisez un autre numéro.');
 
       const now = new Date();
       const nowIso = now.toISOString();
@@ -101,6 +103,7 @@ export class LocalOwnerRegistrationAdapter implements OwnerRegistrationPort {
         createdAt: nowIso,
       };
       const owner: User = {
+        ...existingUser,
         id: ownerId,
         phone: input.phone,
         fullName: input.fullName.trim(),
@@ -109,6 +112,7 @@ export class LocalOwnerRegistrationAdapter implements OwnerRegistrationPort {
         preferredLocale: input.preferredLocale,
         status: 'ACTIVE',
       };
+      if (invitedOwner && existingUser) owner.id = existingUser.id;
       const isTrial = policy.enabled;
       const subscription: TenantSubscription = {
         id: subscriptionId,
@@ -130,7 +134,8 @@ export class LocalOwnerRegistrationAdapter implements OwnerRegistrationPort {
       };
 
       await db.tenants.add(tenant);
-      await db.users.add(owner);
+      if (invitedOwner) await db.users.put(owner);
+      else await db.users.add(owner);
       await db.subscriptions.add(subscription);
       if (promoCode) await db.platformPromoCodes.update(promoCode.id, { redemptionCount: promoCode.redemptionCount + 1, updatedAt: nowIso });
       else if (automaticPromotion) await db.platformPromotions.update(automaticPromotion.id, { redemptionCount: automaticPromotion.redemptionCount + 1, updatedAt: nowIso });

@@ -136,6 +136,10 @@ export interface PlatformAccountAdminPort {
     roleIds: EntityId[];
   }): Promise<PlatformAdminAccount>;
   updatePlatformAccountStatus(id: EntityId, status: PlatformAdminAccount['status'], reason?: string): Promise<PlatformAdminAccount>;
+  createUserInvitation(input: { firstName: string; lastName: string; phone: string; email: string; role: 'INSTITUTION_ADMIN' | 'OCCUPANT' }): Promise<User>;
+  updateUserRole(userId: EntityId, role: 'INSTITUTION_ADMIN' | 'OCCUPANT'): Promise<User>;
+  verifyUserInvitation(token: string): Promise<User>;
+  linkOccupantAccount(userId: EntityId, joinCode: string): Promise<User>;
 }
 
 /** Catalogue des rôles et permissions accordés aux opérateurs de plateforme. */

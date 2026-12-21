@@ -164,12 +164,22 @@ export function SamaPlaceAuthPortalPage({
     }
   }
 
-  function handlePasswordLogin(event: FormEvent<HTMLFormElement>) {
+  async function handlePasswordLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setNotice(null);
     const matched = verifyPasswordLogin(accounts, loginIdInput, passwordInput);
     if (!matched) {
+      const phone = normalizePhone221(loginIdInput);
+      if (isValidPhone221(phone)) {
+        try {
+          await loginDemo(phone);
+          return;
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : copy.invalidCredentialsError);
+          return;
+        }
+      }
       setError(copy.invalidCredentialsError);
       return;
     }
