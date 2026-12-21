@@ -1,6 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LogOut, Menu, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUp,
+  Clock3,
+  Globe,
+  LogOut,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  UserPlus,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SupportedLocale } from '@core/contracts/domain-types';
 import './vitrine.css';
@@ -37,7 +51,7 @@ export function PublicVitrineShell({
   return (
     <div className="flex min-h-screen flex-col bg-[#FAFDFF] text-[#1E2A3B]">
       <header className="sticky top-0 z-30 border-b border-[#E6EEF8] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[76px] max-w-[1220px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           {/* Brand Logo */}
           <Link
             to="/"
@@ -81,6 +95,7 @@ export function PublicVitrineShell({
               <button
                 type="button"
                 onClick={() => onSetLocale('fr')}
+              <Globe size={15} className="shrink-0 text-[#0B3D91]" aria-hidden="true" />
                 aria-pressed={locale === 'fr'}
                 className={`rounded-full px-3 py-1 text-[12px] font-bold transition ${
             <Link to="/#faq" className={navPillClass(isFaqActive)}>
@@ -113,12 +128,14 @@ export function PublicVitrineShell({
                   to="/login"
                   className="text-[14px] font-bold text-[#0B3D91] no-underline transition hover:text-[#1F8ED9]"
                 >
+                  <UserRound size={16} aria-hidden="true" />
                   {t('navLogin')}
                 </Link>
                 <Link
                   to="/register"
                   className="inline-flex h-11 items-center justify-center rounded-full bg-[#0B3D91] px-6 text-[14px] font-bold text-white no-underline shadow-[0_6px_16px_rgba(11,61,145,0.18)] transition hover:bg-[#0A3379]"
                 >
+                  <UserPlus size={16} aria-hidden="true" />
                   {t('navRegister')}
                 </Link>
               </>
