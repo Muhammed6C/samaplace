@@ -5,6 +5,7 @@ import { localPrefs } from '@core/persistence/local-storage';
 import { auditService } from '@core/audit';
 import { simulateNetworkLatency } from '@core/sandbox';
 import { ensurePlatformAccessDefaults } from '@core/domain-engines/platform-rbac';
+import { normalizeSenegalPhone } from '@shared/utils/sn-phone';
 
 async function updatePlatformLastLogin(user: { id: string; fullName: string; phone: string; role: string; status: string }) {
   if (user.role !== 'SAMAPLACE_ADMIN') return;
@@ -22,9 +23,12 @@ async function updatePlatformLastLogin(user: { id: string; fullName: string; pho
 export class LocalAuthAdapter implements AuthPort {
   async loginWithCredentials(phone: string, _secret: string): Promise<AuthSession> {
     await simulateNetworkLatency();
-    const user = await db.users.where('phone').equals(phone).first();
+    const user = await db.users.where('phone').equals(normalizeSenegalPhone(phone)).first();
     if (!user || user.status !== 'ACTIVE') {
       throw new Error('Compte introuvable ou désactivé.');
+    }
+    if (user.contactVerificationRequired && !user.emailVerifiedAt && !user.phoneVerifiedAt) {
+      throw new Error('Vérifiez votre email avec le lien d’invitation ou votre téléphone avec un code SMS avant de vous connecter.');
     }
 
     await updatePlatformLastLogin(user);
@@ -47,7 +51,7 @@ export class LocalAuthAdapter implements AuthPort {
     const challengeId = `otp_${Date.now()}`;
     await db.otpChallenges.put({
       challengeId,
-      phone,
+      phone: normalizeSenegalPhone(phone),
       code,
       expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
     });
@@ -60,9 +64,13 @@ export class LocalAuthAdapter implements AuthPort {
     if (!challenge || challenge.code !== code) {
       throw new Error('Code OTP invalide ou expiré.');
     }
-    const user = await db.users.where('phone').equals(challenge.phone).first();
+    let user = await db.users.where('phone').equals(challenge.phone).first();
     if (!user || user.status !== 'ACTIVE') {
       throw new Error('Aucun occupant associé à ce numéro.');
+    }
+    if (!user.phoneVerifiedAt) {
+      user = { ...user, phoneVerifiedAt: new Date().toISOString() };
+      await db.users.put(user);
     }
     await updatePlatformLastLogin(user);
     const session: AuthSession = {

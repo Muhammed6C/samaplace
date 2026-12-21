@@ -113,7 +113,7 @@ export interface PlatformPromotionAdminPort {
   listPromotions(): Promise<PlatformPromotion[]>;
   getPromotion(id: EntityId): Promise<PlatformPromotion | null>;
   savePromotion(input: Omit<PlatformPromotion, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }): Promise<PlatformPromotion>;
-  listPromoCodes(promotionId?: EntityId): Promise<PlatformPromoCode[]>;
+  listPromoCodes(): Promise<PlatformPromoCode[]>;
   savePromoCode(input: Omit<PlatformPromoCode, 'id' | 'createdAt' | 'updatedAt' | 'redemptionCount'> & { id?: EntityId }): Promise<PlatformPromoCode>;
 }
 
@@ -136,6 +136,10 @@ export interface PlatformAccountAdminPort {
     roleIds: EntityId[];
   }): Promise<PlatformAdminAccount>;
   updatePlatformAccountStatus(id: EntityId, status: PlatformAdminAccount['status'], reason?: string): Promise<PlatformAdminAccount>;
+  createUserInvitation(input: { firstName: string; lastName: string; phone: string; email: string; role: 'INSTITUTION_ADMIN' | 'OCCUPANT' }): Promise<User>;
+  updateUserRole(userId: EntityId, role: 'INSTITUTION_ADMIN' | 'OCCUPANT'): Promise<User>;
+  verifyUserInvitation(token: string): Promise<User>;
+  linkOccupantAccount(userId: EntityId, joinCode: string): Promise<User>;
 }
 
 /** Catalogue des rôles et permissions accordés aux opérateurs de plateforme. */
@@ -168,6 +172,7 @@ export interface OwnerRegistrationPort {
     tenantName: string;
     tenantType: Tenant['type'];
     planId: EntityId;
+    promoCode?: string;
   }): Promise<{ tenant: Tenant; owner: User; subscription: TenantSubscription }>;
 }
 

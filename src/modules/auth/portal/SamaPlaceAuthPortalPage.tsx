@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -44,7 +45,7 @@ import {
   type PortalSpaceMembership,
 } from './sms-auth-portal.service';
 
-type PortalView = 'login' | 'signup' | 'credentials' | 'spaces' | 'security';
+type PortalView = 'login' | 'signup' | 'credentials' | 'security';
 type SignupTab = 'occupant' | 'owner';
 
 export interface SamaPlaceAuthPortalPageProps {
@@ -57,7 +58,7 @@ export interface SamaPlaceAuthPortalPageProps {
  * - Connexion : uniquement Identifiant (ou numéro +221) + Mot de passe (+ Accès rapide démo)
  * - Inscription Occupant : Nom + Numéro +221 + Code d'invitation + vérification SMS -> envoi ID & mot de passe par défaut
  * - Inscription Propriétaire : Choix d'une offre SaaS active + Nom / Numéro / Espace + création du mot de passe
- * - Redirection selon rôle (Admin SaaS, Propriétaire, Occupant avec choix d'espace si multi-espaces)
+ * - Redirection selon rôle (Admin SaaS, Propriétaire, Occupant vers son premier espace)
  * - Gestion sécurisée du numéro +221 et des appareils connectés
  */
 export function SamaPlaceAuthPortalPage({
@@ -153,23 +154,28 @@ export function SamaPlaceAuthPortalPage({
   }
 
   function enterAfterCredentials(account: PortalAccount) {
-    if (account.spaces.length > 1) {
-      setPendingAccount(account);
-      setView('spaces');
-      return;
-    }
     const first = account.spaces[0];
     if (first) {
       completeLoginRedirect(account, first);
     }
   }
 
-  function handlePasswordLogin(event: FormEvent<HTMLFormElement>) {
+  async function handlePasswordLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setNotice(null);
     const matched = verifyPasswordLogin(accounts, loginIdInput, passwordInput);
     if (!matched) {
+      const phone = normalizePhone221(loginIdInput);
+      if (isValidPhone221(phone)) {
+        try {
+          await loginDemo(phone);
+          return;
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : copy.invalidCredentialsError);
+          return;
+        }
+      }
       setError(copy.invalidCredentialsError);
       return;
     }
@@ -326,16 +332,16 @@ export function SamaPlaceAuthPortalPage({
       {/* En-tête épuré : logo SamaPlace à gauche, langue FR/WO sur la même ligne à droite */}
       <header className="w-full border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-primaire">
+          <Link to="/" aria-label="Retour à la vitrine SamaPlace" className="flex shrink-0 items-center gap-2.5 text-[20px] font-extrabold tracking-[-0.02em] text-[#0B3D91] no-underline">
             <img
-              src="/apple-touch-icon.png"
-              alt="SamaPlace"
-              width="32"
-              height="32"
-              className="shrink-0 rounded-xl"
+              src="/samaplace-symbol.png"
+              alt=""
+              width="42"
+              height="42"
+              className="h-10 w-10 object-contain"
             />
-            <span className="text-base font-extrabold tracking-tight">SamaPlace</span>
-          </div>
+            <span>SamaPlace</span>
+          </Link>
           <LanguageSwitch
             value={locale}
             onChange={handleSwitchLocale}
@@ -388,10 +394,6 @@ export function SamaPlaceAuthPortalPage({
             <div className="mx-auto mb-3.5 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-doux text-primaire">
               <ShieldCheck size={26} aria-hidden="true" />
             </div>
-          ) : view === 'spaces' ? (
-            <div className="mx-auto mb-3.5 inline-flex size-14 items-center justify-center rounded-2xl bg-accent-doux text-primaire">
-              <Building2 size={26} aria-hidden="true" />
-            </div>
           ) : (
             <img
               src="/apple-touch-icon.png"
@@ -408,9 +410,7 @@ export function SamaPlaceAuthPortalPage({
                 ? copy.signupTitle
                 : view === 'credentials'
                   ? copy.credentialsSentTitle
-                  : view === 'spaces'
-                    ? copy.chooseSpaceTitle
-                    : copy.securityTitle}
+                  : copy.securityTitle}
           </h1>
           <p className="mt-1.5 text-aide text-encre-douce">
             {view === 'login'
@@ -419,9 +419,7 @@ export function SamaPlaceAuthPortalPage({
                 ? copy.signupSubtitle
                 : view === 'credentials'
                   ? copy.credentialsSentSubtitle
-                  : view === 'spaces'
-                    ? copy.chooseSpaceSubtitle
-                    : copy.securitySubtitle}
+                  : copy.securitySubtitle}
           </p>
         </div>
 
@@ -964,31 +962,6 @@ export function SamaPlaceAuthPortalPage({
               <span>{copy.continueToSpaceBtn}</span>
               <ArrowRight size={18} aria-hidden="true" />
             </button>
-          </div>
-        )}
-
-        {/* ==================== VUE 3 : CHOIX D'ESPACE MULTI-ESPACES ==================== */}
-        {view === 'spaces' && pendingAccount && (
-          <div className="space-y-3">
-            {pendingAccount.spaces.map((membership) => (
-              <button
-                key={membership.tenantId}
-                type="button"
-                onClick={() => completeLoginRedirect(pendingAccount, membership)}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-bordure bg-glace-50/60 p-4 text-left transition hover:border-primaire hover:bg-accent-doux/50"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-bold text-primaire">{membership.spaceName}</p>
-                  <p className="text-xs text-encre-douce">
-                    {membership.city} · {roleLabel(membership.role)}
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primaire px-3 py-1.5 text-xs font-bold text-white">
-                  <span>{copy.openSpaceBtn}</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </span>
-              </button>
-            ))}
           </div>
         )}
 
