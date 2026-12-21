@@ -184,7 +184,6 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
   const spaceViews = useMemo<PortalLeaseView[]>(() => {
     if (!data || !occupant) return [];
     const now = new Date();
-    const joinedSet = new Set(joinedIds);
     const spacesById = new Map(data.spaces.map((space) => [space.id, space]));
     const sitesById = new Map(data.sites.map((site) => [site.id, site]));
     const zonesById = new Map(data.zones.map((zone) => [zone.id, zone]));
@@ -198,7 +197,6 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
 
     const views: PortalLeaseView[] = [];
     for (const lease of myLeases) {
-      if (!joinedSet.has(lease.id)) continue;
       const space = spacesById.get(lease.spaceId);
       if (!space || space.archivedAt) continue;
 

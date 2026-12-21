@@ -83,9 +83,6 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
     refresh,
     occupant,
     selectedView,
-    spaceViews,
-    selectedLeaseId,
-    selectSpace,
     reminders,
     receipts,
     intents,
@@ -404,6 +401,10 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
             <p className="op-web-greeting">{t('home.greeting')}</p>
             <h1 className="op-web-name">{occupant.fullName}</h1>
           </div>
+          <button type="button" className="op-btn-secondary" onClick={onOpenSpaceSheet} aria-haspopup="dialog">
+            <span>{selectedView.space.code} · {spaceDisplayOwner}</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
           <button
             type="button"
             className="op-btn-secondary op-web-reminders-btn"
@@ -515,60 +516,6 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
                 <p className="op-local-amount">{formatMontant(selectedView.space.monthlyRentFcfa)}</p>
               </div>
               <p className="op-local-meta">{t('home.monthlyRent')}</p>
-            </section>
-
-            <section className="op-white-card" aria-labelledby="op-web-spaces-title">
-              <h2 id="op-web-spaces-title" className="op-card-title">
-                {t('home.spaceSheetTitle')}
-              </h2>
-              <div className="op-spaces-stack">
-                {spaceViews.map((view) => {
-                  const isActive = view.lease.id === selectedLeaseId;
-                  const cityLabel = view.site?.city ?? '';
-                  return (
-                    <button
-                      key={view.lease.id}
-                      type="button"
-                      className={`op-space-item ${isActive ? 'op-space-item--active' : ''}`}
-                      onClick={() => selectSpace(view.lease.id)}
-                    >
-                      <span className="min-w-0">
-                        <span className="op-space-item-name">{view.space.code}</span>
-                        <span className="op-space-item-meta">
-                          {spaceDisplayOwner}
-                          {cityLabel ? ` · ${cityLabel}` : ''}
-                        </span>
-                      </span>
-                      {isActive && (
-                        <span className="op-status-badge op-status-badge--paid">
-                          <StatusIcon status="PAID" />
-                          <span>{t('home.activeSpaceBadge')}</span>
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                className="op-btn-secondary w-full"
-                onClick={() => navigate('/portal/rejoindre')}
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span>{t('home.addWithCode')}</span>
-              </button>
             </section>
 
             <section className="op-white-card" aria-labelledby="op-web-problem-title">
