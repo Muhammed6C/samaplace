@@ -233,7 +233,7 @@ export function SaasAccountsPage() {
         </section>
       )}
 
-      <Modal open={inviteForm !== null} titre="Créer un compte administrateur" onClose={() => setInviteForm(null)} className="max-w-lg">
+      <Modal open={inviteForm !== null} titre="Créer un compte administrateur" onClose={() => setInviteForm(null)} className="!fixed !left-1/2 !top-1/2 !m-0 !-translate-x-1/2 !-translate-y-1/2 max-w-lg">
         {inviteForm && (
           <form onSubmit={(event) => void submitInvite(event)} className="space-y-4">
             <Field
@@ -281,7 +281,7 @@ export function SaasAccountsPage() {
         )}
       </Modal>
 
-      <Modal open={roleTarget !== null} titre={roleTarget ? `Rôles de ${roleTarget.fullName}` : 'Modifier les rôles'} onClose={() => setRoleTarget(null)} className="max-w-lg">
+      <Modal open={roleTarget !== null} titre={roleTarget ? `Rôles de ${roleTarget.fullName}` : 'Modifier les rôles'} onClose={() => setRoleTarget(null)} className="!fixed !left-1/2 !top-1/2 !m-0 !-translate-x-1/2 !-translate-y-1/2 max-w-lg">
         {roleTarget && <div className="space-y-4">
           <p className="text-sm text-encre-douce">Coche les rôles à attribuer à ce compte. Ses droits seront mis à jour avec ces rôles.</p>
           {activeRoles.length === 0 ? <p className="text-sm text-encre-douce">Aucun rôle actif disponible.</p> : <fieldset className="grid gap-2 sm:grid-cols-2"><legend className="sr-only">Rôles du compte</legend>{activeRoles.map((role) => <label key={role.id} className="flex min-h-11 items-center gap-3 rounded-xl border border-bordure px-3 text-sm text-encre"><input type="checkbox" checked={roleDraft.includes(role.id)} disabled={roleTarget.userId === currentUserId && role.systemProtected} onChange={(event) => setRoleDraft(event.target.checked ? [...roleDraft, role.id] : roleDraft.filter((id) => id !== role.id))} /><span>{role.name}</span>{role.systemProtected && <span className="ml-auto text-xs text-encre-douce">Protégé</span>}</label>)}</fieldset>}
