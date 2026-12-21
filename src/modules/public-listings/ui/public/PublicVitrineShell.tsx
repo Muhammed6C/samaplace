@@ -42,6 +42,7 @@ export function PublicVitrineShell({
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
+  const isFaqActive = pathname === '/' && hash === '#faq';
             className="flex shrink-0 items-center gap-2.5 text-[20px] font-extrabold tracking-[-0.02em] text-[#0B3D91] no-underline"
           >
             <img
@@ -82,6 +83,9 @@ export function PublicVitrineShell({
                 onClick={() => onSetLocale('fr')}
                 aria-pressed={locale === 'fr'}
                 className={`rounded-full px-3 py-1 text-[12px] font-bold transition ${
+            <Link to="/#faq" className={navPillClass(isFaqActive)}>
+              {t('navFaq')}
+            </Link>
                   locale === 'fr'
                     ? 'bg-white text-[#0B3D91] shadow-[0_2px_6px_rgba(11,61,145,0.12)]'
                     : 'text-[#5E6E80] hover:text-[#0B3D91]'
@@ -186,6 +190,9 @@ export function PublicVitrineShell({
                     className="inline-flex h-11 items-center justify-center rounded-full bg-[#0B3D91] text-[14px] font-bold text-white no-underline"
                   >
                     {t('navRegister')}
+              <Link to="/#faq" onClick={() => setMobileOpen(false)} className={`${navPillClass(isFaqActive)} justify-start`}>
+                {t('navFaq')}
+              </Link>
                   </Link>
                 </>
               ) : (

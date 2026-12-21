@@ -1,8 +1,9 @@
 export const listingsFr = {
   navHome: 'Accueil',
   navListings: 'Annonces',
-  navHowItWorks: 'Comment ça marche',
+  navHowItWorks: 'Fonctionnement',
   navContact: 'Contact',
+  navFaq: 'FAQ',
   navLogin: 'Se connecter',
   navRegister: 'Créer mon compte',
   navLogout: 'Déconnexion',
@@ -198,6 +199,7 @@ export const listingsWo = {
   navListings: 'Ay xibaar',
   navHowItWorks: 'Naka lauy dox',
   navContact: 'Jokkoo',
+  navFaq: 'FAQ',
   navLogin: 'Dugg',
   navRegister: 'Sos sama kont',
   navLogout: 'Génn',
