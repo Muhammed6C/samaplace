@@ -53,8 +53,8 @@ export function JoinSpaceScreen({ controller }: { controller: OccupantPortalCont
       <form className="flex flex-1 flex-col" onSubmit={handleSubmit} noValidate>
         <main className="grid content-start gap-5 px-4 pb-6 pt-8">
           <div className="grid gap-3">
-            <span className="sp-vide-icone" aria-hidden="true">
-              <Icon nom="marche" />
+            <span className="sp-vide-icone">
+              <img src="/samaplace-symbol.png" alt="SamaPlace" width="56" height="56" className="size-10 object-contain" />
             </span>
             <h1 className="text-titre-1 text-primaire">
               {hasSpaces ? t('join.addTitle') : t('join.title')}

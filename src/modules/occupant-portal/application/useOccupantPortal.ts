@@ -310,7 +310,10 @@ export function useOccupantPortal({ session, ctx, ports }: UseOccupantPortalArgs
         return { ok: false, reason: 'INVALID' };
       }
       if (joinedIds.includes(target.leaseId)) {
-        return { ok: false, reason: 'ALREADY' };
+        setPreferredLeaseId(target.leaseId);
+        writeSelectedLeaseId(userId, target.leaseId);
+        setPayment({ phase: 'idle' });
+        return { ok: true, leaseId: target.leaseId };
       }
 
       const next = addJoinedLeaseId(userId, target.leaseId);
