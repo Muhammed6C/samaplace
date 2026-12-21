@@ -20,6 +20,7 @@ export interface AuthPortalCopy {
   createAccountLink: string;
   alreadyHaveAccount: string;
   backToLoginLink: string;
+  backToLandingLink: string;
   demoCodeBanner: string;
   invalidPhoneError: string;
   accountNotFoundError: string;
@@ -117,6 +118,7 @@ export const AUTH_PORTAL_COPY: Record<SupportedLocale, AuthPortalCopy> = {
     createAccountLink: 'Créer un compte',
     alreadyHaveAccount: 'Déjà un compte ?',
     backToLoginLink: 'Se connecter',
+    backToLandingLink: 'Retour à l’accueil',
     demoCodeBanner: 'Code SMS de démonstration : {{code}} (valide 5 min)',
     invalidPhoneError: 'Numéro sénégalais invalide. Exemple attendu : +221 77 123 45 67.',
     accountNotFoundError: 'Aucun compte trouvé pour ce numéro. Créez un compte ci-dessous.',
@@ -208,6 +210,7 @@ export const AUTH_PORTAL_COPY: Record<SupportedLocale, AuthPortalCopy> = {
     createAccountLink: 'Sos kont',
     alreadyHaveAccount: 'Am nga kont ba pare?',
     backToLoginLink: 'Dugg',
+    backToLandingLink: 'Dellu ci dalal ji',
     demoCodeBanner: 'Koodu SMS misaal : {{code}} (baax na 5 simili)',
     invalidPhoneError: 'Nimero Senegaal bi baaxul. Misaal : +221 77 123 45 67.',
     accountNotFoundError: 'Amul kont ci nimero bii. Sosal kont fii ci suuf.',

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { SubscriptionPlan, Tenant, TrialPolicy } from '@core/contracts/domain-types';
 import type { OwnerRegistrationPort } from '@core/contracts/ports';
@@ -95,7 +96,16 @@ export function OwnerRegistrationPage({ onRegistered }: OwnerRegistrationPagePro
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
       <header>
-        <Link to="/login" className="text-sm font-semibold text-lien">← Déjà membre ? Se connecter</Link>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-bordure bg-carte px-3 text-aide font-semibold text-primaire no-underline transition hover:bg-glace-50"
+          >
+            <ArrowLeft size={17} aria-hidden="true" />
+            <span>Retour à l’accueil</span>
+          </Link>
+          <Link to="/login" className="text-sm font-semibold text-lien">Déjà membre ? Se connecter</Link>
+        </div>
         <p className="mt-5 text-sm font-semibold text-primaire">Bienvenue sur SamaPlace</p>
         <h1 className="mt-1 text-2xl font-bold text-encre">Créez votre espace de gestion</h1>
         <p className="mt-2 text-sm text-encre-douce">Choisissez une offre et renseignez les informations de votre espace.</p>

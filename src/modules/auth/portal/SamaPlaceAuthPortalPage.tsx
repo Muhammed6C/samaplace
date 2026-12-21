@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { SupportedLocale } from '@core/contracts/domain-types';
 import { getActiveLocale, switchAppLocale } from '@core/i18n';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
@@ -326,7 +327,11 @@ export function SamaPlaceAuthPortalPage({
       {/* En-tête épuré : logo SamaPlace à gauche, langue FR/WO sur la même ligne à droite */}
       <header className="w-full border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-primaire">
+          <Link
+            to="/"
+            aria-label={copy.backToLandingLink}
+            className="flex items-center gap-2.5 rounded-lg text-primaire no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primaire focus-visible:ring-offset-2"
+          >
             <img
               src="/apple-touch-icon.png"
               alt="SamaPlace"
@@ -335,7 +340,7 @@ export function SamaPlaceAuthPortalPage({
               className="shrink-0 rounded-xl"
             />
             <span className="text-base font-extrabold tracking-tight">SamaPlace</span>
-          </div>
+          </Link>
           <LanguageSwitch
             value={locale}
             onChange={handleSwitchLocale}
@@ -348,39 +353,43 @@ export function SamaPlaceAuthPortalPage({
 
       <div className="flex flex-1 items-center justify-center px-4 py-8">
         <div className="relative w-full max-w-[460px] rounded-carte border border-bordure bg-carte p-6 shadow-carte sm:p-8">
-          {/* Barre supérieure interne : retour ou fermer uniquement si besoin */}
-          {(view !== 'login' || onClose) && (
-            <div className="mb-3 flex items-center justify-between gap-2">
-              {view !== 'login' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('login');
-                    setOccupantSmsChallenge(null);
-                    setError(null);
-                    setNotice(null);
-                  }}
-                  aria-label={copy.backToLoginLink}
-                  className="inline-flex size-9 items-center justify-center rounded-xl border border-bordure bg-carte text-primaire transition hover:bg-glace-50"
-                >
-                  <ArrowLeft size={17} aria-hidden="true" />
-                </button>
-              ) : (
-                <span />
-              )}
+          {/* Navigation interne et accès à la page d’accueil */}
+          <div className="mb-3 flex items-center justify-between gap-2">
+            {view === 'login' || view === 'signup' ? (
+              <Link
+                to="/"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-bordure bg-carte px-3 text-aide font-semibold text-primaire no-underline transition hover:bg-glace-50"
+              >
+                <ArrowLeft size={17} aria-hidden="true" />
+                <span>{copy.backToLandingLink}</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setView('login');
+                  setOccupantSmsChallenge(null);
+                  setError(null);
+                  setNotice(null);
+                }}
+                aria-label={copy.backToLoginLink}
+                className="inline-flex size-9 items-center justify-center rounded-xl border border-bordure bg-carte text-primaire transition hover:bg-glace-50"
+              >
+                <ArrowLeft size={17} aria-hidden="true" />
+              </button>
+            )}
 
-              {onClose && (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Fermer"
-                  className="inline-flex size-9 items-center justify-center rounded-xl text-encre-douce transition hover:bg-glace-50 hover:text-encre"
-                >
-                  <X size={18} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          )}
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer"
+                className="inline-flex size-9 items-center justify-center rounded-xl text-encre-douce transition hover:bg-glace-50 hover:text-encre"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
 
         {/* En-tête centré */}
         <div className="mb-6 text-center">
@@ -393,13 +402,15 @@ export function SamaPlaceAuthPortalPage({
               <Building2 size={26} aria-hidden="true" />
             </div>
           ) : (
-            <img
-              src="/apple-touch-icon.png"
-              alt="SamaPlace"
-              width="56"
-              height="56"
-              className="mx-auto mb-3.5 size-14 rounded-2xl object-contain"
-            />
+            <Link to="/" aria-label={copy.backToLandingLink} className="mx-auto mb-3.5 block w-fit rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primaire focus-visible:ring-offset-2">
+              <img
+                src="/apple-touch-icon.png"
+                alt="SamaPlace"
+                width="56"
+                height="56"
+                className="size-14 rounded-2xl object-contain"
+              />
+            </Link>
           )}
           <h1 className="text-titre-2 font-extrabold text-primaire">
             {view === 'login'

@@ -128,7 +128,7 @@ function AdminConsoleLayout({
       <div className="flex min-h-0 flex-1">
         <aside className={`hidden h-full shrink-0 flex-col border-r border-bordure bg-carte transition-[width] duration-200 md:flex ${collapsed ? 'w-[5.5rem]' : 'w-64'}`}>
           <div className={`relative flex min-h-[76px] items-center border-b border-bordure ${collapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
-            <Link to="/saas" className="flex min-w-0 items-center gap-2.5 text-primaire no-underline" aria-label="SamaPlace administration">
+            <Link to="/" className="flex min-w-0 items-center gap-2.5 text-primaire no-underline" aria-label="SamaPlace - accueil">
               <img src="/samaplace-symbol.png" alt="" width="42" height="42" className="h-10 w-10 object-contain" />
               {!collapsed && <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>}
             </Link>
@@ -197,7 +197,7 @@ function AdminConsoleLayout({
           <header className="z-30 shrink-0 border-b border-bordure bg-carte/95 px-4 py-3 backdrop-blur sm:px-6">
             <div className="flex min-h-10 items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <Link to="/saas" className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden"><img src="/samaplace-symbol.png" alt="" width="36" height="36" className="h-9 w-9 object-contain" /><span>SamaPlace</span></Link>
+                <Link to="/" className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden" aria-label="SamaPlace - accueil"><img src="/samaplace-symbol.png" alt="" width="36" height="36" className="h-9 w-9 object-contain" /><span>SamaPlace</span></Link>
                 <span className="hidden truncate text-sm font-semibold text-encre md:inline">Administration de la plateforme</span>
                 <NetworkStatusPill />
                 {supportTargetTenantId && onEndSupport && (

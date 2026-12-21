@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   BellRing,
@@ -264,11 +265,10 @@ export function ProprietaireWorkspacePage({
               collapsed ? 'justify-center px-2' : 'justify-between px-4'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => selectSection('biens')}
-              aria-label={t('workspace.eyebrow')}
-              className="flex min-w-0 items-center gap-2.5 text-primaire"
+            <Link
+              to="/"
+              aria-label="SamaPlace - accueil"
+              className="flex min-w-0 items-center gap-2.5 text-primaire no-underline"
             >
               <img
                 src="/apple-touch-icon.png"
@@ -280,7 +280,7 @@ export function ProprietaireWorkspacePage({
               {!collapsed && (
                 <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>
               )}
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => setCollapsed((value) => !value)}
@@ -399,14 +399,14 @@ export function ProprietaireWorkspacePage({
                   {mobileNavOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => selectSection('biens')}
-                  className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire md:hidden"
+                <Link
+                  to="/"
+                  aria-label="SamaPlace - accueil"
+                  className="flex shrink-0 items-center gap-2 text-sm font-bold text-primaire no-underline md:hidden"
                 >
                   <img src="/apple-touch-icon.png" alt="SamaPlace" width="28" height="28" />
                   <span>SamaPlace</span>
-                </button>
+                </Link>
                 <span className="hidden truncate text-sm font-semibold text-encre md:inline">
                   {t('workspace.eyebrow')} · {t(`workspace.sections.${section}`)}
                 </span>

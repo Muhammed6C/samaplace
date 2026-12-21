@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   BellRing,
@@ -257,11 +257,10 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                 collapsed ? 'justify-center px-2' : 'justify-between px-4'
               }`}
             >
-              <button
-                type="button"
-                onClick={() => navigate('/portal/accueil')}
-                className="flex min-w-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-primaire"
-                aria-label="SamaPlace"
+              <Link
+                to="/"
+                className="flex min-w-0 items-center gap-2.5 text-primaire no-underline"
+                aria-label="SamaPlace - accueil"
               >
                 <img
                   src="/apple-touch-icon.png"
@@ -273,7 +272,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                 {!collapsed && (
                   <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>
                 )}
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() => setCollapsed((value) => !value)}
