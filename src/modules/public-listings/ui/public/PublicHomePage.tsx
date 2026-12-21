@@ -3,21 +3,29 @@ import {
   ArrowRight,
   BadgeCheck,
   Check,
+  ChevronDown,
   Clock3,
   Globe2,
   Handshake,
+  HelpCircle,
+  Laptop,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   Play,
+  ReceiptText,
   Rocket,
+  Search,
   Send,
   ShieldCheck,
+  Smartphone,
+  Store,
+  Tablet,
   UserRound,
   UserRoundCheck,
-  Search,
   Users,
+  Zap,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -39,21 +47,21 @@ export function PublicHomePage() {
   const [activeHowStep, setActiveHowStep] = useState(0);
   const [activeValueIndex, setActiveValueIndex] = useState(0);
   const [valuesPaused, setValuesPaused] = useState(false);
+  const [phoneInteractive, setPhoneInteractive] = useState({ rx: 0, ry: 0, active: false });
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactTopic, setContactTopic] = useState<'find' | 'publish' | 'other'>('find');
   const [contactMessage, setContactMessage] = useState('');
   const [contactSent, setContactSent] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
   const marqueePausedRef = useRef(false);
 
-  const [phoneInteractive, setPhoneInteractive] = useState({ rx: 0, ry: 0, active: false });
   useEffect(() => {
     let active = true;
     void publicListings.listPublishedListings().then((result) => {
       if (active) setItems(result);
     });
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
     return () => {
       active = false;
     };
@@ -217,18 +225,20 @@ export function PublicHomePage() {
                 ))}
               </div>
 
-              <div className="vitrine-fade-up vitrine-delay-2 mt-8 flex flex-wrap items-center gap-5">
+              <div className="vitrine-fade-up vitrine-delay-2 mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   to="/register"
-                  className="inline-flex h-12 items-center justify-center rounded-full border-2 border-[#0B3D91] bg-white px-7 text-[15px] font-bold text-[#0B3D91] no-underline shadow-[0_6px_16px_rgba(11,61,145,0.06)] transition hover:bg-[#0B3D91] hover:text-white"
+                  className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#0B3D91] px-7 text-[15px] font-bold text-white no-underline shadow-[0_10px_24px_rgba(11,61,145,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0A3379]"
                 >
+                  <Search size={17} strokeWidth={2.3} aria-hidden="true" />
                   {t('homePrimaryCta')}
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <a
                   href="#comment-ca-marche"
-                  className="group inline-flex h-12 items-center gap-2.5 text-[15px] font-bold text-[#0B3D91] no-underline transition hover:text-[#1D7BE5]"
+                  className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-[#9CC3F2] bg-white pl-2.5 pr-6 text-[15px] font-bold text-[#0B3D91] no-underline shadow-[0_4px_14px_rgba(11,61,145,0.06)] transition-colors hover:border-[#1D7BE5]"
                 >
-                  <span className="grid size-8 place-items-center rounded-full bg-[#E8F3FE] text-[#1D7BE5] transition group-hover:bg-[#1D7BE5] group-hover:text-white">
+                  <span className="grid size-8 place-items-center rounded-full bg-[#E8F3FE] text-[#1D7BE5] transition duration-200 group-hover:scale-110 group-hover:bg-[#1D7BE5] group-hover:text-white">
                     <Play size={13} className="translate-x-[1px] fill-current" aria-hidden="true" />
                   </span>
                   {t('homeSecondaryCta')}
@@ -449,12 +459,6 @@ export function PublicHomePage() {
         </div>
       </section>
 
-      {/* ==================== FEATURED LISTINGS (3 ON HOME) ==================== */}
-      <section className="border-y border-[#E7EFF9] bg-white py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#CBE0FA] bg-[#F4F9FF] px-3.5 py-1 text-[12px] font-bold text-[#0B3D91]">
       {/* ==================== OWNER PROMO SECTION (DIRECT ON BACKGROUND + TRANSPARENT PHONE) ==================== */}
       <section className="vitrine-grid-bg relative overflow-hidden py-12 lg:py-16">
         <div
@@ -985,7 +989,6 @@ export function PublicHomePage() {
           </div>
         </div>
       </section>
-    </main>
 
       {/* ==================== FAQ SECTION ==================== */}
       <section id="faq" className="relative scroll-mt-24 border-t border-[#E6EFF9] bg-white py-16 lg:py-20">
@@ -1108,5 +1111,6 @@ export function PublicHomePage() {
           </div>
         </div>
       </section>
+    </main>
   );
 }
