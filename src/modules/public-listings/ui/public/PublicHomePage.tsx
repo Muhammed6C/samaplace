@@ -53,6 +53,7 @@ export function PublicHomePage() {
     void publicListings.listPublishedListings().then((result) => {
       if (active) setItems(result);
     });
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
     return () => {
       active = false;
     };
@@ -988,5 +989,127 @@ export function PublicHomePage() {
         </div>
       </section>
     </main>
+
+      {/* ==================== FAQ SECTION ==================== */}
+      <section id="faq" className="relative scroll-mt-24 border-t border-[#E6EFF9] bg-white py-16 lg:py-20">
+        <div className="mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10">
+          <div className="grid items-start gap-10 lg:grid-cols-[0.86fr_1.14fr] lg:gap-12">
+            {/* Left Intro & Help Card */}
+            <div className="lg:sticky lg:top-28">
+              <h2 className="vitrine-hero-title text-[32px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#152238] sm:text-[40px]">
+                {t('homeFaqTitlePrefix')}{' '}
+                <span className="relative inline-block bg-gradient-to-r from-[#0B3D91] to-[#1D7BE5] bg-clip-text pb-1.5 text-transparent">
+                  {t('homeFaqTitleHighlight')}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 180 14"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute -bottom-0.5 left-0 h-[9px] w-full"
+                  >
+                    <path
+                      d="M3 10.5C44 3.5 112 2.5 177 8.5"
+                      stroke="#4FD3BE"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </h2>
+              <p className="mt-4 max-w-md text-[15.5px] leading-7 text-[#4A5B70]">
+                {t('homeFaqSubtitle')}
+              </p>
+
+              <div className="mt-7 rounded-[24px] border border-[#DCE8F6] bg-[#F5F9FF] p-6 shadow-[0_12px_28px_rgba(11,61,145,0.05)]">
+                <div className="flex items-start gap-3.5">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#0B3D91] text-white shadow-[0_8px_18px_rgba(11,61,145,0.2)]">
+                    <HelpCircle size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-[16px] font-extrabold text-[#152238]">
+                      {t('homeFaqHelpTitle')}
+                    </h3>
+                    <p className="mt-1 text-[13.5px] leading-6 text-[#4A5B70]">
+                      {t('homeFaqHelpText')}
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <a
+                        href="#contact"
+                        className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0B3D91] px-5 text-[13px] font-bold text-white no-underline shadow-[0_8px_18px_rgba(11,61,145,0.18)] transition hover:bg-[#0A3379]"
+                      >
+                        {t('homeFaqHelpCta')}
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </a>
+                      <a
+                        href="https://wa.me/221770000000"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex h-10 items-center gap-2 rounded-full border border-[#B9E2DA] bg-[#E8F8F4] px-4 text-[13px] font-bold text-[#0B6E5F] no-underline transition hover:bg-[#D8F3EC]"
+                      >
+                        <MessageCircle size={14} aria-hidden="true" />
+                        WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Accordion List */}
+            <div className="grid gap-3.5">
+              {[
+                { q: t('homeFaqQ1'), a: t('homeFaqA1') },
+                { q: t('homeFaqQ2'), a: t('homeFaqA2') },
+                { q: t('homeFaqQ3'), a: t('homeFaqA3') },
+                { q: t('homeFaqQ4'), a: t('homeFaqA4') },
+                { q: t('homeFaqQ5'), a: t('homeFaqA5') },
+                { q: t('homeFaqQ6'), a: t('homeFaqA6') },
+              ].map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                const panelId = `vitrine-faq-panel-${idx}`;
+                return (
+                  <div
+                    key={item.q}
+                    className={`rounded-[20px] border transition-all duration-200 ${
+                      isOpen
+                        ? 'border-[#1D7BE5]/50 bg-[#F7FAFF] shadow-[0_14px_30px_rgba(11,61,145,0.08)]'
+                        : 'border-[#E1ECF8] bg-white hover:border-[#BBD6F7]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
+                    >
+                      <span className="text-[15.5px] font-bold leading-snug text-[#152238]">
+                        {item.q}
+                      </span>
+                      <span
+                        className={`grid size-8 shrink-0 place-items-center rounded-full transition-all duration-200 ${
+                          isOpen
+                            ? 'rotate-180 bg-[#0B3D91] text-white'
+                            : 'bg-[#E8F3FE] text-[#1D7BE5]'
+                        }`}
+                      >
+                        <ChevronDown size={16} aria-hidden="true" />
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div
+                        id={panelId}
+                        className="border-t border-[#E3EEFA] px-5 pb-5 pt-3.5 text-[14.5px] leading-7 text-[#4A5B70] sm:px-6"
+                      >
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
   );
 }
