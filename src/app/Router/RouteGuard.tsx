@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import type { ModuleCode, PermissionAction, Tenant, UserRole } from '@core/contracts/domain-types';
+import type { ModuleCode, PermissionAction, PlatformPermissionCode, Tenant, UserRole } from '@core/contracts/domain-types';
 import { canAccessModule, hasPermission } from '@core/domain-engines/rbac';
+import { hasPlatformPermission } from '@core/domain-engines/platform-rbac';
 import { isEffectivelyOnline } from '@core/sandbox';
 import { useAuthStore } from '@modules/auth/application/useAuthStore';
 
@@ -9,6 +10,7 @@ interface RouteGuardProps {
   allowedRoles?: UserRole[];
   requiredModule?: ModuleCode;
   requiredPermission?: PermissionAction;
+  requiredPlatformPermission?: PlatformPermissionCode;
   offlineCapable?: boolean;
   activeTenant?: Tenant | null;
   children: ReactNode;
@@ -21,11 +23,30 @@ export function RouteGuard({
   allowedRoles,
   requiredModule,
   requiredPermission,
+  requiredPlatformPermission,
   offlineCapable = false,
   activeTenant = null,
   children,
 }: RouteGuardProps) {
   const session = useAuthStore((s) => s.session);
+  const [platformAllowed, setPlatformAllowed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!requiredPlatformPermission || !session) {
+      setPlatformAllowed(null);
+      return () => { active = false; };
+    }
+    setPlatformAllowed(null);
+    if (session.user.role !== 'SAMAPLACE_ADMIN') {
+      setPlatformAllowed(false);
+      return () => { active = false; };
+    }
+    void hasPlatformPermission(session.user.id, requiredPlatformPermission)
+      .then((allowed) => { if (active) setPlatformAllowed(allowed); })
+      .catch(() => { if (active) setPlatformAllowed(false); });
+    return () => { active = false; };
+  }, [requiredPlatformPermission, session]);
 
   if (!offlineCapable && !isEffectivelyOnline()) {
     return (
@@ -61,6 +82,13 @@ export function RouteGuard({
         Permission insuffisante ({requiredPermission}).
       </div>
     );
+  }
+
+  if (requiredPlatformPermission && platformAllowed === null) {
+    return <p className="text-sm text-encre-douce" aria-busy="true">Vérification des permissions…</p>;
+  }
+  if (requiredPlatformPermission && !platformAllowed) {
+    return <div className="rounded-lg border border-alerte bg-alerte-doux p-4 text-sm text-alerte">Permission de plateforme insuffisante ({requiredPlatformPermission}).</div>;
   }
 
   return <>{children}</>;

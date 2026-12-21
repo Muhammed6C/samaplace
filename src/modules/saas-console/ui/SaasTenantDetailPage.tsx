@@ -1,7 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import type { SubscriptionPlan, Tenant, TenantSubscription, TenantSubscriptionEvent, User } from '@core/contracts/domain-types';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import type {
+  ModuleCode,
+  PlatformPaymentStatus,
+  PlatformPaymentTransaction,
+  SubscriptionPlan,
+  Tenant,
+  TenantSubscription,
+  TenantSubscriptionEvent,
+  User,
+} from '@core/contracts/domain-types';
+import { formatFcfa } from '@core/domain-engines/fcfa-money';
 import { Button, Card, ConfirmDialog, Field, Message, SelectField } from '@shared/design-system';
+import { useAuthStore } from '@modules/auth/application/useAuthStore';
 import { useSaasTenants } from '@modules/saas-console/application/useSaasTenants';
 
 type DetailData = {
@@ -9,6 +20,7 @@ type DetailData = {
   subscription: TenantSubscription | null;
   owner: User | undefined;
   plans: SubscriptionPlan[];
+  payments: PlatformPaymentTransaction[];
 };
 
 const STATUS_LABELS: Record<TenantSubscription['status'], string> = {
@@ -17,6 +29,31 @@ const STATUS_LABELS: Record<TenantSubscription['status'], string> = {
   EXPIRED: 'Expiré',
   SUSPENDED: 'Suspendu',
 };
+
+const STATUS_CLASSES: Record<TenantSubscription['status'], string> = {
+  TRIAL: 'bg-attente-doux text-attente',
+  ACTIVE: 'bg-succes-doux text-succes-texte',
+  EXPIRED: 'bg-alerte-doux text-alerte',
+  SUSPENDED: 'bg-ardoise-100 text-encre-douce',
+};
+
+const PAYMENT_STATUS_LABELS: Record<PlatformPaymentStatus, string> = {
+  PENDING: 'En attente',
+  SUCCEEDED: 'Réussi',
+  FAILED: 'Échoué',
+  REFUNDED: 'Remboursé',
+  DISPUTED: 'Contesté',
+};
+
+const TENANT_MODULES: { code: ModuleCode; label: string }[] = [
+  { code: 'institution-setup', label: 'Configuration & locaux' },
+  { code: 'occupants-leases', label: 'Occupants & baux' },
+  { code: 'payments-receipts', label: 'Paiements & reçus' },
+  { code: 'field-agent', label: 'Tournées terrain' },
+  { code: 'arrears-incidents', label: 'Impayés & incidents' },
+  { code: 'analytics-reconciliation', label: 'Analytique & rapprochement' },
+  { code: 'public-listings', label: 'Annonces publiques' },
+];
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('fr-SN', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(value));
@@ -35,7 +72,13 @@ function eventLabel(event: TenantSubscriptionEvent, plans: Map<string, Subscript
 
 export function SaasTenantDetailPage() {
   const { tenantId = '' } = useParams();
-  const { getTenantById, listUsers, listSubscriptions, listPlans, updateTenantStatus, changeSubscriptionPlan } = useSaasTenants();
+  const navigate = useNavigate();
+  const { session, startSupport } = useAuthStore();
+  const {
+    getTenantById, listUsers, listSubscriptions, listPlans,
+    listPlatformPayments, updateTenantStatus, changeSubscriptionPlan, updateModules,
+  } = useSaasTenants();
+
   const [data, setData] = useState<DetailData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -43,21 +86,27 @@ export function SaasTenantDetailPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [planDialogOpen, setPlanDialogOpen] = useState(false);
+  const [modulesDialogOpen, setModulesDialogOpen] = useState(false);
+  const [supportDialogOpen, setSupportDialogOpen] = useState(false);
   const [suspensionReason, setSuspensionReason] = useState('');
+  const [supportReason, setSupportReason] = useState('');
   const [nextPlanId, setNextPlanId] = useState('');
+  const [selectedModules, setSelectedModules] = useState<ModuleCode[]>([]);
 
   async function loadDetail() {
-    const [tenant, users, subscriptions, plans] = await Promise.all([
+    const [tenant, users, subscriptions, plans, payments] = await Promise.all([
       getTenantById(tenantId),
       listUsers(tenantId),
       listSubscriptions(),
       listPlans(true),
+      listPlatformPayments({ tenantId }),
     ]);
     if (!tenant) throw new Error('Cet espace client est introuvable.');
     const subscription = subscriptions.find((item) => item.tenant_id === tenantId) ?? null;
     const owner = users.find((user) => user.role === 'INSTITUTION_ADMIN');
-    setData({ tenant, subscription, owner, plans });
+    setData({ tenant, subscription, owner, plans, payments });
     setNextPlanId(subscription?.planId ?? '');
+    setSelectedModules(tenant.enabledModules);
   }
 
   useEffect(() => {
@@ -77,6 +126,7 @@ export function SaasTenantDetailPage() {
   const planMap = useMemo(() => new Map(data?.plans.map((plan) => [plan.id, plan]) ?? []), [data]);
   const activePlans = data?.plans.filter((plan) => plan.status === 'ACTIVE') ?? [];
   const currentPlan = data?.subscription ? planMap.get(data.subscription.planId) : undefined;
+  const nextPlan = planMap.get(nextPlanId);
   const status = data?.tenant.status === 'SUSPENDED' ? 'SUSPENDED' : data?.subscription?.status ?? 'ACTIVE';
 
   const timeline = useMemo(() => {
@@ -105,6 +155,10 @@ export function SaasTenantDetailPage() {
   async function confirmStatusChange() {
     if (!data) return;
     const nextStatus = data.tenant.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED';
+    if (nextStatus === 'SUSPENDED' && !suspensionReason.trim()) {
+      setError('Un motif est obligatoire pour suspendre un espace client.');
+      return;
+    }
     setIsSaving(true);
     setError(null);
     setNotice(null);
@@ -131,7 +185,7 @@ export function SaasTenantDetailPage() {
     try {
       await changeSubscriptionPlan(data.subscription.id, nextPlanId);
       await loadDetail();
-      setNotice('L’offre de cet espace a été modifiée.');
+      setNotice('L’offre de cet espace a été modifiée avec prise d’effet immédiate.');
       setPlanDialogOpen(false);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'L’offre n’a pas pu être modifiée.');
@@ -140,14 +194,69 @@ export function SaasTenantDetailPage() {
     }
   }
 
+  async function saveModules() {
+    if (!data) return;
+    setIsSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await updateModules(data.tenant.id, selectedModules);
+      await loadDetail();
+      setNotice('Les modules activés pour cet espace ont été mis à jour.');
+      setModulesDialogOpen(false);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Les modules n’ont pas pu être mis à jour.');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function openSupportSession() {
+    if (!data || !session?.user.id) return;
+    if (!supportReason.trim()) {
+      setError('Indiquez le motif d’assistance pour ouvrir la session support.');
+      return;
+    }
+    setIsSaving(true);
+    setError(null);
+    try {
+      await startSupport(session.user.id, data.tenant.id, supportReason.trim());
+      setSupportDialogOpen(false);
+      navigate(`/app/${data.tenant.slug}/dashboard`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'La session support n’a pas pu être ouverte.');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  function toggleModule(code: ModuleCode) {
+    setSelectedModules((current) =>
+      current.includes(code) ? current.filter((item) => item !== code) : [...current, code]
+    );
+  }
+
+  const modulesChanged = data
+    ? [...data.tenant.enabledModules].sort().join(',') !== [...selectedModules].sort().join(',')
+    : false;
+
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
-      <header>
+    <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
+      <header className="rounded-2xl border border-bordure bg-carte p-5 shadow-sm sm:p-6">
         <Link to="/saas/tenants" className="text-sm font-semibold text-lien">← Espaces clients</Link>
         {data && (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-encre">{data.tenant.name}</h1>
-            <span className="rounded-full bg-ardoise-100 px-3 py-1 text-sm font-semibold text-encre-douce">{STATUS_LABELS[status]}</span>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-encre-douce">Fiche client</p>
+              <div className="mt-1 flex flex-wrap items-center gap-3">
+                <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight text-encre sm:text-3xl">{data.tenant.name}</h1>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_CLASSES[status]}`}>{STATUS_LABELS[status]}</span>
+              </div>
+              <p className="mt-1 text-sm text-encre-douce">{data.tenant.slug}</p>
+            </div>
+            <Button taille="compact" variante="secondaire" onClick={() => { setSupportReason(''); setSupportDialogOpen(true); }}>
+              Assistance lecture seule
+            </Button>
           </div>
         )}
       </header>
@@ -163,35 +272,33 @@ export function SaasTenantDetailPage() {
       {data && (
         <>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card as="section" className="space-y-4 p-4 sm:p-5">
-              <div>
-                <h2 className="font-bold text-encre">Informations de l’espace</h2>
-                <p className="mt-1 text-sm text-encre-douce">{data.tenant.slug} · Créé le {formatDate(data.tenant.createdAt)}</p>
+            <Card as="section" className="space-y-4 p-4 sm:p-5" aria-labelledby="tenant-info-title">
+              <div className="border-b border-bordure pb-3">
+                <h2 id="tenant-info-title" className="text-lg font-bold text-encre">Informations du client</h2>
+                <p className="mt-1 text-xs text-encre-douce">Créé le {formatDate(data.tenant.createdAt)}</p>
               </div>
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                <div><dt className="text-encre-douce">Propriétaire</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.fullName ?? 'Non renseigné'}</dd></div>
-                <div><dt className="text-encre-douce">Téléphone</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.phone ?? 'Non renseigné'}</dd></div>
-                <div><dt className="text-encre-douce">Type d’organisation</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.type}</dd></div>
-                <div><dt className="text-encre-douce">Localité</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.region ?? 'Non renseignée'}</dd></div>
-                <div><dt className="text-encre-douce">Statut du compte</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.status === 'ACTIVE' ? 'Ouvert' : 'Suspendu'}</dd></div>
+              <dl className="grid gap-x-5 gap-y-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-xs font-medium text-encre-douce">Propriétaire</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.fullName ?? 'Non renseigné'}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Téléphone</dt><dd className="mt-1 font-semibold text-encre">{data.owner?.phone ?? 'Non renseigné'}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Type d’organisation</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.type}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Localité</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.region ?? 'Non renseignée'}</dd></div>
+                <div><dt className="text-xs font-medium text-encre-douce">Statut du compte</dt><dd className="mt-1 font-semibold text-encre">{data.tenant.status === 'ACTIVE' ? 'Ouvert' : 'Suspendu'}</dd></div>
               </dl>
             </Card>
 
-            <Card as="section" className="space-y-4 p-4 sm:p-5">
-              <div>
-                <h2 className="font-bold text-encre">Abonnement</h2>
-                <p className="mt-1 text-sm text-encre-douce">Offre et limites appliquées à cet espace.</p>
+            <Card as="section" className="space-y-4 p-4 sm:p-5" aria-labelledby="tenant-subscription-title">
+              <div className="border-b border-bordure pb-3">
+                <h2 id="tenant-subscription-title" className="text-lg font-bold text-encre">Abonnement</h2>
               </div>
-              <p className="text-lg font-bold text-primaire">{currentPlan?.name ?? data.tenant.plan}</p>
-              <p className="text-sm text-encre-douce">
-                {data.tenant.maxSpacesQuota} locaux maximum · {data.tenant.maxAgentsQuota} membres maximum
-              </p>
-              {data.subscription && (
-                <p className="text-sm text-encre-douce">
-                  {data.subscription.status === 'TRIAL' ? 'Essai commencé' : 'Souscription commencée'} le {formatDate(data.subscription.startsAt)}
-                  {data.subscription.endsAt ? ` · Fin prévue le ${formatDate(data.subscription.endsAt)}` : ''}
-                </p>
-              )}
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <p className="text-xl font-bold text-primaire">{currentPlan?.name ?? data.tenant.plan}</p>
+                {currentPlan && <p className="text-sm font-semibold text-encre">{formatFcfa(currentPlan.priceFcfa)} <span className="font-normal text-encre-douce">/ {currentPlan.billingPeriod === 'YEARLY' ? 'an' : 'mois'}</span></p>}
+              </div>
+              <dl className="grid grid-cols-2 gap-3 rounded-xl bg-fond p-3 text-sm">
+                <div><dt className="text-xs text-encre-douce">Locaux maximum</dt><dd className="mt-0.5 font-semibold text-encre">{data.tenant.maxSpacesQuota}</dd></div>
+                <div><dt className="text-xs text-encre-douce">Membres maximum</dt><dd className="mt-0.5 font-semibold text-encre">{data.tenant.maxAgentsQuota}</dd></div>
+              </dl>
+              {data.subscription && <p className="text-xs text-encre-douce">{data.subscription.status === 'TRIAL' ? 'Essai commencé' : 'Souscription commencée'} le {formatDate(data.subscription.startsAt)}{data.subscription.endsAt ? ` · Fin prévue le ${formatDate(data.subscription.endsAt)}` : ''}</p>}
               {data.subscription && (
                 <div className="flex flex-col gap-3 border-t border-bordure pt-4 sm:flex-row sm:items-end">
                   <SelectField
@@ -208,8 +315,70 @@ export function SaasTenantDetailPage() {
             </Card>
           </div>
 
+          <Card as="section" className="space-y-4 p-4 sm:p-5" aria-labelledby="tenant-modules-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="tenant-modules-title" className="text-lg font-bold text-encre">Modules activés</h2>
+                <p className="mt-1 text-xs text-encre-douce">Fonctionnalités autorisées pour cet espace client.</p>
+              </div>
+              <Button taille="compact" variante="secondaire" disabled={isSaving || !modulesChanged} onClick={() => setModulesDialogOpen(true)}>
+                Enregistrer les modules
+              </Button>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {TENANT_MODULES.map((mod) => (
+                <label key={mod.code} className="flex min-h-11 items-center gap-3 rounded-xl border border-bordure px-3 text-sm text-encre">
+                  <input
+                    type="checkbox"
+                    checked={selectedModules.includes(mod.code)}
+                    onChange={() => toggleModule(mod.code)}
+                  />
+                  <span>{mod.label}</span>
+                </label>
+              ))}
+            </div>
+          </Card>
+
+          <Card as="section" className="space-y-3 p-4 sm:p-5" aria-labelledby="tenant-payments-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="tenant-payments-title" className="text-lg font-bold text-encre">Paiements associés</h2>
+                <p className="mt-1 text-xs text-encre-douce">Transactions d’abonnement</p>
+              </div>
+              <Link to={`/saas/payments?tenantId=${data.tenant.id}`} className="text-sm font-semibold text-lien">
+                Voir dans Paiements →
+              </Link>
+            </div>
+            {data.payments.length === 0 ? (
+              <p className="text-sm text-encre-douce">Aucune transaction de démonstration pour ce client.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[540px] border-collapse text-left text-sm">
+                  <thead className="bg-[#e8f5ff] text-xs uppercase tracking-wide text-[#536579]">
+                    <tr>
+                      <th className="px-3 py-2">Date</th>
+                      <th className="px-3 py-2">Moyen</th>
+                      <th className="px-3 py-2">Montant</th>
+                      <th className="px-3 py-2">Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-bordure">
+                    {data.payments.slice(0, 6).map((payment) => (
+                      <tr key={payment.id}>
+                        <td className="px-3 py-2.5 text-encre-douce">{formatDate(payment.occurredAt)}</td>
+                        <td className="px-3 py-2.5 text-encre-douce">{payment.provider}</td>
+                        <td className="px-3 py-2.5 font-semibold text-encre">{formatFcfa(payment.amountFcfa)}</td>
+                        <td className="px-3 py-2.5 text-encre-douce">{PAYMENT_STATUS_LABELS[payment.status]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
           <Card as="section" className="p-4 sm:p-5" aria-labelledby="tenant-history-title">
-            <h2 id="tenant-history-title" className="font-bold text-encre">Historique</h2>
+            <h2 id="tenant-history-title" className="border-b border-bordure pb-3 text-lg font-bold text-encre">Historique</h2>
             {timeline.length === 0 ? (
               <p className="mt-3 text-sm text-encre-douce">Aucun événement enregistré.</p>
             ) : (
@@ -240,12 +409,47 @@ export function SaasTenantDetailPage() {
       <ConfirmDialog
         open={planDialogOpen}
         titre="Changer l’offre de cet espace ?"
-        message={`L’espace passera de ${currentPlan?.name ?? 'son offre actuelle'} à ${planMap.get(nextPlanId)?.name ?? 'l’offre sélectionnée'}. Les quotas seront mis à jour.`}
+        message={`L’espace passera de ${currentPlan?.name ?? 'son offre actuelle'} à ${nextPlan?.name ?? 'l’offre sélectionnée'} avec effet immédiat (${new Date().toLocaleDateString('fr-SN')}).`}
         confirmation="Confirmer le changement"
         chargement={isSaving}
         onClose={() => setPlanDialogOpen(false)}
         onConfirm={() => void savePlanChange()}
+      >
+        {nextPlan && (
+          <p className="text-sm text-encre-douce">
+            Nouveaux plafonds : {nextPlan.limits.maxSpaces} locaux · {nextPlan.limits.maxUsers} membres · {formatFcfa(nextPlan.priceFcfa)} / {nextPlan.billingPeriod === 'YEARLY' ? 'an' : 'mois'} (sans prorata simulé en L1).
+          </p>
+        )}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={modulesDialogOpen}
+        titre="Mettre à jour les modules activés ?"
+        message={`${selectedModules.length} module(s) seront autorisés pour cet espace dès confirmation.`}
+        confirmation="Confirmer les modules"
+        chargement={isSaving}
+        onClose={() => setModulesDialogOpen(false)}
+        onConfirm={() => void saveModules()}
       />
+
+      <ConfirmDialog
+        open={supportDialogOpen}
+        titre="Ouvrir une session d’assistance en lecture seule ?"
+        message="Vous pourrez consulter l’espace client sans pouvoir effectuer de modification métier. La session expirera après 30 minutes et sera journalisée."
+        confirmation="Ouvrir en lecture seule"
+        chargement={isSaving}
+        onClose={() => setSupportDialogOpen(false)}
+        onConfirm={() => void openSupportSession()}
+      >
+        <Field
+          libelle="Motif de l’assistance (obligatoire)"
+          value={supportReason}
+          onChange={(event) => setSupportReason(event.target.value)}
+          maxLength={200}
+          required
+        />
+      </ConfirmDialog>
+
       <ConfirmDialog
         open={statusDialogOpen}
         titre={data?.tenant.status === 'SUSPENDED' ? 'Réactiver cet espace ?' : 'Suspendre cet espace ?'}
@@ -260,10 +464,11 @@ export function SaasTenantDetailPage() {
       >
         {data?.tenant.status !== 'SUSPENDED' && (
           <Field
-            libelle="Motif (facultatif)"
+            libelle="Motif de suspension (obligatoire)"
             value={suspensionReason}
             onChange={(event) => setSuspensionReason(event.target.value)}
             maxLength={200}
+            required
           />
         )}
       </ConfirmDialog>

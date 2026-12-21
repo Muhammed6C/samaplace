@@ -83,7 +83,7 @@ export function ProprietaireOccupantsPage({
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'list' | 'invite'>('list');
 
-  // Modal création occupant (#2)
+  // Modal création occupant (#2) + attribution directe d'un local disponible (#3)
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
     fullName: '',
@@ -91,6 +91,10 @@ export function ProprietaireOccupantsPage({
     nationalId: '',
     activity: '',
     preferredLocale: 'fr' as SupportedLocale,
+    spaceId: '',
+    startDate: new Date().toISOString().slice(0, 10),
+    monthlyRentFcfa: null as number | null,
+    specialRentReason: '',
   });
   const [createError, setCreateError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -185,6 +189,15 @@ export function ProprietaireOccupantsPage({
     return findDuplicateOccupant(occupants, createForm.phone, createForm.nationalId);
   }, [createOpen, occupants, createForm.phone, createForm.nationalId]);
 
+  const selectedCreateSpace = useMemo(
+    () => availableSpaces.find((s) => s.id === createForm.spaceId) ?? null,
+    [availableSpaces, createForm.spaceId]
+  );
+  const isCreateSpecialRent =
+    selectedCreateSpace !== null &&
+    createForm.monthlyRentFcfa !== null &&
+    createForm.monthlyRentFcfa !== selectedCreateSpace.monthlyRentFcfa;
+
   const selectedAssignSpace = useMemo(
     () => availableSpaces.find((s) => s.id === assignSpaceId) ?? null,
     [availableSpaces, assignSpaceId]
@@ -218,10 +231,29 @@ export function ProprietaireOccupantsPage({
       setCreateError(t('occupants.duplicateAlert', { name: liveDuplicate.fullName }));
       return;
     }
+    if (selectedCreateSpace) {
+      if (createForm.monthlyRentFcfa === null || createForm.monthlyRentFcfa <= 0) {
+        setCreateError(t('properties.spaceRentRequired'));
+        return;
+      }
+      if (isCreateSpecialRent && !createForm.specialRentReason.trim()) {
+        setCreateError(t('occupants.specialRentReasonRequired'));
+        return;
+      }
+    }
 
     setCreating(true);
     try {
       const created = await createAttachedOccupant(ctx, occupants, createForm);
+      if (selectedCreateSpace && createForm.monthlyRentFcfa) {
+        await assignAttachedOccupantToSpace(ctx, setupPort, leases, {
+          occupant: created,
+          space: selectedCreateSpace,
+          startDate: createForm.startDate,
+          monthlyRentFcfa: createForm.monthlyRentFcfa,
+          specialRentReason: createForm.specialRentReason,
+        });
+      }
       if (invite.active) {
         setInvite(recordInviteUsage(tenantKey, invite, created.fullName, created.phone));
       }
@@ -233,8 +265,16 @@ export function ProprietaireOccupantsPage({
         nationalId: '',
         activity: '',
         preferredLocale: 'fr',
+        spaceId: '',
+        startDate: new Date().toISOString().slice(0, 10),
+        monthlyRentFcfa: null,
+        specialRentReason: '',
       });
-      setNotice(t('occupants.createSuccess', { name: created.fullName }));
+      setNotice(
+        selectedCreateSpace
+          ? t('occupants.assignSuccess', { code: selectedCreateSpace.code, name: created.fullName })
+          : t('occupants.createSuccess', { name: created.fullName })
+      );
     } catch (reason) {
       const msg = reason instanceof Error ? reason.message : '';
       if (msg.startsWith('DUPLICATE_OCCUPANT:')) {
@@ -677,6 +717,61 @@ export function ProprietaireOccupantsPage({
               { valeur: 'wo', libelle: 'Wolof' },
             ]}
           />
+          <SelectField
+            libelle={t('occupants.selectSpaceLabel')}
+            value={createForm.spaceId}
+            onChange={(event) => {
+              const nextId = event.target.value;
+              const found = availableSpaces.find((s) => s.id === nextId) ?? null;
+              setCreateForm({
+                ...createForm,
+                spaceId: nextId,
+                monthlyRentFcfa: found ? found.monthlyRentFcfa : null,
+                specialRentReason: '',
+              });
+            }}
+            options={[
+              {
+                valeur: '',
+                libelle:
+                  availableSpaces.length === 0
+                    ? t('occupants.noAvailableSpaces')
+                    : t('occupants.noSpaceAssigned'),
+              },
+              ...availableSpaces.map((s) => ({
+                valeur: s.id,
+                libelle: `${s.code} · ${s.category} (${formatMontant(s.monthlyRentFcfa)})`,
+              })),
+            ]}
+          />
+          {selectedCreateSpace && (
+            <>
+              <Field
+                type="date"
+                libelle={t('properties.leaseStartDate')}
+                required
+                value={createForm.startDate}
+                onChange={(event) => setCreateForm({ ...createForm, startDate: event.target.value })}
+              />
+              <AmountField
+                libelle={t('properties.leaseRentLabel')}
+                valeur={createForm.monthlyRentFcfa}
+                onChange={(val) => setCreateForm({ ...createForm, monthlyRentFcfa: val })}
+              />
+              {isCreateSpecialRent && (
+                <Field
+                  libelle={t('occupants.specialRentReasonLabel')}
+                  placeholder={t('occupants.specialRentReasonPlaceholder')}
+                  required
+                  maxLength={140}
+                  value={createForm.specialRentReason}
+                  onChange={(event) =>
+                    setCreateForm({ ...createForm, specialRentReason: event.target.value })
+                  }
+                />
+              )}
+            </>
+          )}
           <div className="grid grid-cols-2 gap-3 pt-1">
             <Button
               type="button"

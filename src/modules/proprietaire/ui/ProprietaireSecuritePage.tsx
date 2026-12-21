@@ -169,7 +169,7 @@ export function ProprietaireSecuritePage({ ctx, auditPort }: ProprietaireSecurit
         key: 'entity',
         header: t('securite.colEntity'),
         render: (row) => (
-          <span className="font-semibold text-encre">
+          <span className="break-all font-semibold text-encre">
             {row.entityType} · {row.entityId}
           </span>
         ),
@@ -178,7 +178,9 @@ export function ProprietaireSecuritePage({ ctx, auditPort }: ProprietaireSecurit
         key: 'details',
         header: t('securite.colDetails'),
         render: (row) => (
-          <span className="text-aide text-encre-douce">{row.afterSummary ?? row.beforeSummary ?? '—'}</span>
+          <span className="break-words text-aide text-encre-douce">
+            {row.afterSummary ?? row.beforeSummary ?? '—'}
+          </span>
         ),
       },
     ],
@@ -227,32 +229,36 @@ export function ProprietaireSecuritePage({ ctx, auditPort }: ProprietaireSecurit
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-[auto_auto_1fr] md:items-end">
-          <button
-            type="button"
-            aria-label={t('securite.exportButton')}
-            title={t('securite.exportButton')}
-            onClick={() => void handleExportBackup()}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-primaire text-white transition hover:bg-primaire/90"
-          >
-            <Download size={18} aria-hidden="true" />
-          </button>
-          {filteredEntries.length > 0 && (
+        <div className="flex flex-col gap-4 md:flex-row md:items-end">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              aria-label={t('securite.exportAuditCsv')}
-              title={t('securite.exportAuditCsv')}
-              onClick={handleExportAuditCsv}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
+              aria-label={t('securite.exportButton')}
+              title={t('securite.exportButton')}
+              onClick={() => void handleExportBackup()}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-primaire text-white transition hover:bg-primaire/90"
             >
-              <FileSpreadsheet size={18} aria-hidden="true" />
+              <Download size={18} aria-hidden="true" />
             </button>
-          )}
-          <FileField
-            libelle={t('securite.restoreLabel')}
-            accept=".json"
-            onChange={(event) => void handleFileSelect(event)}
-          />
+            {filteredEntries.length > 0 && (
+              <button
+                type="button"
+                aria-label={t('securite.exportAuditCsv')}
+                title={t('securite.exportAuditCsv')}
+                onClick={handleExportAuditCsv}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-bouton bg-accent-doux text-primaire transition hover:bg-ciel-200"
+              >
+                <FileSpreadsheet size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <FileField
+              libelle={t('securite.restoreLabel')}
+              accept=".json"
+              onChange={(event) => void handleFileSelect(event)}
+            />
+          </div>
         </div>
       </Card>
 
@@ -267,22 +273,67 @@ export function ProprietaireSecuritePage({ ctx, auditPort }: ProprietaireSecurit
         />
       </Card>
 
-      <DataTable
-        rows={filteredEntries}
-        columns={columns}
-        getRowKey={(row) => row.id}
-        caption={t('securite.tableCaption')}
-        pageSize={8}
-        labels={{
-          loading: tCommon('table.loading'),
-          emptyTitle: t('securite.emptyTitle'),
-          emptyText: t('securite.emptyText'),
-          paginationLabel: tCommon('table.paginationLabel'),
-          previousLabel: tCommon('actions.previous'),
-          nextLabel: tCommon('actions.next'),
-          pageLabel: (current, total) => tCommon('table.pageOf', { current, total }),
-        }}
-      />
+      {/* Vue mobile dédiée sans débordement horizontal */}
+      <div className="space-y-3 md:hidden">
+        {filteredEntries.length === 0 ? (
+          <Card className="border border-bordure p-5 text-center">
+            <p className="font-bold text-primaire">{t('securite.emptyTitle')}</p>
+            <p className="mt-1 text-aide text-encre-douce">{t('securite.emptyText')}</p>
+          </Card>
+        ) : (
+          filteredEntries.slice(0, 20).map((entry) => (
+            <Card
+              key={entry.id}
+              className="min-w-0 space-y-2.5 overflow-hidden border border-bordure bg-carte p-4 shadow-sm"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bordure pb-2.5">
+                <Badge statut="nouveau">{entry.action}</Badge>
+                <span className="text-xs font-medium text-encre-douce">
+                  {formatLocalizedDate(
+                    entry.timestamp,
+                    { dateStyle: 'short', timeStyle: 'short' },
+                    activeLocale
+                  )}
+                </span>
+              </div>
+              <div className="space-y-2 text-aide">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-encre-douce">{t('securite.colEntity')}</p>
+                  <p className="break-all font-semibold text-encre">
+                    {entry.entityType} · {entry.entityId}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-encre-douce">{t('securite.colDetails')}</p>
+                  <p className="break-words text-encre-douce">
+                    {entry.afterSummary ?? entry.beforeSummary ?? '—'}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          ))
+        )}
+      </div>
+
+      {/* Vue tableau desktop */}
+      <div className="hidden md:block">
+        <DataTable
+          rows={filteredEntries}
+          columns={columns}
+          getRowKey={(row) => row.id}
+          caption={t('securite.tableCaption')}
+          pageSize={8}
+          labels={{
+            loading: tCommon('table.loading'),
+            emptyTitle: t('securite.emptyTitle'),
+            emptyText: t('securite.emptyText'),
+            paginationLabel: tCommon('table.paginationLabel'),
+            previousLabel: tCommon('actions.previous'),
+            nextLabel: tCommon('actions.next'),
+            pageLabel: (current, total) => tCommon('table.pageOf', { current, total }),
+          }}
+        />
+      </div>
 
       <ConfirmDialog
         open={pendingRestore !== null}

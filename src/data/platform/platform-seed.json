@@ -12,6 +12,7 @@
       "maxAgentsQuota": 20,
       "enabledModules": [
         "institution-setup",
+        "public-listings",
         "occupants-leases",
         "payments-receipts",
         "field-agent",
@@ -32,6 +33,7 @@
       "maxAgentsQuota": 5,
       "enabledModules": [
         "institution-setup",
+        "public-listings",
         "occupants-leases",
         "payments-receipts",
         "arrears-incidents",
@@ -110,7 +112,7 @@
     {
       "id": "usr_super_1",
       "phone": "+221770000001",
-      "fullName": "Moussa Diop (Admin SamaPlace)",
+      "fullName": "Moussa Diop (Admin)",
       "role": "SAMAPLACE_ADMIN",
       "tenantId": null,
       "preferredLocale": "fr",
