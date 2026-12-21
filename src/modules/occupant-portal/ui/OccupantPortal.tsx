@@ -274,16 +274,8 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                 className="flex min-w-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-primaire"
                 aria-label="SamaPlace"
               >
-                <img
-                  src="/apple-touch-icon.png"
-                  alt=""
-                  width="34"
-                  height="34"
-                  className="shrink-0 rounded-xl"
-                />
-                {!collapsed && (
-                  <span className="truncate text-base font-bold tracking-tight">SamaPlace</span>
-                )}
+                <img src="/samaplace-symbol.png" alt="SamaPlace" width="36" height="36" fetchPriority="high" className="size-9 shrink-0 object-contain" />
+                {!collapsed && <span className="text-xl font-extrabold tracking-tight">SamaPlace</span>}
               </button>
               <button
                 type="button"
