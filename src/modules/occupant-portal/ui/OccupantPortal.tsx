@@ -446,6 +446,7 @@ export function OccupantPortal({ controller, tenantName, onLogout }: OccupantPor
                     controller={controller}
                     tenantName={tenantName}
                     onOpenSpaceSheet={() => setSheetOpen(true)}
+                    onLogout={onLogout}
                   />
                 }
               />

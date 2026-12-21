@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { MobileMoneyProvider, SupportedLocale } from '@core/contracts/domain-types';
 import { switchAppLocale } from '@core/i18n';
-import { formatMontant, initiales } from '@shared/design-system';
+import { formatMontant, initiales, Modal } from '@shared/design-system';
 import type { OccupantPortalController } from '../application/useOccupantPortal';
 import type { RentStatus } from '../domain/rent-view';
 import { firstName, formatShortDate, periodMonthLabel } from '../domain/rent-view';
@@ -13,6 +14,7 @@ interface HomeScreenProps {
   controller: OccupantPortalController;
   tenantName: string;
   onOpenSpaceSheet: () => void;
+  onLogout: () => void | Promise<void>;
 }
 
 const PROVIDER_LABELS: Record<MobileMoneyProvider, string> = {
@@ -74,9 +76,11 @@ function StatusBadge({ status, label }: { status: RentStatus; label: string }) {
   );
 }
 
-export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScreenProps) {
+export function HomeScreen({ controller, tenantName, onOpenSpaceSheet, onLogout }: HomeScreenProps) {
   const { t, i18n } = useTranslation('occupant-portal');
   const navigate = useNavigate();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const {
     loading,
     loadError,
@@ -220,14 +224,22 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
             >
               FR · Wolof
             </button>
-            <button
-              type="button"
-              className="op-v2-avatar-btn"
-              onClick={onOpenSpaceSheet}
-              aria-label={t('home.profileAria')}
-            >
-              {initiales(occupant.fullName)}
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                className="op-v2-avatar-btn"
+                onClick={() => setProfileMenuOpen((open) => !open)}
+                aria-label={t('home.profileAria')}
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+              >
+                {initiales(occupant.fullName)}
+              </button>
+              {profileMenuOpen && <div role="menu" aria-label={t('home.profileAria')} className="absolute right-0 top-[calc(100%+8px)] z-40 grid min-w-52 gap-1 rounded-2xl border border-bordure bg-white p-2 shadow-xl">
+                <button type="button" role="menuitem" className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-encre hover:bg-fond" onClick={() => { setProfileMenuOpen(false); setProfileModalOpen(true); }}>Voir mon profil</button>
+                <button type="button" role="menuitem" className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-alerte hover:bg-alerte-doux" onClick={() => { setProfileMenuOpen(false); void onLogout(); }}>{t('home.logout')}</button>
+              </div>}
+            </div>
           </div>
         </header>
 
@@ -393,6 +405,10 @@ export function HomeScreen({ controller, tenantName, onOpenSpaceSheet }: HomeScr
           )}
         </section>
       </div>
+
+      <Modal open={profileModalOpen} titre="Mon profil" onClose={() => setProfileModalOpen(false)} className="!fixed !left-1/2 !top-1/2 !m-0 !-translate-x-1/2 !-translate-y-1/2 max-w-md">
+        <dl className="grid gap-4 text-sm"><div><dt className="font-semibold text-encre-douce">Nom complet</dt><dd className="mt-1 text-encre">{occupant.fullName}</dd></div><div><dt className="font-semibold text-encre-douce">Téléphone</dt><dd className="mt-1 text-encre">{occupant.phone}</dd></div><div><dt className="font-semibold text-encre-douce">Espace actif</dt><dd className="mt-1 text-encre">{selectedView.space.code} · {spaceDisplayOwner}</dd></div></dl>
+      </Modal>
 
       {/* ==================== VERSION WEB (>= 1024 px) ==================== */}
       <div className="op-home-web-only">
